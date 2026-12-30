@@ -1,5 +1,5 @@
 name: phone build
-# Repackages F-Droid's arm64 Chromium, signs it and publishes it as a prerelease. It isn't run here:
+# Repackages F-Droid's arm64 Chromium, and signs it. Started by hand, it also publishes a prerelease. It isn't run here:
 # GitHub's emulators are x86_64, and F-Droid's own build crashes in their arm translation.
 on:
   workflow_dispatch:
@@ -35,7 +35,9 @@ jobs:
       - if: steps.key.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: ~/signing, key: throwaway-key-1 }
-      - run: |
+      # Only when a person starts the workflow from GitHub, so a push never publishes.
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
           TAG=proof-a-$GITHUB_RUN_NUMBER
           gh release create $TAG ~/out/ralkalest-proof-a.apk --prerelease --target $GITHUB_SHA --title "Proof A, build $GITHUB_RUN_NUMBER" \
             --notes "Repackaged from F-Droid's Chromium 160.0.8195.60 (arm64). Signed with a throwaway key: a build from another key needs an uninstall first."

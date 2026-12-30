@@ -25,7 +25,7 @@ tools/build.sh ~/fdroid/base.apk ~/out/ralkalest.apk ~/signing/proof.p12
 
 `--harness` adds a test entry point that only adb's shell can call. Phone builds leave it out.
 
-Pushing to the `phone` branch builds the arm64 APK and publishes it as a prerelease. Pushing to `test` runs the emulator tests. Both read their results back as `ci-*` branches.
+Pushing to the `phone` branch builds the arm64 APK. To publish one as a prerelease, run the "phone build" workflow by hand from the Actions tab. Pushing to `test` runs the emulator tests. Both read their results back as `ci-*` branches.
 
 ## Signing
 
