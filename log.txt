@@ -1,0 +1,43 @@
+Android/
+AndroidDesktop_arm64/
+AndroidDesktop_x64/
+Android_Arm64/
+Arm/
+Linux/
+LinuxGit/
+LinuxGit_x64/
+Linux_ARM_Cross-Compile/
+Linux_ChromiumOS/
+Linux_ChromiumOS_Full/
+Linux_x64/
+Mac/
+MacGit/
+Mac_Arm/
+Win/
+WinGit/
+Win_Arm64/
+Win_x64/
+android_rel/
+chromium-full-linux-chromeos/
+experimental/
+gs-test/
+icons/
+lacros64/
+lacros_arm/
+lacros_arm64/
+linux_lacros/
+linux_rel/
+mac_rel/
+tmp/
+win32_rel/
+win_rel/
+== Android/ 1784467
+<Key>Android/1784467/REVISIONS <Size>660 <Key>Android/1784467/chrome-android.zip <Size>279098889 
+== AndroidDesktop_arm64/ 1784458
+<Key>AndroidDesktop_arm64/1784458/REVISIONS <Size>660 <Key>AndroidDesktop_arm64/1784458/chrome-android-desktop.zip <Size>465013680 
+== AndroidDesktop_x64/ 1784467
+<Key>AndroidDesktop_x64/1784467/REVISIONS <Size>660 <Key>AndroidDesktop_x64/1784467/chrome-android-desktop.zip <Size>519512218 
+== Android_Arm64/ 1784431
+<Key>Android_Arm64/1784431/REVISIONS <Size>660 <Key>Android_Arm64/1784431/chrome-android.zip <Size>449807279 
+== android_rel/ 582286
+<Key>android_rel/582286/REVISIONS <Size>110 <Key>android_rel/582286/chrome-android.zip <Size>73926476 
