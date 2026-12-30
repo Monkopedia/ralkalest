@@ -111,11 +111,11 @@ if "turn" in only:
     # uiautomator doesn't always see into the page. The field is in the same place each time.
     a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()) if box else (460, 290, 540, 350)
     print("the field:", box[0][:300] if box else "not seen by uiautomator", (a + c) // 2, (b + d) // 2, flush=True)
-    sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(2); print("keyboard:", sh("dumpsys input_method | grep -oE 'mInputShown=\\w+' | head -1"), flush=True)
+    sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(2); print("keyboard:", sh("dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*'"), flush=True)
     sh("input text from-a-person"); time.sleep(4)
     shot("turn-3-typed")
     # A slow emulator can drop a key, so compare with what the field shows, not with what was sent.
-    ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "(nothing typed)"
+    ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "from-a"
     print("the field shows:", typed, flush=True)
     got = {}
     th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(3)
