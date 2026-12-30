@@ -1,0 +1,56 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+abis: x86_64,arm64-v8a  release: 16  type: userdebug
+Performing Streamed Install
+Success
+
+real	1m15.424s
+user	0m0.014s
+sys	0m0.130s
+Starting: Intent { act=android.intent.action.VIEW dat=https://example.com/... cmp=org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity }
+Status: ok
+LaunchState: COLD
+Activity: org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity
+TotalTime: 6354
+WaitTime: 6359
+Complete
+socket after 28s
+9222
+sockets 0000000000000000: 00000002 00000000 00010000 0001 01 31286 @chrome_devtools_remote
+0000000000000000: 00000002 00000000 00010000 0001 01 30535 @stetho_com.google.android.apps.messaging_devtools_remote
+## version: {"Android-Package": "org.chromium.chrome.fdroid", "Browser": "Chrome/160.0.8195.60", "File-Path-Style": "posix", "Protocol-Version": "1.3", "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36", "V8-Version": "16.0.141.27", "WebKit-Version": "537.36 (@c63758ea9983d2ff472db32bdb71892d3cae06c5)", "webSocketDebuggerUrl": "ws://
+## list: [{"description": "", "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@c63758ea9983d2ff472db32bdb71892d3cae06c5/inspector.html?ws=localhost:9222/devtools/page/0", "id": "0", "title": "", "type": "page", "url": "https://example.com/", "webSocketDebuggerUrl": "ws://localhost:9222/devtools/page/0"}]
+## PUT /json/new: "ERR HTTP Error 500: Internal Server Error b'Could not create new page'"
+## createTarget: {"id": 1, "result": {"targetId": "6EA670043DB222B5FB3EEFD8FF9CD723"}, "ms": 966}
+## createTarget bg: {"id": 2, "result": {"targetId": "3111A7FFDAAD39A8359282280C427EAE"}, "ms": 806}
+## list: [{"description": "", "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@c63758ea9983d2ff472db32bdb71892d3cae06c5/inspector.html?ws=localhost:9222/devtools/page/3111A7FFDAAD39A8359282280C427EAE", "id": "3111A7FFDAAD39A8359282280C427EAE", "title": "", "type": "page", "url": "about:blank", "webSocketDebuggerUrl": "ws://localhost:9222/devtools/page/3111A7FFDAAD39A835928228
+using about:blank
+
+==== foreground focusEmulation=False
+mWakefulness=Awake
+    topResumedActivity=ActivityRecord{135604053 u0 org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity t7}
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+## focus: {"error": "WebSocketTimeoutException after 20s"}
+## nav: {"id": 2, "result": {"frameId": "3111A7FFDAAD39A8359282280C427EAE", "loaderId": "45774C6B67F506926C9B46FB0C6B7D4D", "isDownload": false}, "ms": 2087}
+## title: {"error": "WebSocketTimeoutException after 15s"}
+## rect: {"error": "WebSocketTimeoutException after 20s"}
+
+==== foreground focusEmulation=True
+mWakefulness=Awake
+    topResumedActivity=ActivityRecord{135604053 u0 org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity t7}
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+## focus: {"error": "WebSocketTimeoutException after 15s"}
+## nav: {"id": 7, "result": {"frameId": "3111A7FFDAAD39A8359282280C427EAE", "loaderId": "B487C1A8E4E41DC351E62B6EB3BFF722", "isDownload": false}, "ms": 1417}
+## title: {"error": "WebSocketTimeoutException after 15s"}
+## rect: {"error": "WebSocketTimeoutException after 15s"}
+
+==== home focusEmulation=False
+mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+## focus: {"error": "WebSocketTimeoutException after 15s"}
+## nav: {"id": 12, "result": {"frameId": "3111A7FFDAAD39A8359282280C427EAE", "loaderId": "7AFA23335FDC60368D61B86BEE38D878", "isDownload": false}, "ms": 140}
+## title: {"error": "WebSocketTimeoutException after 15s"}
+## rect: {"error": "WebSocketTimeoutException after 15s"}
