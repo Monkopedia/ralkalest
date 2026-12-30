@@ -49,12 +49,34 @@ That meets proof A's two tests: going on after the person hands back, and workin
 | read | yes | yes | yes | yes |
 | click | yes | yes | by script | by script |
 | type, and submit | yes | yes | yes, submit by script | yes, submit by script |
-| screenshot | yes | no | no | no |
+| screenshot | yes | no in proof-a-8, yes since | no in proof-a-8, yes since | no in proof-a-8, yes since |
 
 The screen-off column was also run with Android's "Don't keep activities" setting on, and after unbinding the service and leaving the screen off for 150 seconds. Same results.
 
-- **Screenshots** wait for a drawn frame, and Chromium draws none for a page that isn't showing.
+- **Screenshots** wait for a drawn frame, and Chromium draws none for a page that isn't showing. See [Drawing off screen](#drawing-off-screen) for how later builds get one.
 - **By script:** Chromium throws away clicks and keys on a page until its first paint, and still acknowledges them (`WidgetInputHandlerManager`, `SuppressingInputEventsBits::kDeferCommits`). A page loaded off screen never paints. So off screen the tools call the element's own `click()` and the form's `requestSubmit()`. The page can tell, because `event.isTrusted` is false. Chromium's `--allow-pre-commit-input` switch would lift this, but for every tab, and the protection exists to stop clicks on pages nobody has seen yet.
+
+## Drawing off screen
+
+Builds after proof-a-8 can take a picture while the browser isn't showing, without rebuilding Chromium's Java. When a call needs it, `OffScreen.kt` tells Chromium its window is visible and hands its compositor an `ImageReader`'s surface in place of the one Android took away. It stops five seconds after the last call that needed it.
+
+Three things had to be right:
+
+- **The page has to be in the frame.** The browser's own part of the frame says where the page goes, and is only redone on request. Made too early, it leaves the page out and nothing gets drawn, so it's asked for again ten times a second.
+- **Our surface has to be gone before the window's comes back**, or Chromium 162 crashes. It's taken away as the activity starts.
+- **Only the selected tab is drawn.** If the person left another tab selected, Claude's is selected for the picture and theirs again after it. Chromium normally brings its window forward for that. It doesn't if it's told that the window is already in front.
+
+| | Android | Checks passed | A picture took |
+|---|---|---|---|
+| F-Droid 160 arm64, the phone's code, in a container on an arm64 machine | 14 | 84 of 84 | 0.1 to 0.4 s |
+| Cromite 153, x86_64 emulator | 14 | 54 of 54 | 0.2 to 0.7 s |
+| Chromium 162 snapshot, x86_64 emulator | 16 | 54 of 54 | 0.3 to 4.5 s |
+
+They cover the home screen, the screen off, another tab selected and a window coming back mid-picture, and the arm64 run also a window Android had destroyed. A list that loads its rows as they come into view now fills off screen too. Memory use rose by about 10 MB at most while it drew.
+
+**Not tested:** a real phone, Android 15 and later with the phone's own code, and battery use.
+
+Clicks and typing off screen are still done by script. The snapshot lost some real clicks even while it was drawing.
 
 ## Hand-back
 

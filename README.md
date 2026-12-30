@@ -8,8 +8,8 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 
 ## What was tested
 
-- **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots work only while the page is showing.
-- **On a real phone, through the real Rouse Context app:** two short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots work only while the browser is showing.
+- **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots there now work off screen too.
+- **On a real phone, through the real Rouse Context app:** two short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots worked only while the browser was showing; that's changed in the code since, but not in a phone build yet.
 - **Known problem:** the keyboard doesn't come up for the person in Claude's tab during their turn. A tab they open themselves is fine.
 - **Not tested on a phone:** hours with the screen off.
 
