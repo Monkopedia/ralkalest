@@ -14,12 +14,12 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import java.lang.reflect.Method
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /**
  * Lets Chromium draw while its window isn't showing, by giving its compositor a surface nobody sees.
+ * It draws for a few seconds after each call and then stops, so it costs nothing while Claude is idle.
  *
  * When the activity stops, Android takes the window's surface away and Chromium tells the page's
  * view that its window is hidden, so no frame is ever made. This undoes both for a moment: it reports
@@ -29,19 +29,35 @@ import kotlinx.coroutines.withContext
  * Chromium's Java is minified, so methods are found by what Android fixes: names that override the
  * framework's, and parameter types that only one method has.
  */
-class OffScreen(private val app: Context) {
+class OffScreen(private val app: Context) : Browser.Drawer {
     private val main = Handler(Looper.getMainLooper())
     private val ui = main.asCoroutineDispatcher()
 
-    /** Runs [block] while the browser draws off screen. Throws if there's no window to draw. */
-    suspend fun <T> drawing(block: suspend () -> T): T {
-        val stage = withContext(ui) { Stage(window()) }
+    // All of this is touched on the main thread only.
+    private var stage: Stage? = null
+    private val end = Runnable { finish() }
+
+    override suspend fun hold(): String? = withContext(ui) {
+        main.removeCallbacks(end)
         try {
-            withContext(ui) { stage.start() }
-            return block()
+            if (stage == null) Stage(window()).let { stage = it; it.start() }
+            null
+        } catch (e: Exception) {
+            Log.w(TAG, "off screen", e)
+            finish()
+            (e as? CdpException)?.message ?: "the browser can't draw off screen ($e)"
         } finally {
-            withContext(kotlinx.coroutines.NonCancellable + ui) { stage.stop() }
+            main.postDelayed(end, HOLD_MS)
         }
+    }
+
+    override suspend fun release() = withContext(ui) { finish() }
+
+    private fun finish() {
+        main.removeCallbacks(end)
+        val done = stage ?: return
+        stage = null
+        runCatching { done.stop() }.onFailure { Log.w(TAG, "off screen: stopping", it) }
     }
 
     private class Window(val activity: Activity, val compositor: ViewGroup)
@@ -55,7 +71,7 @@ class OffScreen(private val app: Context) {
             val view = activity.window?.peekDecorView()?.let(::compositor) ?: continue
             return Window(activity, view)
         }
-        throw CdpException("the browser has no window open to draw in. read still works")
+        throw CdpException("the browser has no window open to draw in")
     }
 
     private fun compositor(view: View): ViewGroup? {
@@ -81,8 +97,16 @@ class OffScreen(private val app: Context) {
         private var reader: ImageReader? = null
         private var frames = 0
 
+        /** The person came back: Android gave the window a real surface, and Chromium has switched to it. */
+        private val real = object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) { if (stage === this@Stage) stage = null; close("the window is back") }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+            override fun surfaceDestroyed(holder: SurfaceHolder) = Unit
+        }
+
         fun start() {
-            if (holder.surface?.isValid == true) return Log.i(TAG, "off screen: the window still has its surface").let {}
+            // Between leaving the browser and Android taking its surface, there's nothing to do.
+            if (holder.surface?.isValid == true) throw CdpException("the browser is just leaving the screen; try again")
             val w = view.width
             val h = view.height
             if (w == 0 || h == 0) throw CdpException("the browser's window has no size yet")
@@ -91,6 +115,7 @@ class OffScreen(private val app: Context) {
             )
             made.setOnImageAvailableListener({ it.acquireLatestImage()?.close(); frames++ }, main)
             reader = made
+            holder.addCallback(real)
             activityState.invoke(windowAndroid, activity, STARTED)
             visibility.invoke(view, View.VISIBLE)
             callback.surfaceCreated(holder)
@@ -98,18 +123,22 @@ class OffScreen(private val app: Context) {
             Log.i(TAG, "off screen: drawing at ${w}x$h")
         }
 
+        /** Puts everything back as Android left it. */
         fun stop() {
+            if (reader == null) return
+            callback.surfaceDestroyed(holder)
+            if (activity.window.decorView.windowVisibility != View.VISIBLE) {
+                visibility.invoke(view, View.GONE)
+                activityState.invoke(windowAndroid, activity, STOPPED)
+            }
+            close("done")
+        }
+
+        private fun close(why: String) {
             val made = reader ?: return
             reader = null
-            // If the person came back meanwhile, the window has its own surface again and must keep it.
-            if (holder.surface?.isValid != true) {
-                callback.surfaceDestroyed(holder)
-                if (activity.window.decorView.windowVisibility != View.VISIBLE) {
-                    visibility.invoke(view, View.GONE)
-                    activityState.invoke(windowAndroid, activity, STOPPED)
-                }
-            }
-            Log.i(TAG, "off screen: done, $frames frames")
+            holder.removeCallback(real)
+            Log.i(TAG, "off screen: $why, $frames frames")
             // The compositor may still be letting go of the last buffer.
             main.postDelayed({ made.close() }, 1_000)
         }
@@ -141,6 +170,7 @@ class OffScreen(private val app: Context) {
         // ActivityState in Chromium's ApplicationStatus.
         const val STARTED = 2
         const val STOPPED = 5
+        const val HOLD_MS = 5_000L
         /** The minified name of CompositorView's "surface control is on" field, per build. */
         val SURFACE_CONTROL_FLAG = mapOf("160.0.8195.60" to "M")
     }

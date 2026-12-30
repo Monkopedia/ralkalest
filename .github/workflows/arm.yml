@@ -59,7 +59,7 @@ jobs:
           case "$SCRIPT" in keyboard|drive|offscreen) ;; *) echo "no such script"; exit 1 ;; esac
           [ "$SCRIPT" = offscreen ] && python3 -m pip install -q --break-system-packages websocket-client
           timeout 1800 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
-          adb logcat -d | grep -E "F DEBUG|AndroidRuntime|FATAL|Ralkalest|cr_IMM|cr_Ime" | tail -80
+          adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|Ralkalest" | tail -120
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-results, path: /tmp/r, retention-days: 3 }

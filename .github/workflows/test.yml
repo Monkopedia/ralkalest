@@ -63,7 +63,7 @@ jobs:
             offscreen*) sudo apt-get install -yq poppler-utils >/dev/null 2>&1; python3 -m pip install -q --break-system-packages websocket-client; timeout 900 python3 ci/offscreen.py $P /tmp/r ;;
             *) timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
           esac
-          adb logcat -d | grep -E "F DEBUG|AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
+          adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
         shell: bash
         env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }
       - if: always()

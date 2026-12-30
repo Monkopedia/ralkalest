@@ -17,19 +17,24 @@ import kotlinx.serialization.json.put
 /**
  * The five browser actions, all on the one tab Claude opened.
  *
- * [onScreen] says whether the browser is being drawn. If it isn't, a page loaded meanwhile never
- * paints, which has two effects. Screenshots wait for a frame that never comes. And Chromium throws
- * away clicks and keys until a new page's first paint, though it acknowledges them, so off screen
- * they are done by script instead. Pages can tell: event.isTrusted is false.
+ * [onScreen] says whether the browser is showing. If it isn't, [offScreen] has it draw to nowhere for
+ * a while. Without that a page loaded meanwhile never paints: screenshots wait for a frame that never
+ * comes, lists that load as they come into view stay empty, and Chromium throws away clicks and keys
+ * until a page's first paint, though it acknowledges them. So if drawing isn't possible, clicks are
+ * done by script instead. Pages can tell: event.isTrusted is false.
  */
 class Browser(
     private val connect: () -> Pipe,
     private val onScreen: () -> Boolean,
-    private val offScreen: Drawer = Drawer { throw CdpException("the browser isn't on the phone's screen, so there's no picture to take. read still works") }
+    private val offScreen: Drawer
 ) {
-    /** Makes the browser draw without showing, for as long as the block runs. */
-    fun interface Drawer {
-        suspend fun drawing(block: suspend () -> Unit)
+    /** Has the browser draw without showing. */
+    interface Drawer {
+        /** Starts, or goes on for another few seconds. Returns why not if it can't. */
+        suspend fun hold(): String?
+
+        /** Stops now. */
+        suspend fun release()
     }
 
 
@@ -50,11 +55,13 @@ class Browser(
         val loaded = s.expect("Page.loadEventFired")
         s.call("Page.navigate", LOAD_MS) { put("url", target) }.str("errorText")?.let { throw CdpException("$target: $it") }
         val done = withTimeoutOrNull(LOAD_MS) { loaded.await() } != null
+        drawn(s)
         where(s) + if (done) "" else "\nStill loading; read again in a moment."
     }
 
     suspend fun read(offset: Int): String = lock.withLock {
         var s = session()
+        drawn(s)
         val tree = try {
             s.call("Accessibility.getFullAXTree", 12_000)
         } catch (e: CdpException) {
@@ -74,7 +81,7 @@ class Browser(
     suspend fun click(ref: Int): String = lock.withLock {
         val s = session()
         val before = url(s)
-        if (onScreen()) {
+        if (drawn(s) == null) {
             s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
             val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
                 ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
@@ -95,11 +102,12 @@ class Browser(
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
         val s = session()
         val before = url(s)
+        val drawn = drawn(s) == null
         s.call("DOM.focus") { put("backendNodeId", ref) }
         onNode(s, ref, "function(){if(this.select)this.select();else{let r=document.createRange();r.selectNodeContents(this);let g=getSelection();g.removeAllRanges();g.addRange(r)}}")
         s.call("Input.insertText") { put("text", text) }
         if (submit) {
-            if (onScreen()) {
+            if (drawn) {
                 for (type in listOf("keyDown", "keyUp")) {
                     s.call("Input.dispatchKeyEvent") {
                         put("type", type); put("key", "Enter"); put("code", "Enter"); put("windowsVirtualKeyCode", 13)
@@ -118,14 +126,10 @@ class Browser(
     /** JPEG, base64, as CDP returns it. */
     suspend fun screenshot(): String = lock.withLock {
         val s = session()
-        var data: String? = null
-        val capture: suspend () -> Unit = {
-            data = s.tryCall("Page.captureScreenshot", 12_000) {
-                put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
-            }?.str("data")
-        }
-        if (onScreen()) capture() else offScreen.drawing(capture)
-        data ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
+        drawn(s)?.let { throw CdpException("there's no picture to take: $it. read still works") }
+        s.tryCall("Page.captureScreenshot", 12_000) {
+            put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
+        }?.str("data") ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
     }
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */
@@ -137,6 +141,7 @@ class Browser(
     suspend fun letGo() = lock.withLock {
         session?.close()
         session = null
+        offScreen.release()
     }
 
     suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { findTab() != null }
@@ -164,6 +169,23 @@ class Browser(
         if (tabs.any { it.str("id") == id }) return id
         return tabs.singleOrNull { it.str("url") == tabUrl && it.str("id")!!.all(Char::isDigit) }?.str("id")?.also { tabId = it }
     }
+
+    /** Null once the page is being drawn, on screen or off, and otherwise why it isn't. */
+    private suspend fun drawn(s: CdpSession): String? {
+        if (onScreen()) return null
+        offScreen.hold()?.let { return it }
+        if (frames(s)) return null
+        // Only the selected tab is drawn. Nobody is looking at the browser now, so select this one.
+        showTab()
+        return if (frames(s)) null else "the page didn't draw"
+    }
+
+    /** Waits for the page to go through two frames. */
+    private suspend fun frames(s: CdpSession): Boolean = runCatching {
+        s.tryCall("Runtime.evaluate", FRAMES_MS) {
+            put("expression", "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))"); put("awaitPromise", true)
+        }
+    }.getOrNull() != null
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
         // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
@@ -211,6 +233,7 @@ class Browser(
         // Rouse cancels a call at 30 s, binding included.
         const val LOAD_MS = 15_000L
         const val SETTLE_MS = 8_000L
+        const val FRAMES_MS = 2_000L
         const val READ_CHARS = 40_000
 
         /** What Enter does: the page's own key handler first, and the form's submit if it had no objection. */

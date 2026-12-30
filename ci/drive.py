@@ -36,7 +36,7 @@ def battery(state):
     check(state, "open", "Title|Test page", url=SITE)
     check(state, "read", r"Press me", )
     check(state, "click", "Test page", ref=ref('"Press me"'))
-    check(state, "read", r"Pressed 1 trusted=" + ("true" if state in ("foreground", "other tab") else "(true|false)"))
+    check(state, "read", r"Pressed 1 trusted=" + ("(true|false)" if state == "other tab" else "true"))
     check(state, "click", "Test page", ref=ref('"Far button"'))
     check(state, "read", r"Far pressed")
     check(state, "type", "holds: Claude", ref=ref("textbox"), text="Claude")
@@ -49,6 +49,7 @@ def battery(state):
     r = check(state, "screenshot", r"image/jpeg \d{4,}"); 
     if not r["error"]: pull("lazy-" + state.replace(" ", "-"))
     check(state, "read", "Row 5 loaded")
+def memory(when): print("   memory", when, sh(f"dumpsys meminfo {P} | grep -E 'TOTAL PSS|Graphics:' | head -2").replace("\n", " "), flush=True)
 def back(state):
     """The person comes back: does the window draw and take touches as before?"""
     sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
@@ -71,7 +72,16 @@ if "tab" in only:
     # The person opens another tab over Claude's.
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     battery("other tab"); shot("screen-other-tab")
-if "home" in only: sh("input keyevent HOME"); time.sleep(4); battery("home screen"); back("home screen")
+if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
+if "covered" in only:
+    # The person left another tab selected, then went to the home screen.
+    call("open", url=SITE); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5); sh("input keyevent HOME"); time.sleep(4)
+    battery("home, other tab"); print("still home?", state_line(), flush=True); shot("covered-still-home"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); shot("covered-back")
+if "return" in only:
+    # The person comes back while it's still drawing off screen.
+    sh("input keyevent HOME"); time.sleep(4); call("open", url=SITE + "lazy.html"); call("screenshot")
+    sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(2); shot("return-early"); time.sleep(7); sh("input swipe 360 1200 360 500 300"); time.sleep(2); shot("return-late")
+    print("frames after return:", re.search("frames \\w+", call("read")["text"]), flush=True); check("back while drawing", "open", "Test page", url=SITE); check("back while drawing", "click", "Test page", ref=ref('"Press me"')); check("back while drawing", "read", "trusted=true")
 if "off" in only: sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); back("screen off")
 if "turn" in only:
     print(f"\n== your turn: {state_line()}", flush=True)
