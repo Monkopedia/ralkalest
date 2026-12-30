@@ -110,6 +110,12 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         findTab()?.let { http.request("/json/activate/$it") } != null
     }
 
+    /** Detaches from the tab, so during the person's turn it's an ordinary tab. The next call attaches again. */
+    suspend fun letGo() = lock.withLock {
+        session?.close()
+        session = null
+    }
+
     suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { findTab() != null }
 
     private suspend fun session(): CdpSession {

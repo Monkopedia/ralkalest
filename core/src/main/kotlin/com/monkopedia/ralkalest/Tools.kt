@@ -50,6 +50,7 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
             if (message == null) return "It's already Claude's turn."
             if (!browser.hasTab()) throw CdpException("no page is open to hand over; use open first")
             turn.give(message)
+            browser.letGo()
             askPerson(message)?.let { turn.handBack(); throw CdpException(it) }
         }
         return if (turn.awaitHandBack(WAIT_MS)) "They handed it back. Read the page again, since it may have changed."
