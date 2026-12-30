@@ -26,21 +26,16 @@ jobs:
       - if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: ~/fdroid, key: fdroid-819506004 }
-      - id: key
-        uses: actions/cache/restore@v4
-        with: { path: ~/signing, key: throwaway-key-1 }
+      # The signing key is made here and dies with the runner. Never cache or upload it: a stranger's pull request can read caches.
       - run: |
           exec > >(tee /tmp/r/build.txt) 2>&1
-          tools/build.sh ~/fdroid/base.apk ~/out/ralkalest-proof-a.apk ~/signing/proof.p12
-      - if: steps.key.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with: { path: ~/signing, key: throwaway-key-1 }
+          tools/build.sh ~/fdroid/base.apk ~/out/ralkalest-proof-a.apk $RUNNER_TEMP/signing/proof.p12
       # Only when a person starts the workflow from GitHub, so a push never publishes.
       - if: github.event_name == 'workflow_dispatch'
         run: |
           TAG=proof-a-$GITHUB_RUN_NUMBER
           gh release create $TAG ~/out/ralkalest-proof-a.apk --prerelease --target $GITHUB_SHA --title "Proof A, build $GITHUB_RUN_NUMBER" \
-            --notes "Repackaged from F-Droid's Chromium 160.0.8195.60 (arm64). Signed with a throwaway key: a build from another key needs an uninstall first."
+            --notes "Repackaged from F-Droid's Chromium 160.0.8195.60 (arm64). Signed with a key made for this build alone, so uninstall any other build first."
           echo "$TAG" > /tmp/r/release.txt
       - if: always()
         run: bash ci/publish.sh ci-phone /tmp/r

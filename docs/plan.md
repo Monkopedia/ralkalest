@@ -37,7 +37,7 @@ Pass: each tool works in the foreground, with the app in the background, and wit
 
 ## Signing
 
-A throwaway key made on the runner, kept only in the repo's Actions cache. Never committed. If the cache expires, the next build has a new key and the app must be uninstalled first.
+A throwaway key made on the runner for each build and never saved, cached or committed. Every build has a new key, so the app must be uninstalled first.
 
 ## Left for the phone
 

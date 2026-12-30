@@ -42,4 +42,4 @@ Pushing to the `phone` branch builds the arm64 APK. To publish one as a prerelea
 
 ## Signing
 
-`build.sh` makes a throwaway key if there is none at the path you give. On GitHub the key lives only in the Actions cache, which expires after a week without use. A build signed with another key won't install over the old one: uninstall first, which also clears that browser's data.
+`build.sh` makes a throwaway key if there is none at the path you give. On GitHub every build makes its own key and throws it away, so one build won't install over another: uninstall first, which also clears that browser's data.
