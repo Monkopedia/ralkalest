@@ -1,0 +1,36 @@
+name: recon
+on:
+  push:
+    branches: [recon]
+permissions:
+  contents: write
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -x
+          mkdir -p /tmp/r
+          exec > >(tee /tmp/r/log.txt) 2>&1
+          python3 tools/fetch_fdroid.py /tmp/dl
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); echo $BT
+          A=/tmp/dl/base.apk
+          $BT/apksigner verify --print-certs -v $A || true
+          $BT/aapt2 dump badging $A > /tmp/r/badging.txt || true
+          $BT/aapt2 dump xmltree --file AndroidManifest.xml $A > /tmp/r/manifest.txt
+          unzip -v $A > /tmp/r/zip.txt
+          APKA=$(ls $ANDROID_HOME/cmdline-tools/*/bin/apkanalyzer | head -1)
+          $APKA dex packages --defined-only $A | grep -E '^C ' | awk '{print $NF}' > /tmp/r/classes.txt || true
+          wc -l /tmp/r/*
+          mkdir /tmp/dex && cd /tmp/dex && unzip -q $A 'classes*.dex' && ls -l
+          strings -a classes*.dex | grep -F 'org.chromium.chrome.fdroid' | sort | uniq -c > /tmp/r/pkgstrings.txt || true
+          ls -l /dev/kvm; nproc; free -g; df -h /
+          ls $ANDROID_HOME $ANDROID_HOME/system-images 2>/dev/null
+        shell: bash
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@localhost
+          git checkout --orphan ci-results; git rm -rfq --cached . ; rm -rf ./*
+          cp /tmp/r/* . ; git add -f *.txt; git commit -qm "recon $GITHUB_RUN_ID"; git push -f origin ci-results
