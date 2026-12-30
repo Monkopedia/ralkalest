@@ -188,14 +188,18 @@ class Browser(
     private suspend fun session(): CdpSession {
         session?.takeIf { !it.closed }?.let { return it }
         if (tabId == null) throw CdpException("no page is open yet; use open first")
-        return withContext(Dispatchers.IO) {
-            CdpSession(connect(), "/devtools/page/${findTab() ?: throw CdpException("the tab was closed; use open again")}")
-        }.also {
+        return attach(withContext(Dispatchers.IO) { findTab() } ?: throw CdpException("the tab was closed; use open again")).also {
             session = it
-            it.call("Page.enable")
-            // Holds a capture handle on the page, so it stays "visible" to itself in the background.
-            it.call("Emulation.setFocusEmulationEnabled") { put("enabled", true) }
+            ready(it)
         }
+    }
+
+    private suspend fun attach(id: String) = withContext(Dispatchers.IO) { CdpSession(connect(), "/devtools/page/$id") }
+
+    private suspend fun ready(s: CdpSession) {
+        s.call("Page.enable")
+        // Holds a capture handle on the page, so it stays "visible" to itself in the background.
+        s.call("Emulation.setFocusEmulationEnabled") { put("enabled", true) }
     }
 
     private fun pages() = http.json("/json/list").jsonArray.map { it.jsonObject }.filter { it.str("type") == "page" }
@@ -222,17 +226,33 @@ class Browser(
     }
 
     /** What to compare with after an action, to tell whether it opened a tab. */
-    private class Opening(val event: CompletableDeferred<JsonObject>, val had: Set<String>)
+    private class Opening(val event: CompletableDeferred<JsonObject>, val had: Set<String>, val listed: Set<String>)
 
-    private suspend fun beforeOpening(s: CdpSession) = opened(s).orEmpty().let { Opening(s.expect("Page.windowOpen"), it) }
+    private suspend fun beforeOpening(s: CdpSession): Opening {
+        val had = opened(s).orEmpty().keys
+        val listed = withContext(Dispatchers.IO) { pages() }.mapNotNull { it.str("id") }.toSet()
+        return Opening(s.expect("Page.windowOpen"), had, listed)
+    }
 
-    /** The tabs opened from the page [s] is on, whoever did it. Null if the browser doesn't say. */
-    private suspend fun opened(s: CdpSession): Set<String>? = runCatching {
+    private suspend fun target(s: CdpSession) = s.call("Target.getTargetInfo").obj("targetInfo")?.str("targetId")
+
+    /** The tabs opened from the page [s] is on, whoever did it, and their addresses. Null if the browser doesn't say. */
+    private suspend fun opened(s: CdpSession): Map<String, String?>? = runCatching {
         // The id in the tab list can be Android's number for the tab, which isn't what others call their opener.
-        val me = s.call("Target.getTargetInfo").obj("targetInfo")?.str("targetId")
+        val me = target(s)
         browser { it.call("Target.getTargets") }["targetInfos"]!!.jsonArray.map { it.jsonObject }
-            .filter { it.str("type") == "page" && it.str("openerId") == me }.mapNotNull { it.str("targetId") }.toSet()
+            .filter { it.str("type") == "page" && it.str("openerId") == me }.associate { it.str("targetId")!! to it.str("url") }
     }.getOrNull()
+
+    /**
+     * The id under which the browser lists [target], or null if it doesn't yet. Some versions list a tab that a
+     * link opened under Android's number for it. Then it's the one that's new since [before] and at the same address.
+     */
+    private fun listed(target: String, url: String?, before: Set<String>): String? {
+        val tabs = pages()
+        if (tabs.any { it.str("id") == target }) return target
+        return tabs.singleOrNull { it.str("id") !in before && it.str("url") == url && it.str("id")!!.all(Char::isDigit) }?.str("id")
+    }
 
     /**
      * Moves to the tab the last action opened, if it did. Only one that names Claude's tab as its opener and
@@ -242,28 +262,33 @@ class Browser(
         val said = opening.event.isCompleted && !s.closed
         opening.event.cancel()
         if (!said) return
-        val id = withTimeoutOrNull(OPEN_MS) {
-            var new: String? = null
-            while (new == null) {
-                new = opened(s).orEmpty().firstOrNull { it !in opening.had }
-                if (new == null) delay(200)
+        var found: Pair<String, CdpSession>? = null
+        withTimeoutOrNull(OPEN_MS) {
+            while (found == null) {
+                val new = opened(s).orEmpty().entries.firstOrNull { it.key !in opening.had }
+                val id = new?.let { withContext(Dispatchers.IO) { listed(it.key, it.value, opening.listed) } }
+                val session = id?.let { runCatching { attach(it) }.getOrNull() }
+                // The number was only a guess by address, so the tab itself has the last word.
+                if (session != null) {
+                    if (runCatching { target(session) }.getOrNull() == new.key) found = id to session else session.close()
+                }
+                if (found == null) delay(200)
             }
-            new
         }
-        if (id == null) {
-            note = "The page tried to open another tab, but none came up."
+        val (id, to) = found ?: run {
+            note = "The page opened another tab, but it couldn't be followed."
             return
         }
         behind = behind + (tabId!! to tabUrl)
         tabId = id
         tabUrl = null
         session?.close()
-        session = null
-        val new = session()
-        drawn(new)
+        session = to
+        ready(to)
+        drawn(to)
         // It starts out empty, and an empty page counts as loaded.
-        withTimeoutOrNull(OPEN_MS) { while (runCatching { eval(new, "location.href")?.contentOrNull }.getOrNull() == "about:blank") delay(200) }
-        settle(new, null)
+        withTimeoutOrNull(OPEN_MS) { while (runCatching { eval(to, "location.href")?.contentOrNull }.getOrNull() == "about:blank") delay(200) }
+        settle(to, null)
         note = "It opened a new tab, and this is that one."
     }
 
