@@ -108,9 +108,11 @@ if "turn" in only:
     top = state_line(); rows.append(("your turn", "notification opens browser", "pass" if tapped and "ChromeTabbedActivity" in top else "FAIL", 0, top[:160]))
     p = ui("Note")
     x = sh("cat /sdcard/u.xml"); box = [n for n in re.findall(r"<node [^>]*>", x) if "EditText" in n and "url_bar" not in n]
-    if box:
-        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}")
-        time.sleep(2); sh("input text from-a-person"); time.sleep(4)
+    # uiautomator doesn't always see into the page. The field is in the same place each time.
+    a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()) if box else (460, 290, 540, 350)
+    print("the field:", box[0][:300] if box else "not seen by uiautomator", (a + c) // 2, (b + d) // 2, flush=True)
+    sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(2); print("keyboard:", sh("dumpsys input_method | grep -oE 'mInputShown=\\w+' | head -1"), flush=True)
+    sh("input text from-a-person"); time.sleep(4)
     shot("turn-3-typed")
     # A slow emulator can drop a key, so compare with what the field shows, not with what was sent.
     ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "(nothing typed)"
