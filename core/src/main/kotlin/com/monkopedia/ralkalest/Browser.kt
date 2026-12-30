@@ -44,8 +44,17 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     }
 
     suspend fun read(offset: Int): String = lock.withLock {
-        val s = session()
-        val nodes = s.call("Accessibility.getFullAXTree", 15_000)["nodes"]!!.jsonArray.map { it.jsonObject }
+        var s = session()
+        val tree = try {
+            s.call("Accessibility.getFullAXTree", 12_000)
+        } catch (e: CdpException) {
+            if (!s.closed) throw e
+            // Android rebuilt the window mid-read. Reading twice does no harm, so do that.
+            delay(1_500)
+            s = session()
+            s.call("Accessibility.getFullAXTree", 12_000)
+        }
+        val nodes = tree["nodes"]!!.jsonArray.map { it.jsonObject }
         val text = AxTree.render(nodes)
         val end = (offset + READ_CHARS).coerceAtMost(text.length)
         val more = if (end < text.length) "\n[${text.length - end} more characters: read with offset=$end]" else ""
