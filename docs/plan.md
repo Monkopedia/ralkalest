@@ -37,7 +37,7 @@ Pass: each tool works in the foreground, with the app in the background, and wit
 
 ## Signing
 
-A throwaway key made on the runner for each build and never saved, cached or committed. Every build has a new key, so the app must be uninstalled first.
+Phone builds use the release key from the repository's Actions secrets, in one step of `phone.yml`. Test builds use a throwaway key made on the runner and never saved.
 
 ## Left for the phone
 

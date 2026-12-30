@@ -24,7 +24,7 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 | `agent/` | The service Rouse binds, the "your turn" notification, and the test harness |
 | `agent/…/boot` | An app component factory that loads our code apart from Chromium's shrunk Kotlin and AndroidX |
 | `repack/` | Renames the package and adds our components to the binary manifest |
-| `tools/build.sh` | Puts it together, aligns and signs |
+| `tools/build.sh` | Puts it together and aligns it; signs test builds with a throwaway key |
 | `ci/drive.py` | Drives an installed test build on an emulator and prints a table |
 
 ## Building
@@ -33,13 +33,15 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 
 ```
 python3 tools/fetch_fdroid.py ~/fdroid 819506004
-tools/build.sh ~/fdroid/base.apk ~/out/ralkalest.apk ~/signing/proof.p12
+tools/build.sh ~/fdroid/base.apk ~/out/ralkalest.apk ~/signing/test.p12
 ```
 
 `--harness` adds a test entry point that only adb's shell can call. Phone builds leave it out.
 
-Pushing to the `phone` branch builds the arm64 APK. To publish one as a prerelease, run the "phone build" workflow by hand from the Actions tab. Pushing to `test` runs the emulator tests. Both read their results back as `ci-*` branches.
+To build the arm64 APK and publish it as a prerelease, run the "phone build" workflow by hand from `main`. Pushing to `test` runs the emulator tests, which leave their results on `ci-test-*` branches.
 
 ## Signing
 
-`build.sh` makes a throwaway key if there is none at the path you give. On GitHub every build makes its own key and throws it away, so one build won't install over another: uninstall first, which also clears that browser's data.
+Phone builds are signed on GitHub with the release key, from the repository's Actions secrets `RELEASE_KEYSTORE` (base64) and `RELEASE_KEYSTORE_PASSWORD`. Only one step of `phone.yml` sees them, and it stops if the certificate isn't the expected one. Builds up to `proof-a-6` were signed with a throwaway key, so uninstall one of those before installing a later build. That also clears its data.
+
+For local and test builds, `build.sh` makes a throwaway key if there is none at the path you give.
