@@ -132,4 +132,7 @@ if "long" in only:
     battery("screen off 150 s, unbound first")
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
-print(f"\n{sum(r[2]=='pass' for r in rows)} of {len(rows)} passed")
+passed = sum(r[2] == "pass" for r in rows)
+print(f"\n{passed} of {len(rows)} passed", flush=True)
+# No rows means the states asked for don't exist, which isn't a pass either.
+sys.exit(0 if rows and passed == len(rows) else 1)

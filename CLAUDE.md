@@ -29,9 +29,9 @@ Gradle output above that is the real error.
 
 ## Workflows
 
-All are started by hand, except that pushing to `test` also runs the emulator tests. **None runs on
-pull requests**, so a PR with no checks isn't green. Name the build and test commands you ran, and
-their results, in the PR.
+`pr.yml` runs on every pull request: unit tests and the dex build, no secrets. The rest are started by
+hand, except that pushing to `test` also runs the emulator tests. For a change to what the app does, run
+`test.yml` or `arm.yml` on the branch as well and link the run in the PR.
 
 | Workflow | What |
 |---|---|
@@ -39,26 +39,29 @@ their results, in the PR.
 | `arm.yml` | The phone's own arm64 code, in a container. Results are in the log and the `arm-results` artifact |
 | `phone.yml` | Signs with the real release key and publishes a `proof-a-N` prerelease |
 
-**A green test run doesn't mean the tests passed** (#6). The test steps in `test.yml` and `arm.yml` drop the
-scripts' exit codes, and `ci/drive.py` doesn't exit with an error when checks fail. Read the log or results:
-`drive.py` ends with "N of N passed", and no such line means it didn't finish. `keyboard.py` prints a table
-and `offscreen.py` its findings, with no pass count. Runs with 2 of 89 passing have shown as successful.
+A failed check turns the run red. In runs before December 31, 2026 it didn't (#6), so for those read the
+"N of N passed" line in the log. `offscreen.py` only reports what it finds and has no checks to fail.
 
 Neither test workflow proves anything about a real phone. Say in the PR what was and wasn't tried on one.
 
 ## Working here
 
-- **Pull first.** A helper session outside kaladin still pushes straight to `main`. Check its recent
-  commits before starting something, so as not to do it twice. Remove this line when Jason says it has stopped.
 - Work goes through a PR. All GitHub writes go through `/home/jmonk/git/urithiru/coder-bot/coderbot`,
   and the reviewer merges. Never merge with plain `gh`.
 - Review tiers and triage rules are in urithiru, `workflows/review-policy.md` and
   `workflows/triage-policy.md`. Architecture, security, a new Chromium base, and any change to
   `phone.yml` or signing are tier 2.
 
+## Phone builds
+
+The agent may start `phone.yml` itself (Jason, 2026-12-30), from `main`, after the emulator and arm64 tests
+passed on that commit. It publishes a public prerelease signed with the real key. Update its release notes
+in the same workflow file first: that is a tier 2 change.
+
 ## Hands off without Jason
 
-- **Dispatching `phone.yml`.** It publishes a release.
+- **UX.** How the app looks or behaves for the person is still being discussed. Fix what's broken, but list
+  UX questions for Jason instead of settling them.
 - **The signing key.** It is also Rouse Context's release key. In this repo it exists only as the
   Actions secrets `RELEASE_KEYSTORE` and `RELEASE_KEYSTORE_PASSWORD`. Never put either in the repo, logs, artifacts or
   caches. Never give the signing job checked-out code, third-party actions or a pull request trigger.
