@@ -1,6 +1,5 @@
 package com.monkopedia.ralkalest
 
-import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -18,8 +17,8 @@ import kotlinx.serialization.json.put
 /**
  * The five browser actions, all on the one tab Claude opened.
  *
- * [onScreen] says whether that browser is really being drawn: a page that isn't gets no frames, so
- * anything that waits for one has to be avoided there.
+ * [onScreen] says whether the browser is being drawn. Only screenshots need that: they wait for a
+ * frame, and Chromium draws none for a page nobody can see.
  */
 class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boolean) {
     private val http = CdpHttp(connect)
@@ -53,25 +52,19 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     suspend fun click(ref: Int): String = lock.withLock {
         val s = session()
         val before = url(s)
-        val how = if (onScreen()) {
-            s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
-            val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
-                ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
-            val x = (quad[0] + quad[4]) / 2
-            val y = (quad[1] + quad[5]) / 2
-            for (type in listOf("mousePressed", "mouseReleased")) {
-                s.call("Input.dispatchMouseEvent") {
-                    put("type", type); put("x", x); put("y", y); put("button", "left"); put("clickCount", 1)
-                }
+        // Real input, which pages see as trusted. It works without a visible page too.
+        s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
+        val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
+            ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
+        val x = (quad[0] + quad[4]) / 2
+        val y = (quad[1] + quad[5]) / 2
+        for (type in listOf("mousePressed", "mouseReleased")) {
+            s.call("Input.dispatchMouseEvent") {
+                put("type", type); put("x", x); put("y", y); put("button", "left"); put("clickCount", 1)
             }
-            "Clicked"
-        } else {
-            // No frames, no hit testing: ask the element itself. The page can tell this from a real tap.
-            onNode(s, ref, "function(){this.scrollIntoView({block:'center'});this.focus&&this.focus();this.click()}")
-            "Clicked by script, since the browser isn't on screen"
         }
         settle(s, before)
-        "$how.\n${where(s)}"
+        "Clicked.\n${where(s)}"
     }
 
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
@@ -95,12 +88,11 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
 
     /** JPEG, base64, as CDP returns it. */
     suspend fun screenshot(): String = lock.withLock {
-        session().tryCall("Page.captureScreenshot", 12_000) {
+        val s = session()
+        if (!onScreen()) throw CdpException("the browser isn't on the phone's screen, so there's no picture to take. read still works")
+        s.tryCall("Page.captureScreenshot", 12_000) {
             put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
-        }?.str("data") ?: throw CdpException(
-            if (onScreen()) "the page didn't draw a frame in 12 s"
-            else "the browser isn't on screen, so the page isn't being drawn. read still works"
-        )
+        }?.str("data") ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
     }
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. */
@@ -125,7 +117,9 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     private fun exists(id: String) = http.json("/json/list").jsonArray.any { it.jsonObject.str("id") == id }
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
-        http.json("/json/new?" + URLEncoder.encode("about:blank", "UTF-8"), "PUT").jsonObject.str("id")
+        // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
+        val path = http.json("/json/version").jsonObject.str("webSocketDebuggerUrl")!!.substringAfter("://").substringAfter('/')
+        CdpSession(connect(), "/$path").use { it.call("Target.createTarget") { put("url", "about:blank") }.str("targetId") }
             ?: throw CdpException("the browser opened no tab")
     }
 

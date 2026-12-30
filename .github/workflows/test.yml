@@ -1,6 +1,7 @@
 name: emulator test
-# F-Droid only ships arm64 and GitHub's emulators are x86_64, so this puts the same code into
-# Chromium's own x86_64 Android snapshot and drives that.
+# F-Droid only ships arm64 and GitHub's emulators are x86_64, so this puts the same code into two
+# x86_64 builds and drives those: Cromite, which is a phone build like F-Droid's, and Chromium's own
+# snapshot, which is newer but built for desktop-style Android.
 on:
   workflow_dispatch:
   push:
@@ -9,6 +10,8 @@ permissions:
   contents: write
 env:
   GH_TOKEN: ${{ github.token }}
+  CROMITE: v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a
+  CROMITE_SHA256: f63e0c8e97a1796a82d1d2c18ae13115e5a88184e3911b43f903884fe358306a
   SNAPSHOT: 1784467
 jobs:
   test:
@@ -17,7 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        states: ["foreground tab home", "off turn", "gone long"]
+        include:
+          - { base: cromite, states: "foreground tab home" }
+          - { base: cromite, states: "off turn" }
+          - { base: cromite, states: "gone long" }
+          - { base: snapshot, states: "foreground off" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,8 +33,13 @@ jobs:
           set +e +o pipefail
           mkdir -p /tmp/r ~/x64; exec > >(tee /tmp/r/log.txt) 2>&1
           (bash ci/emulator.sh 34 > /tmp/r/emu.txt 2>&1) & EMU=$!
-          curl -fsSL -o ~/x64/s.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$SNAPSHOT/chrome-android-desktop.zip
-          unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
+          if [ ${{ matrix.base }} = cromite ]; then
+            curl -fsSL -o ~/x64/ChromePublic.apk https://github.com/uazo/cromite/releases/download/$CROMITE/x64_ChromePublic.apk
+            echo "$CROMITE_SHA256  $HOME/x64/ChromePublic.apk" | sha256sum -c || exit 1
+          else
+            curl -fsSL -o ~/x64/s.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$SNAPSHOT/chrome-android-desktop.zip
+            unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
+          fi
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness || exit 1
           wait $EMU; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
@@ -43,4 +55,4 @@ jobs:
           adb logcat -d | grep -E "F DEBUG|AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
         shell: bash
       - if: always()
-        run: bash ci/publish.sh "ci-test-$(echo '${{ matrix.states }}' | cut -d' ' -f1)" /tmp/r
+        run: bash ci/publish.sh "ci-test-${{ matrix.base }}-$(echo '${{ matrix.states }}' | cut -d' ' -f1)" /tmp/r
