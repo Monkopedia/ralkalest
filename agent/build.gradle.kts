@@ -74,6 +74,7 @@ val bootDex = d8("bootDex", files(bootJar))
 // It gets classes alone: with the rules inside the coroutines' jar, it drops the lookup of Android's
 // main thread by name, for one through META-INF/services, and dex in assets/ has no such files.
 val agentClasses by tasks.registering(Jar::class) {
+    dependsOn(agentJar, aarJars, configurations.runtimeClasspath)
     archiveClassifier = "classes"; isZip64 = true; duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from({ (files(agentJar) + configurations.runtimeClasspath.get()).map { zipTree(it) } }) { include("**/*.class"); exclude("META-INF/**") }
 }
