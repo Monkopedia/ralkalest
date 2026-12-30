@@ -5,14 +5,14 @@ name: arm64 test
 on:
   workflow_dispatch:
     inputs:
-      script: { description: "keyboard, drive or offscreen", default: keyboard }
+      script: { description: "keyboard, drive, offscreen, or release to install the releases named in cases over one another", default: keyboard }
       cases: { description: "Which cases; empty runs all", default: "" }
       apk_run: { description: "Reuse the test APK of this run instead of building one", default: "" }
       android: { description: "redroid image tag", default: "14.0.0_64only-latest" }
 permissions: {}
 jobs:
   build:
-    if: inputs.apk_run == ''
+    if: inputs.apk_run == '' && inputs.script != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions: { contents: read }
@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
       - name: Get the test APK
+        if: inputs.script != 'release'
         env: { GH_TOKEN: "${{ github.token }}", FROM: "${{ inputs.apk_run || github.run_id }}" }
         run: gh run download "$FROM" --repo "$GITHUB_REPOSITORY" --name arm-test --dir "$RUNNER_TEMP/in"
       - name: Start Android
@@ -51,6 +52,15 @@ jobs:
         env: { SCRIPT: "${{ inputs.script }}", CASES: "${{ inputs.cases }}", P: com.monkopedia.ralkalest }
         run: |
           set +e; mkdir -p /tmp/r
+          if [ "$SCRIPT" = release ]; then
+            for TAG in $CASES; do
+              echo "== $TAG"; curl -fsSL -o /tmp/release.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ralkalest-proof-a.apk"
+              adb install -r /tmp/release.apk | tail -1; bash ci/size.sh $P
+              adb shell dumpsys package $P | grep -E 'versionCode|firstInstallTime|lastUpdateTime'
+              adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'; sleep 15; echo "running as: $(adb shell pidof $P)"
+            done
+            adb exec-out screencap -p > /tmp/r/release.png; adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit
+          fi
           adb install -g "$RUNNER_TEMP/in/test.apk" | tail -1; bash ci/size.sh $P
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent $P
           python3 -m http.server 8000 -d ci/site >/dev/null 2>&1 & adb reverse tcp:8000 tcp:8000
