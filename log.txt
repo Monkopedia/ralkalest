@@ -1,0 +1,26 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+Performing Streamed Install
+Success
+
+real	0m52.427s
+user	0m0.005s
+sys	0m0.175s
+Starting: Intent { act=android.intent.action.VIEW dat=https://example.com/... cmp=org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: org.chromium.chrome.fdroid/org.chromium.chrome.browser.ChromeTabbedActivity
+WaitTime: 7473
+Complete
+socket after 80s
+9222
+sockets 
+## version: "ERR Remote end closed connection without response b''"
+## list: "ERR Remote end closed connection without response b''"
+Traceback (most recent call last):
+  File "/home/runner/work/ralkalest/ralkalest/ci/probe.py", line 25, in <module>
+    v = http("/json/version"); b = WS(v["webSocketDebuggerUrl"])
+                                      ~^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
