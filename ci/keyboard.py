@@ -132,6 +132,18 @@ def _(c):
     home(); tool("open", url="https://example.com"); tool("read"); tool("screenshot"); tool("click", ref=ref("Learn more") or ref("More information")); tool("read")
     first_turn(); tool("screenshot"); home()
     tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); turn(c, (360, 566), real=True)
+def procs(): say("   process:", re.sub(r"\s+", " ", sh(f"dumpsys activity processes {P} | grep -E 'curAdj=|isFrozen|frozen=|mCurProcState' | head -6"))[:300])
+@case("slow")
+def _(c):
+    # Rouse lets go of the service when it's idle, and Android may freeze the browser until the notification is tapped.
+    home(); tool("open", url=url(c, True)); tool("your_turn", message="Sign in"); sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(90); procs()
+    notification(); time.sleep(6); tries(c); sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
+@case("slow-replay")
+def _(c):
+    home(); tool("open", url="https://example.com"); tool("read"); first_turn(); time.sleep(20); sh("am start -a android.settings.SETTINGS")
+    sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(100); procs()
+    tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); tool("your_turn", message="Sign in"); time.sleep(1)
+    notification(); time.sleep(6); tries(c, (360, 566)); sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
 @case("bg-google")
 def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, (360, 566))
 @case("person-google")
