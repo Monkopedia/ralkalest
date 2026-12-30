@@ -20,9 +20,11 @@ import kotlinx.serialization.json.put
  *
  * [onScreen] says whether the browser is showing. If it isn't, [offScreen] has it draw to nowhere for
  * a while. Without that a page loaded meanwhile never paints: screenshots wait for a frame that never
- * comes, lists that load as they come into view stay empty, and Chromium throws away clicks and keys
- * until a page's first paint, though it acknowledges them. So if drawing isn't possible, clicks are
- * done by script instead. Pages can tell: event.isTrusted is false.
+ * comes, and lists that load as they come into view stay empty.
+ *
+ * Clicks and keys are done by script off screen. Chromium throws away real ones until a page's first
+ * paint, though it acknowledges them, and version 162 loses some even while it draws off screen.
+ * Pages can tell: event.isTrusted is false.
  */
 class Browser(
     private val connect: () -> Pipe,
@@ -85,7 +87,7 @@ class Browser(
     suspend fun click(ref: Int): String = lock.withLock {
         val s = session()
         val before = url(s)
-        if (drawn(s) == null) {
+        if (onScreen()) {
             s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
             val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
                 ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
@@ -106,12 +108,11 @@ class Browser(
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
         val s = session()
         val before = url(s)
-        val drawn = drawn(s) == null
         s.call("DOM.focus") { put("backendNodeId", ref) }
         onNode(s, ref, "function(){if(this.select)this.select();else{let r=document.createRange();r.selectNodeContents(this);let g=getSelection();g.removeAllRanges();g.addRange(r)}}")
         s.call("Input.insertText") { put("text", text) }
         if (submit) {
-            if (drawn) {
+            if (onScreen()) {
                 for (type in listOf("keyDown", "keyUp")) {
                     s.call("Input.dispatchKeyEvent") {
                         put("type", type); put("key", "Enter"); put("code", "Enter"); put("windowsVirtualKeyCode", 13)

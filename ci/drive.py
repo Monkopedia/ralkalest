@@ -36,7 +36,7 @@ def battery(state):
     check(state, "open", "Title|Test page", url=SITE)
     check(state, "read", r"Press me", )
     check(state, "click", "Test page", ref=ref('"Press me"'))
-    check(state, "read", r"Pressed 1 trusted=" + ("(true|false)" if state == "other tab" else "true"))
+    check(state, "read", r"Pressed 1 trusted=" + ("true" if state == "foreground" else "(true|false)"))
     check(state, "click", "Test page", ref=ref('"Far button"'))
     check(state, "read", r"Far pressed")
     check(state, "type", "holds: Claude", ref=ref("textbox"), text="Claude")
