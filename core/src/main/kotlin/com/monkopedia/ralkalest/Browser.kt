@@ -22,7 +22,17 @@ import kotlinx.serialization.json.put
  * away clicks and keys until a new page's first paint, though it acknowledges them, so off screen
  * they are done by script instead. Pages can tell: event.isTrusted is false.
  */
-class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boolean) {
+class Browser(
+    private val connect: () -> Pipe,
+    private val onScreen: () -> Boolean,
+    private val offScreen: Drawer = Drawer { throw CdpException("the browser isn't on the phone's screen, so there's no picture to take. read still works") }
+) {
+    /** Makes the browser draw without showing, for as long as the block runs. */
+    fun interface Drawer {
+        suspend fun drawing(block: suspend () -> Unit)
+    }
+
+
     private val http = CdpHttp(connect)
     private val lock = Mutex()
     private var tabId: String? = null
@@ -108,10 +118,14 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     /** JPEG, base64, as CDP returns it. */
     suspend fun screenshot(): String = lock.withLock {
         val s = session()
-        if (!onScreen()) throw CdpException("the browser isn't on the phone's screen, so there's no picture to take. read still works")
-        s.tryCall("Page.captureScreenshot", 12_000) {
-            put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
-        }?.str("data") ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
+        var data: String? = null
+        val capture: suspend () -> Unit = {
+            data = s.tryCall("Page.captureScreenshot", 12_000) {
+                put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
+            }?.str("data")
+        }
+        if (onScreen()) capture() else offScreen.drawing(capture)
+        data ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
     }
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */

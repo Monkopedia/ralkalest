@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo;
 import dalvik.system.InMemoryDexClassLoader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,24 @@ public final class AgentComponentFactory extends AppComponentFactory {
 
     private static String sApk;
     private static ClassLoader sAgent;
+    private static final List<WeakReference<Activity>> sActivities = new ArrayList<>();
     private AppComponentFactory mChromium;
+
+    /** The browser's own activities, oldest first. OffScreen looks for the window in them. */
+    public static synchronized List<Activity> activities() {
+        List<Activity> alive = new ArrayList<>();
+        for (WeakReference<Activity> ref : sActivities) {
+            Activity a = ref.get();
+            if (a != null) alive.add(a);
+        }
+        return alive;
+    }
+
+    private static synchronized Activity remember(Activity activity) {
+        sActivities.removeIf(ref -> ref.get() == null);
+        sActivities.add(new WeakReference<>(activity));
+        return activity;
+    }
 
     private synchronized AppComponentFactory chromium(ClassLoader cl) {
         if (mChromium == null) {
@@ -92,7 +110,7 @@ public final class AgentComponentFactory extends AppComponentFactory {
     public Activity instantiateActivity(ClassLoader cl, String name, Intent intent)
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         return ours(name) ? super.instantiateActivity(agent(), name, intent)
-                : chromium(cl).instantiateActivity(cl, name, intent);
+                : remember(chromium(cl).instantiateActivity(cl, name, intent));
     }
 
     @Override

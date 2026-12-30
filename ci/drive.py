@@ -45,6 +45,14 @@ def battery(state):
     check(state, "open", "Example Domain", url="https://example.com/")
     r = check(state, "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("tool-" + state.replace(" ", "-"))
+    check(state, "open", "Lazy page", url=SITE + "lazy.html"); check(state, "read", "Row 5 loaded")
+    r = check(state, "screenshot", r"image/jpeg \d{4,}"); 
+    if not r["error"]: pull("lazy-" + state.replace(" ", "-"))
+    check(state, "read", "Row 5 loaded")
+def back(state):
+    """The person comes back: does the window draw and take touches as before?"""
+    sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    call("open", url=SITE); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
 def ui(text):
     for _ in range(4):
         sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
@@ -63,8 +71,8 @@ if "tab" in only:
     # The person opens another tab over Claude's.
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     battery("other tab"); shot("screen-other-tab")
-if "home" in only: sh("input keyevent HOME"); time.sleep(4); battery("home screen")
-if "off" in only: sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); time.sleep(2)
+if "home" in only: sh("input keyevent HOME"); time.sleep(4); battery("home screen"); back("home screen")
+if "off" in only: sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); back("screen off")
 if "turn" in only:
     print(f"\n== your turn: {state_line()}", flush=True)
     call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
