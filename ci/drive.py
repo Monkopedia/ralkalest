@@ -30,7 +30,7 @@ def shot(name):
 def pull(name):
     with open(f"{OUT}/{name}.jpg", "wb") as f: subprocess.run(["adb", "exec-out", "content", "read", "--uri", f"content://{P}.harness/shot"], stdout=f, timeout=30)
 def state_line():
-    return sh("dumpsys power | grep -m1 mWakefulness=; dumpsys activity activities | grep -m1 topResumedActivity; pidof " + P).replace("\n", " ")
+    return sh("dumpsys power | grep mWakefulness= | head -1; dumpsys activity activities 2>/dev/null | grep topResumedActivity | head -1; pidof " + P).replace("\n", " ")
 def battery(state):
     print(f"\n== {state}: {state_line()}", flush=True)
     check(state, "open", "Title|Test page", url=SITE)

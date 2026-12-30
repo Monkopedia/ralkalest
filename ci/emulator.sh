@@ -16,5 +16,7 @@ timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" !
 adb root >/dev/null 2>&1 || true; sleep 2; adb wait-for-device
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
+adb shell settings put global hide_error_dialogs 1
+adb shell wm size 720x1600; adb shell wm density 280
 adb shell svc power stayon false
 echo "abis: $(adb shell getprop ro.product.cpu.abilist)  release: $(adb shell getprop ro.build.version.release)  type: $(adb shell getprop ro.build.type)"
