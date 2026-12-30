@@ -1,5 +1,6 @@
 name: phone build
-# Repackages F-Droid's arm64 Chromium, signs it, and tries it under the emulator's arm translation.
+# Repackages F-Droid's arm64 Chromium, signs it and publishes it as a prerelease. It isn't run here:
+# GitHub's emulators are x86_64, and F-Droid's own build crashes in their arm translation.
 on:
   workflow_dispatch:
   push:
@@ -34,28 +35,6 @@ jobs:
       - if: steps.key.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: ~/signing, key: throwaway-key-1 }
-      - run: |
-          exec > >(tee /tmp/r/run.txt) 2>&1
-          bash ci/emulator.sh 34
-          export PATH=$ANDROID_HOME/platform-tools:$PATH
-          try() { # name, package, apk, flags
-            adb install --abi arm64-v8a -r $3 | tail -1
-            adb shell am set-debug-app --persistent $2
-            adb shell "echo '_ --disable-fre --no-first-run $4' > /data/local/tmp/chrome-command-line"
-            adb shell am force-stop $2; adb logcat -c
-            adb shell am start -W -n $2/org.chromium.chrome.browser.ChromeTabbedActivity -d https://example.com/ | tail -3
-            sleep 25; adb logcat -d > /tmp/r/logcat-$1.txt
-            echo "=== $1: processes"; adb shell ps -A | grep -E 'chrom|ralkal'
-            grep -E 'F DEBUG|AndroidRuntime|FATAL|Ralkalest|ralkalest' /tmp/r/logcat-$1.txt | cut -c1-220 | head -50
-          }
-          O=org.chromium.chrome.fdroid
-          try original $O ~/fdroid/base.apk ""
-          try original-nosandbox $O ~/fdroid/base.apk "--no-sandbox --js-flags=--jitless"
-          adb uninstall $O
-          try ours com.monkopedia.ralkalest ~/out/ralkalest-proof-a.apk ""
-          adb shell dumpsys package com.monkopedia.ralkalest | grep -A3 -i 'MCP_PROVIDER'
-        shell: bash
-        continue-on-error: true
       - run: |
           TAG=proof-a-$GITHUB_RUN_NUMBER
           gh release create $TAG ~/out/ralkalest-proof-a.apk --prerelease --target $GITHUB_SHA --title "Proof A, build $GITHUB_RUN_NUMBER" \
