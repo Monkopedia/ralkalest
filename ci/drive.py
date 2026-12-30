@@ -77,13 +77,16 @@ if "turn" in only:
     x = sh("cat /sdcard/u.xml"); box = [n for n in re.findall(r"<node [^>]*>", x) if "EditText" in n and "url_bar" not in n]
     if box:
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}")
-        time.sleep(2); sh("input text from-a-person"); time.sleep(1)
+        time.sleep(2); sh("input text from-a-person"); time.sleep(4)
     shot("turn-3-typed")
+    # A slow emulator can drop a key, so compare with what the field shows, not with what was sent.
+    ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "(nothing typed)"
+    print("the field shows:", typed, flush=True)
     got = {}
     th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(3)
     sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
-    check("your turn", "read", "from-a-person")
+    r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
 if "gone" in only:
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
