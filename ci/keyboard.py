@@ -1,0 +1,111 @@
+"""Does the soft keyboard come up when the person taps a field, during their turn and in a tab of their own?
+
+Coordinates are fixed and the page reports for itself, because uiautomator switches Chromium's
+accessibility on and attaching DevTools emulates focus: either could hide the fault being looked for.
+"""
+import json, re, shlex, subprocess, sys, threading, time, urllib.request
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
+P, OUT = sys.argv[1], sys.argv[2]; only = sys.argv[3:]
+MAIN = f"{P}/org.chromium.chrome.browser.ChromeTabbedActivity"
+FIELD, BLANK = (360, 395), (360, 1000)
+t0 = time.time(); rows = []
+def say(*a): print(f"{time.time()-t0:6.1f}", *a, flush=True)
+class Site(SimpleHTTPRequestHandler):
+    def __init__(self, *a): super().__init__(*a, directory="ci/site")
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.startswith("/say?"):
+            say("   page", unquote(self.path[5:])); self.send_response(204); self.end_headers()
+        else: super().do_GET()
+threading.Thread(target=ThreadingHTTPServer(("", 8001), Site).serve_forever, daemon=True).start()
+def adb(*a, t=60): return (lambda r: (r.stdout + r.stderr).decode(errors="replace").strip())(subprocess.run(["adb", *a], capture_output=True, timeout=t))
+def sh(c, t=60): return adb("shell", c, t=t)
+adb("reverse", "tcp:8001", "tcp:8001"); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+def tool(name, **args):
+    out = sh(f"content call --uri content://{P}.harness --method {name} --arg {shlex.quote(json.dumps(args))}", t=70)
+    say("  ", name, args, "->", re.sub(r"\s+", " ", out)[:170]); return out
+def close_tabs(all=False):
+    """Closes Claude's tab (and the person's test tabs), so each case starts with a tab of its own."""
+    try:
+        for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=5)):
+            if t.get("type") == "page" and ("signin" in t["url"] or "accounts.google" in t["url"] or "blank" in t["url"]):
+                urllib.request.urlopen(f"http://localhost:9222/json/close/{t['id']}", timeout=5).read()
+    except Exception as e: say("   close:", e)
+def tap(p): sh(f"input tap {p[0]} {p[1]}")
+def shown():
+    d = sh("dumpsys input_method"); w = sh("dumpsys window InputMethod")
+    return "mInputShown=true" in d, "isVisible=true" in w or "isOnScreen=true" in w, " ".join(x.strip() for x in re.findall(r"^\s*(?:mCurFocusedWindow=.*|mServedView=.*|mServedInputConnection.*|mInputShown=\S*|mShowRequested=\S*)$", d, re.M))[:420]
+def shot(n):
+    with open(f"{OUT}/{n}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=30)
+def look(case, step):
+    time.sleep(2.5); a, b, detail = shown(); rows.append((case, step, "KEYBOARD" if a else "none", b))
+    say("  >>", case, "|", step, "|", "KEYBOARD" if a else "none", "| window visible", b, "|", detail)
+    shot(f"{case}-{step}".replace(" ", "-")); return a
+def tries(case, field=FIELD):
+    say("   focus:", re.sub(r"\s+", " ", sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"))[:300])
+    look(case, "0 before any tap")
+    adb("logcat", "-c"); tap(field)
+    ok = look(case, "1 tap field")
+    print(adb("logcat", "-d", t=60) and "\n".join(l[:230] for l in adb("logcat", "-d").splitlines() if re.search(r"ImeTracker|InputMethodManager|IMMS|InputMethodManagerService|cr_Ime|ImeAdapter|InputConnection", l))[:3500], flush=True)
+    if ok: return
+    tap(field); 
+    if look(case, "2 tap again"): return
+    tap(BLANK); time.sleep(1); tap(field)
+    if look(case, "3 blank then field"): return
+    sh("input swipe 360 1000 360 700 200"); time.sleep(1); sh("input swipe 360 700 360 1000 200"); time.sleep(1); tap(field)
+    if look(case, "4 scroll then field"): return
+    sh("input keyevent HOME"); time.sleep(2); sh(f"am start -n {MAIN}"); time.sleep(3); tap(field)
+    look(case, "5 leave and return")
+def home(): sh("input keyevent HOME"); time.sleep(2.5)
+def turn(case, field=FIELD):
+    r = []; th = threading.Thread(target=lambda: r.append(tool("your_turn", message="Sign in"))); th.start(); time.sleep(3)
+    # What the notification's tap does.
+    say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")); time.sleep(6)
+    tries(case, field); th.join()
+    sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver"); time.sleep(1); tool("your_turn")
+def url(case, auto=False, host="localhost"): return f"http://{host}:8001/signin.html?n={case}" + ("&auto=1" if auto else "")
+def ref(name):
+    m = re.search(re.escape(name) + r'[^\n]*\[ref=(\d+)\]', tool("read")); return int(m.group(1)) if m else 0
+def case(name):
+    def deco(f):
+        if only and name not in only: return f
+        say(f"== {name}")
+        try: close_tabs(); sh(f"am start -n {MAIN}"); time.sleep(2); f(name)
+        except Exception as e: say("   CASE ERROR", repr(e)); rows.append((name, "error", repr(e)[:80], ""))
+        sh("input keyevent HOME"); time.sleep(1); return f
+    return deco
+def person(c, u): sh(f"am start -W -a android.intent.action.VIEW -d {shlex.quote(u)} -n {MAIN}"); time.sleep(5); tries(c)
+@case("person")
+def _(c): person(c, url(c))
+@case("person-auto")
+def _(c): person(c, url(c, True))
+@case("bg-open")
+def _(c): home(); tool("open", url=url(c)); turn(c)
+@case("bg-auto")
+def _(c): home(); tool("open", url=url(c, True)); turn(c)
+@case("bg-click")
+def _(c): home(); tool("open", url=url(c)); tool("click", ref=ref('"Email"')); turn(c)
+@case("bg-type")
+def _(c): home(); tool("open", url=url(c)); tool("type", ref=ref('"Email"'), text="a@b.c"); turn(c)
+@case("bg-crosssite")
+def _(c): home(); tool("open", url="http://localhost:8001/done.html?name=blank"); tool("read"); tool("open", url=url(c, True, "127.0.0.1")); turn(c)
+@case("fg-open")
+def _(c): tool("open", url=url(c, True)); turn(c)
+@case("fg-click")
+def _(c): tool("open", url=url(c)); tool("click", ref=ref('"Email"')); turn(c)
+@case("off-auto")
+def _(c):
+    home(); sh("input keyevent KEYCODE_SLEEP"); time.sleep(4); tool("open", url=url(c, True)); tool("read")
+    sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); time.sleep(2); turn(c)
+@case("gone-auto")
+def _(c):
+    sh("settings put global always_finish_activities 1"); home(); time.sleep(3); tool("open", url=url(c, True)); tool("read")
+    try: turn(c)
+    finally: sh("settings put global always_finish_activities 0")
+@case("bg-google")
+def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, (360, 700))
+@case("person-google")
+def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, (360, 700))
+print("\n| Case | Step | Keyboard | IME window visible |\n|---|---|---|---|")
+for r in rows: print("|", " | ".join(map(str, r)), "|")

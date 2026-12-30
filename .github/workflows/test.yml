@@ -4,6 +4,10 @@ name: emulator test
 # snapshot, which is newer but built for desktop-style Android.
 on:
   workflow_dispatch:
+    inputs:
+      include:
+        description: 'What to run, as JSON: [{"base":"cromite","states":"keyboard"}]. Empty runs everything.'
+        default: ''
   push:
     branches: [test]
 permissions:
@@ -16,15 +20,17 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { base: cromite, states: "foreground tab home" }
-          - { base: cromite, states: "off turn" }
-          - { base: cromite, states: "gone long" }
-          - { base: snapshot, states: "foreground off" }
+        include: >-
+          ${{ fromJSON(inputs.include || '[
+          {"base":"cromite","states":"foreground tab home"},
+          {"base":"cromite","states":"off turn"},
+          {"base":"cromite","states":"gone long"},
+          {"base":"cromite","states":"keyboard"},
+          {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,7 +39,7 @@ jobs:
           set +e +o pipefail
           mkdir -p /tmp/r ~/x64; exec > >(tee /tmp/r/log.txt) 2>&1
           (bash ci/emulator.sh 34 > /tmp/r/emu.txt 2>&1) & EMU=$!
-          if [ ${{ matrix.base }} = cromite ]; then
+          if [ "$BASE" = cromite ]; then
             curl -fsSL -o ~/x64/ChromePublic.apk https://github.com/uazo/cromite/releases/download/$CROMITE/x64_ChromePublic.apk
             echo "$CROMITE_SHA256  $HOME/x64/ChromePublic.apk" | sha256sum -c || exit 1
           else
@@ -52,8 +58,13 @@ jobs:
           adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'
           for i in $(seq 30); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after about $((i*2)) s"
           adb exec-out screencap -p > /tmp/r/start.png
-          timeout 840 python3 ci/drive.py $P /tmp/r ${{ matrix.states }}
+          case "$STATES" in
+            keyboard*) timeout 1080 python3 ci/keyboard.py $P /tmp/r ${STATES#keyboard} ;;
+            *) timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
+          esac
           adb logcat -d | grep -E "F DEBUG|AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
         shell: bash
+        env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }
       - if: always()
-        run: bash ci/publish.sh "ci-test-${{ matrix.base }}-$(echo '${{ matrix.states }}' | cut -d' ' -f1)" /tmp/r
+        run: bash ci/publish.sh "ci-test-$BASE-${STATES%% *}" /tmp/r
+        env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }
