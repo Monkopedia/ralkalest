@@ -6,7 +6,7 @@ IN=$(realpath "$1"); OUT=$(realpath -m "$2"); KS=$(realpath -m "$3"); shift 3
 PACKAGE=${PACKAGE:-com.monkopedia.ralkalest}; LABEL=${LABEL:-Ralkalest}
 cd "$(dirname "$0")/.."
 BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-T=$(mktemp -d)
+T=$(mktemp -d); mkdir -p "$(dirname "$OUT")"
 if [ ! -f "$KS" ]; then
   echo "making a new throwaway signing key"
   mkdir -p "$(dirname "$KS")"
