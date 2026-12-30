@@ -27,7 +27,19 @@ One short run on December 30, from Claude through Rouse's relay and the real Rou
 | your_turn | the person handed the tab back | under 12 s |
 | screenshot, after the hand-back | worked | under 5 s |
 
-So the arm64 build runs, Rouse finds and drives it, and the hand-back works. The refused screenshot means the browser wasn't showing for the calls before it. Whether the phone's screen was on then isn't known. Typing wasn't tried.
+So the arm64 build runs, Rouse finds and drives it, and the hand-back works. The refused screenshot means the browser wasn't showing for the calls before it. Whether the phone's screen was on then isn't known.
+
+A second run the same day used the same build for a real, read-only errand in Google Play Console:
+
+- **Google sign-in:** worked, with no "browser may not be secure" refusal. The person signed in during their turn, in a new tab they opened, and Claude then found the console signed in from its own tab.
+- **Typing:** arrived in a search box.
+- **With the screen off:** open, type, click and read worked, 18 seconds in all. Only the screenshot was refused. That the screen was off is the person's word.
+
+That meets proof A's two tests: going on after the person hands back, and working with the screen off. These went wrong:
+
+- **Keyboard:** it didn't come up when the person tapped a field in Claude's tab during their turn. In a tab they opened themselves it did.
+- **A link that seems to open a new tab** did nothing that Claude could see.
+- **One long list stayed empty** until the browser was showing, though the numbers around it loaded.
 
 ## Tools, on the emulator
 
@@ -61,6 +73,5 @@ The screen-off column was also run with Android's "Don't keep activities" settin
 
 ## Left for the phone
 
-1. Typing.
-2. A run with the screen known to be off, then hours of it.
-3. A real errand with a Google sign-in handed over halfway.
+1. The keyboard in Claude's tab during the person's turn.
+2. Hours with the screen off.
