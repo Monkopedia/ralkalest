@@ -1,3 +1,4 @@
-plugins { kotlin("jvm") }
+plugins { kotlin("jvm"); application }
 kotlin { jvmToolchain(21) }
-dependencies { implementation("io.github.reandroid:ARSCLib:1.4.0") }
+application { mainClass = "com.monkopedia.ralkalest.repack.MainKt" }
+dependencies { implementation("io.github.reandroid:ARSCLib:1.4.0"); testImplementation(kotlin("test-junit")) }

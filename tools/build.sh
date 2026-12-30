@@ -1,0 +1,23 @@
+#!/bin/bash
+# Build an installable APK. Usage: build.sh <in.apk> <out.apk> <keystore> [--harness]
+# Needs ANDROID_HOME. PACKAGE and LABEL can be overridden.
+set -euo pipefail
+IN=$(realpath "$1"); OUT=$(realpath -m "$2"); KS=$(realpath -m "$3"); shift 3
+PACKAGE=${PACKAGE:-com.monkopedia.ralkalest}; LABEL=${LABEL:-Ralkalest}
+cd "$(dirname "$0")/.."
+BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+T=$(mktemp -d)
+if [ ! -f "$KS" ]; then
+  echo "making a new throwaway signing key"
+  mkdir -p "$(dirname "$KS")"
+  keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass throwaway -alias proof -keyalg RSA -keysize 3072 \
+    -validity 3650 -dname "CN=Ralkalest proof, throwaway" 2>/dev/null
+fi
+gradle -q --console=plain :agent:dex :repack:installDist
+repack/build/install/repack/bin/repack "$IN" "$T/a.apk" "$PACKAGE" "$LABEL" agent/build/dex/bootDex agent/build/dex/agentDex "$@"
+"${BT}zipalign" -f -P 16 4 "$T/a.apk" "$T/b.apk"
+"${BT}apksigner" sign --ks "$KS" --ks-pass pass:throwaway --alignment-preserved --out "$OUT" "$T/b.apk"
+"${BT}zipalign" -c -P 16 4 "$OUT" && echo "aligned"
+"${BT}apksigner" verify --print-certs "$OUT" 2>/dev/null
+"${BT}aapt2" dump badging "$OUT" | grep -E '^(package|application-label:|launchable|native)' || true
+ls -l "$OUT"; sha256sum "$OUT"; rm -rf "$T"

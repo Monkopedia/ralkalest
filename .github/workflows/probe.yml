@@ -7,47 +7,46 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
 jobs:
-  crash:
+  x64:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [cromite, snapshot]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: ~/fdroid
-          key: fdroid-819506004
       - run: |
-          mkdir -p /tmp/r; exec > >(tee /tmp/r/log.txt) 2>&1
-          bash ci/emulator.sh 34
+          mkdir -p /tmp/r ~/x64; exec > >(tee /tmp/r/log.txt) 2>&1
+          pip install -q websocket-client
+          (bash ci/emulator.sh 34 > /tmp/r/emu.txt 2>&1) & EMU=$!
+          cd ~/x64
+          if [ ${{ matrix.base }} = cromite ]; then
+            curl -s https://api.github.com/repos/uazo/cromite/releases/latest > rel.json
+            jq -r '.tag_name, (.assets[] | "\(.name) \(.size) \(.digest)")' rel.json
+            curl -fsSL -o base.apk "$(jq -r '.assets[].browser_download_url | select(test("x64_ChromePublic.apk$"))' rel.json)"
+          else
+            B=https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64
+            R=$(curl -s $B/LAST_CHANGE); echo "snapshot $R"
+            curl -fsSL -o s.zip $B/$R/chrome-android-desktop.zip; unzip -l s.zip | grep -iE 'apk|aab'
+            unzip -qjo s.zip '*/ChromePublic.apk' || unzip -qjo s.zip '*/apks/*.apk'; ls -la; mv ChromePublic.apk base.apk
+          fi
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/aapt2 dump badging base.apk | grep -E '^(package|minSdk|native|launchable)'
+          $BT/aapt2 dump xmltree --file AndroidManifest.xml base.apk | grep -E 'appComponentFactory|zygotePreload'
+          P=$($BT/aapt2 dump badging base.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          cd - ; wait $EMU; cat /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          P=org.chromium.chrome.fdroid
-          adb install --abi arm64-v8a ~/fdroid/base.apk
+          adb install ~/x64/base.apk
+          adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"
           adb shell am set-debug-app --persistent $P
-          n=0
-          for flags in "" "--no-sandbox" "--no-sandbox --js-flags=--jitless --disable-gpu --in-process-gpu"; do
-            n=$((n+1)); adb shell "echo '_ --disable-fre --no-first-run $flags' > /data/local/tmp/chrome-command-line"
-            adb shell am force-stop $P; adb logcat -c
-            adb shell am start -n $P/org.chromium.chrome.browser.ChromeTabbedActivity -d https://example.com/
-            sleep 25
-            adb logcat -d > /tmp/r/logcat-$n.txt
-            echo "=== $flags"; adb shell ps -A | grep fdroid
-            grep -E 'F DEBUG|AndroidRuntime|FATAL|cr_|chromium' /tmp/r/logcat-$n.txt | head -60
-          done
+          adb logcat -c
+          adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity -a android.intent.action.VIEW -d https://example.com/
+          for i in $(seq 20); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after about $((i*2))s"
+          adb exec-out screencap -p > /tmp/r/screen.png
+          adb logcat -d | grep -E 'F DEBUG|AndroidRuntime|FATAL|devtools' | head -80 > /tmp/r/logcat.txt
+          adb forward tcp:9222 localabstract:chrome_devtools_remote
+          timeout 300 python3 ci/probe.py /tmp/r
         shell: bash
       - if: always()
-        run: bash ci/publish.sh ci-crash /tmp/r
-  sources:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          mkdir -p /tmp/r; exec > >(tee /tmp/r/log.txt) 2>&1
-          B=https://commondatastorage.googleapis.com/chromium-browser-snapshots
-          curl -s "$B/?delimiter=/" | grep -oE '<Prefix>[^<]+' | sed 's/<Prefix>//'
-          for d in $(curl -s "$B/?delimiter=/" | grep -oE '<Prefix>[Aa]ndroid[^<]+' | sed 's/<Prefix>//'); do
-            r=$(curl -s "$B/${d}LAST_CHANGE"); echo "== $d $r"
-            curl -s "$B/?prefix=$d$r/" | grep -oE '<Key>[^<]+|<Size>[0-9]+' | tr '\n' ' '; echo
-          done
-      - if: always()
-        run: bash ci/publish.sh ci-sources /tmp/r
+        run: bash ci/publish.sh ci-x64-${{ matrix.base }} /tmp/r
