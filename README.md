@@ -9,11 +9,11 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 ## What was tested
 
 - **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots there now work off screen too.
-- **On a real phone, through the real Rouse Context app:** two short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots worked only while the browser was showing; that's changed in the code since, but not in a phone build yet.
+- **On a real phone, through the real Rouse Context app:** two short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots worked only while the browser was showing; build 9 changes that, but hasn't been tried on a phone yet.
 - **Known problem:** the keyboard doesn't come up for the person in Claude's tab during their turn. A tab they open themselves is fine.
 - **Not tested on a phone:** hours with the screen off.
 
-The current phone build is [proof-a-8](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-8); the earlier releases are superseded. It holds the same app as `proof-a-6`, signed with a different key.
+The current phone build is [proof-a-9](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-9); the earlier releases are superseded. It adds screenshots while the browser isn't showing and installs over `proof-a-8`.
 
 [docs/results.md](docs/results.md) has the details and [docs/plan.md](docs/plan.md) the plan.
 
