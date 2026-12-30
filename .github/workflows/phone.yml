@@ -1,0 +1,65 @@
+name: phone build
+# Repackages F-Droid's arm64 Chromium, signs it, and tries it under the emulator's arm translation.
+on:
+  workflow_dispatch:
+  push:
+    branches: [phone]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - id: apk
+        uses: actions/cache/restore@v4
+        with: { path: ~/fdroid, key: fdroid-819506004 }
+      - run: |
+          mkdir -p /tmp/r; exec > >(tee /tmp/r/fetch.txt) 2>&1
+          test -f ~/fdroid/base.apk || python3 tools/fetch_fdroid.py ~/fdroid 819506004
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: ~/fdroid, key: fdroid-819506004 }
+      - id: key
+        uses: actions/cache/restore@v4
+        with: { path: ~/signing, key: throwaway-key-1 }
+      - run: |
+          exec > >(tee /tmp/r/build.txt) 2>&1
+          tools/build.sh ~/fdroid/base.apk ~/out/ralkalest-proof-a.apk ~/signing/proof.p12
+      - if: steps.key.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: ~/signing, key: throwaway-key-1 }
+      - run: |
+          exec > >(tee /tmp/r/run.txt) 2>&1
+          bash ci/emulator.sh 34
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          try() { # name, package, apk, flags
+            adb install --abi arm64-v8a -r $3 | tail -1
+            adb shell am set-debug-app --persistent $2
+            adb shell "echo '_ --disable-fre --no-first-run $4' > /data/local/tmp/chrome-command-line"
+            adb shell am force-stop $2; adb logcat -c
+            adb shell am start -W -n $2/org.chromium.chrome.browser.ChromeTabbedActivity -d https://example.com/ | tail -3
+            sleep 25; adb logcat -d > /tmp/r/logcat-$1.txt
+            echo "=== $1: processes"; adb shell ps -A | grep -E 'chrom|ralkal'
+            grep -E 'F DEBUG|AndroidRuntime|FATAL|Ralkalest|ralkalest' /tmp/r/logcat-$1.txt | cut -c1-220 | head -50
+          }
+          O=org.chromium.chrome.fdroid
+          try original $O ~/fdroid/base.apk ""
+          try original-nosandbox $O ~/fdroid/base.apk "--no-sandbox --js-flags=--jitless"
+          adb uninstall $O
+          try ours com.monkopedia.ralkalest ~/out/ralkalest-proof-a.apk ""
+          adb shell dumpsys package com.monkopedia.ralkalest | grep -A3 -i 'MCP_PROVIDER'
+        shell: bash
+        continue-on-error: true
+      - run: |
+          TAG=proof-a-$GITHUB_RUN_NUMBER
+          gh release create $TAG ~/out/ralkalest-proof-a.apk --prerelease --target $GITHUB_SHA --title "Proof A, build $GITHUB_RUN_NUMBER" \
+            --notes "Repackaged from F-Droid's Chromium 160.0.8195.60 (arm64). Signed with a throwaway key: a build from another key needs an uninstall first."
+          echo "$TAG" > /tmp/r/release.txt
+      - if: always()
+        run: bash ci/publish.sh ci-phone /tmp/r

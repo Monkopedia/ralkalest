@@ -1,0 +1,96 @@
+"""Drives the installed test build through the harness and writes a pass/fail table.
+
+Everything goes: adb shell -> harness provider -> bind -> McpProviderService.connect() -> MCP over
+the socket -> tool -> the browser's own debug socket.
+"""
+import json, re, shlex, subprocess, sys, threading, time
+P, OUT = sys.argv[1], sys.argv[2]
+SITE = "http://10.0.2.2:8000/"
+rows = []
+def adb(*a, t=60):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
+def sh(c, t=60): return adb("shell", c, t=t)
+def call(tool, **args):
+    out = sh(f"content call --uri content://{P}.harness --method {tool} --arg {shlex.quote(json.dumps(args))}", t=70)
+    m = re.search(r"Bundle\[\{(.*)\}\]", out, re.S)
+    if not m: return {"text": out, "error": True, "ms": -1}
+    b = m.group(1)
+    ms = re.search(r"\bms=(\d+)", b); text = re.search(r"(?:result|harnessError)=(.*?)(?:, (?:ms|isError|harnessError)=|$)", b, re.S)
+    return {"text": text.group(1) if text else b, "error": "isError=true" in b or "harnessError" in b, "ms": int(ms.group(1)) if ms else -1}
+def check(state, tool, want, **args):
+    r = call(tool, **args); ok = not r["error"] and re.search(want, r["text"], re.S) is not None
+    rows.append((state, tool, "pass" if ok else "FAIL", r["ms"], r["text"].replace("\n", " | ")[:160]))
+    print(*rows[-1], sep=" ; ", flush=True); return r
+def ref(name):
+    t = call("read")["text"]; m = re.search(re.escape(name) + r'[^\n]*\[ref=(\d+)\]', t)
+    if not m: print("no ref for", name, "in", t[:600]); return 0
+    return int(m.group(1))
+def shot(name):
+    with open(f"{OUT}/{name}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=30)
+def pull(name):
+    with open(f"{OUT}/{name}.jpg", "wb") as f: subprocess.run(["adb", "exec-out", "content", "read", "--uri", f"content://{P}.harness/shot"], stdout=f, timeout=30)
+def state_line():
+    return sh("dumpsys power | grep -m1 mWakefulness=; dumpsys activity activities | grep -m1 topResumedActivity; pidof " + P).replace("\n", " ")
+def battery(state):
+    print(f"\n== {state}: {state_line()}", flush=True)
+    check(state, "open", "Title|Test page", url=SITE)
+    check(state, "read", r"Press me", )
+    check(state, "click", "Test page", ref=ref('"Press me"'))
+    check(state, "read", r"Pressed 1 ")
+    check(state, "click", "Test page", ref=ref('"Far button"'))
+    check(state, "read", r"Far pressed")
+    check(state, "type", "holds: Claude", ref=ref("textbox"), text="Claude")
+    check(state, "type", "Done page", ref=ref("textbox"), text=f"Ada {state}", submit=True)
+    check(state, "read", f"Name was Ada {state}")
+    r = check(state, "screenshot", r"image/jpeg \d{4,}")
+    if not r["error"]: pull("tool-" + state.replace(" ", "-"))
+def ui(text):
+    for _ in range(4):
+        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        for n in re.findall(r"<node [^>]*>", x):
+            if re.search(r'(?:text|content-desc)="[^"]*' + re.escape(text), n):
+                a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (a + c) // 2, (b + d) // 2
+        time.sleep(1)
+def tap(text):
+    p = ui(text); print("tap", text, p, flush=True)
+    if p: sh(f"input tap {p[0]} {p[1]}")
+    return p
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "turn", "gone", "long"]
+print("tools:", re.findall(r'"name":"(\w+)"', call("tools")["text"]), flush=True)
+if "foreground" in only: battery("foreground"); shot("screen-foreground")
+if "tab" in only:
+    # The person opens another tab over Claude's.
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    battery("other tab"); shot("screen-other-tab")
+if "home" in only: sh("input keyevent HOME"); time.sleep(4); battery("home screen")
+if "off" in only: sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); time.sleep(2)
+if "turn" in only:
+    print(f"\n== your turn: {state_line()}", flush=True)
+    call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
+    check("your turn", "your_turn", "Still their turn", message="Fill in the note")
+    r = call("read"); rows.append(("your turn", "read refused", "pass" if r["error"] and "person's turn" in r["text"] else "FAIL", r["ms"], r["text"][:120]))
+    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-1-notification")
+    tapped = tap("Fill in the note"); time.sleep(5); shot("turn-2-opened")
+    top = state_line(); rows.append(("your turn", "notification opens browser", "pass" if tapped and "ChromeTabbedActivity" in top else "FAIL", 0, top[:160]))
+    p = ui("Note")
+    x = sh("cat /sdcard/u.xml"); box = [n for n in re.findall(r"<node [^>]*>", x) if "EditText" in n and "url_bar" not in n]
+    if box:
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}")
+        time.sleep(2); sh("input text from-a-person"); time.sleep(1)
+    shot("turn-3-typed")
+    got = {}
+    th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(3)
+    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
+    rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
+    check("your turn", "read", "from-a-person")
+if "gone" in only:
+    # Android destroys the window as soon as it's left.
+    sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
+    battery("window destroyed"); sh("settings put global always_finish_activities 0")
+if "long" in only:
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); call("open", url=SITE)
+    call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
+    battery("screen off 150 s, unbound first")
+print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
+for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
+print(f"\n{sum(r[2]=='pass' for r in rows)} of {len(rows)} passed")
