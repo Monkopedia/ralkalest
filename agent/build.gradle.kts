@@ -71,11 +71,17 @@ fun d8(name: String, jars: FileCollection) = tasks.register<JavaExec>(name) {
 val bootDex = d8("bootDex", files(bootJar))
 
 // Our own half brings a lot of library code it never calls, so R8 leaves that out.
+// It gets classes alone: with the rules inside the coroutines' jar, it drops the lookup of Android's
+// main thread by name, for one through META-INF/services, and dex in assets/ has no such files.
+val agentClasses by tasks.registering(Jar::class) {
+    archiveClassifier = "classes"; isZip64 = true; duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ (files(agentJar) + configurations.runtimeClasspath.get()).map { zipTree(it) } }) { include("**/*.class"); exclude("META-INF/**") }
+}
 val agentDex by tasks.registering(JavaExec::class) {
     val jars = files(agentJar) + configurations.runtimeClasspath.get()
     val out = layout.buildDirectory.dir("dex/agentDex"); val ours = file("shrink.pro")
     val theirs = layout.buildDirectory.file("libraries.pro")
-    inputs.files(jars, ours); outputs.dir(out)
+    inputs.files(jars, ours, agentClasses); outputs.dir(out)
     classpath = r8; mainClass = "com.android.tools.r8.R8"
     doFirst {
         out.get().asFile.deleteRecursively(); out.get().asFile.mkdirs()
@@ -88,7 +94,7 @@ val agentDex by tasks.registering(JavaExec::class) {
     }
     argumentProviders.add {
         listOf("--release", "--pg-compat", "--min-api", "29", "--output", out.get().asFile.path, "--pg-conf", ours.path, "--pg-conf", theirs.get().asFile.path) +
-            framework.files.flatMap { listOf("--lib", it.path) } + jars.files.map { it.path }
+            framework.files.flatMap { listOf("--lib", it.path) } + agentClasses.get().archiveFile.get().asFile.path
     }
 }
 tasks.register("dex") { dependsOn(bootDex, agentDex) }

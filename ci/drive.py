@@ -68,7 +68,8 @@ def tap(text):
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
 only = sys.argv[3:] or ["foreground", "tab", "home", "off", "turn", "gone", "long"]
-print("tools:", re.findall(r'"name":"(\w+)"', call("tools")["text"]), flush=True)
+tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
+if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
 if "tab" in only:
     # The person opens another tab over Claude's.

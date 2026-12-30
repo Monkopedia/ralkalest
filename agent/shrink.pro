@@ -1,6 +1,6 @@
-# Drops code nobody reaches. Names stay, so a stack trace reads as before.
+# Drops code nobody reaches. Names and bodies stay, so a stack trace reads as before.
 -dontobfuscate
-# Optimizing stays on: it's what turns the coroutines' lookup of Android's main thread into a direct call.
+-dontoptimize
 -dontwarn **
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable
 -keep class com.monkopedia.ralkalest.** { *; }
