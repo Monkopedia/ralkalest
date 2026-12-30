@@ -31,7 +31,7 @@ class RalkalestProviderService : McpProviderService() {
 /** The one instance per browser process. */
 class Agent private constructor(private val app: Context) {
     val turn = Turn()
-    val browser = Browser(::connect, ::onScreen, OffScreen(app))
+    val browser = Browser(::connect, ::onScreen, OffScreen(app), ::cropPicture)
     val tools = Tools(browser, turn, ::notifyPerson)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

@@ -8,6 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
@@ -29,7 +30,9 @@ import kotlinx.serialization.json.put
 class Browser(
     private val connect: () -> Pipe,
     private val onScreen: () -> Boolean,
-    private val offScreen: Drawer
+    private val offScreen: Drawer,
+    /** Cuts a base64 JPEG to a height over its width. */
+    private val crop: (String, Double) -> String
 ) {
     /** Has the browser draw without showing. */
     interface Drawer {
@@ -142,10 +145,16 @@ class Browser(
             data
         }
         data ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
+        // The picture is as tall as the browser's window, but the page ends sooner, by the height of
+        // the browser's own bars. Below that there's nothing.
+        val page = s.tryCall("Page.getLayoutMetrics", 2_000)?.obj("cssVisualViewport")
+        val width = page?.get("clientWidth")?.jsonPrimitive?.doubleOrNull
+        val height = page?.get("clientHeight")?.jsonPrimitive?.doubleOrNull
+        if (width == null || height == null || width <= 0) data else crop(data, height / width)
     }
 
     private suspend fun capture(s: CdpSession, timeout: Long) = s.tryCall("Page.captureScreenshot", timeout) {
-        put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
+        put("format", "jpeg"); put("quality", 90); put("optimizeForSpeed", true)
     }?.str("data")
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */

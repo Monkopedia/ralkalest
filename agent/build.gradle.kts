@@ -87,7 +87,7 @@ val agentDex by tasks.registering(JavaExec::class) {
         })
     }
     argumentProviders.add {
-        listOf("--release", "--min-api", "29", "--output", out.get().asFile.path, "--pg-conf", ours.path, "--pg-conf", theirs.get().asFile.path) +
+        listOf("--release", "--pg-compat", "--min-api", "29", "--output", out.get().asFile.path, "--pg-conf", ours.path, "--pg-conf", theirs.get().asFile.path) +
             framework.files.flatMap { listOf("--lib", it.path) } + jars.files.map { it.path }
     }
 }
