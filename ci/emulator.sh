@@ -5,9 +5,10 @@ API=$1
 export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/powershell; df -h / | tail -1
 IMG="system-images;android-$API;google_apis;x86_64"
 export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
-yes | sdkmanager --install emulator platform-tools "$IMG" >/tmp/sdk.log 2>&1 || { tail -20 /tmp/sdk.log; exit 1; }
+yes | sdkmanager --install emulator platform-tools "$IMG" >/tmp/sdk.log 2>&1 || { tr "\r" "\n" < /tmp/sdk.log | tail -5; exit 1; }
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null
 printf 'hw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores $(nproc) >/tmp/emu.log 2>&1 &
