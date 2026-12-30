@@ -42,8 +42,9 @@ jobs:
           uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils 2>&1 | tail -1
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; lsmod | grep binder
           docker run -d --name android --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=720 androidboot.redroid_height=1600 androidboot.redroid_dpi=280 androidboot.redroid_gpu_mode=guest
-          for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb -s localhost:5555 shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
-          adb devices; adb root; sleep 3; adb connect localhost:5555
+          echo ANDROID_SERIAL=localhost:5555 >> "$GITHUB_ENV"; export ANDROID_SERIAL=localhost:5555
+          for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
+          docker ps -a; docker logs android 2>&1 | tail -5; adb devices; adb root || true; sleep 4; adb connect localhost:5555; adb wait-for-device
           adb shell 'getprop ro.product.cpu.abilist; getprop ro.build.version.release; ime list -s -a; settings get secure default_input_method'
           for s in window_animation_scale transition_animation_scale; do adb shell settings put global $s 0; done
       - name: Test
