@@ -11,6 +11,8 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 - **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots work only while the page is showing.
 - **Not tested:** the arm64 build on a real phone, the real Rouse Context app, and signing in to Google.
 
+The current phone build is [proof-a-8](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-8); the earlier releases are superseded. It holds the same app as `proof-a-6`, signed with a different key.
+
 [docs/results.md](docs/results.md) has the details and [docs/plan.md](docs/plan.md) the plan.
 
 The control service can reach every tab and cookie in this browser. It keeps to the tab Claude opened, but that is a rule in the code and not a sandbox.
