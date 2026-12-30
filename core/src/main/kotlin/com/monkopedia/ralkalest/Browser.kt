@@ -24,11 +24,12 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     private val http = CdpHttp(connect)
     private val lock = Mutex()
     private var tabId: String? = null
+    private var tabUrl: String? = null
     private var session: CdpSession? = null
 
     suspend fun open(url: String): String = lock.withLock {
         val target = if ("://" in url || url.startsWith("about:") || url.startsWith("data:")) url else "https://$url"
-        if (tabId == null || !exists(tabId!!)) {
+        if (withContext(Dispatchers.IO) { findTab() } == null) {
             tabId = newTab()
             session?.close()
             session = null
@@ -98,14 +99,13 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. */
     suspend fun showTab() = withContext(Dispatchers.IO) { tabId?.let { http.request("/json/activate/$it") } }
 
-    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { tabId?.let(::exists) ?: false }
+    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { findTab() != null }
 
     private suspend fun session(): CdpSession {
         session?.takeIf { !it.closed }?.let { return it }
-        val id = tabId ?: throw CdpException("no page is open yet; use open first")
+        if (tabId == null) throw CdpException("no page is open yet; use open first")
         return withContext(Dispatchers.IO) {
-            if (!exists(id)) throw CdpException("the tab was closed; use open again (looked for $id among ${ids()})")
-            CdpSession(connect(), "/devtools/page/$id")
+            CdpSession(connect(), "/devtools/page/${findTab() ?: throw CdpException("the tab was closed; use open again")}")
         }.also {
             session = it
             it.call("Page.enable")
@@ -114,9 +114,16 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         }
     }
 
-    private fun ids() = http.json("/json/list").jsonArray.map { it.jsonObject.str("id") }
-
-    private fun exists(id: String) = id in ids()
+    /**
+     * The id of Claude's tab now. When Android rebuilds the window, Chromium restores the tab under a
+     * new, purely numeric id, so a vanished tab is looked for once more by the address it was on.
+     */
+    private fun findTab(): String? {
+        val id = tabId ?: return null
+        val tabs = http.json("/json/list").jsonArray.map { it.jsonObject }.filter { it.str("type") == "page" }
+        if (tabs.any { it.str("id") == id }) return id
+        return tabs.singleOrNull { it.str("url") == tabUrl && it.str("id")!!.all(Char::isDigit) }?.str("id")?.also { tabId = it }
+    }
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
         // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
@@ -130,8 +137,10 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
 
     private suspend fun url(s: CdpSession) = runCatching { eval(s, "location.href+performance.timeOrigin")?.contentOrNull }.getOrNull()
 
-    private suspend fun where(s: CdpSession): String =
-        "Page: ${eval(s, "document.title+'\\nURL: '+location.href")?.contentOrNull}"
+    private suspend fun where(s: CdpSession): String {
+        tabUrl = eval(s, "location.href")?.contentOrNull
+        return "Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $tabUrl"
+    }
 
     /** Gives a click or Enter a moment to start a navigation, then waits for that one to finish loading. */
     private suspend fun settle(s: CdpSession, before: String?) {
