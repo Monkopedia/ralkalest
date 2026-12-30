@@ -1,0 +1,89 @@
++ python3 tools/fetch_fdroid.py /tmp/dl
+GET https://f-droid.org/repo/entry.jar
+entry.jar signed by F-Droid's repo key
+GET https://f-droid.org/repo/index-v2.json
+INDEX org.chromium.chrome.fdroid 160.0.8195.60 819506004 ['arm64-v8a'] 370844530 /org.chromium.chrome.fdroid_819506004.apk target {'minSdkVersion': 29, 'targetSdkVersion': 37}
+GET https://f-droid.org/repo/org.chromium.chrome.fdroid_819506004.apk
+APK sha256 matches the index: 70b743573b4762bb51e861a392fd75d5142a82ad1b83d989e69d042931f29c18
+index signer: {'sha256': ['1750c0ae7dca51ac6f999a01083c8414e4a860df8dcca78c925bc039f005cfa1']}
+src: /org.chromium.chrome.fdroid_819506004_src.tar.gz
+++ sort -V
+++ tail -1
+++ ls -d /usr/local/lib/android/sdk/build-tools/34.0.0 /usr/local/lib/android/sdk/build-tools/35.0.0 /usr/local/lib/android/sdk/build-tools/35.0.1 /usr/local/lib/android/sdk/build-tools/36.0.0 /usr/local/lib/android/sdk/build-tools/36.1.0 /usr/local/lib/android/sdk/build-tools/37.0.0
++ BT=/usr/local/lib/android/sdk/build-tools/37.0.0
++ echo /usr/local/lib/android/sdk/build-tools/37.0.0
+/usr/local/lib/android/sdk/build-tools/37.0.0
++ A=/tmp/dl/base.apk
++ /usr/local/lib/android/sdk/build-tools/37.0.0/apksigner verify --print-certs -v /tmp/dl/base.apk
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=FDroid, OU=FDroid, O=fdroid.org, L=ORG, ST=ORG, C=UK
+V3.0 Signer: certificate SHA-256 digest: 1750c0ae7dca51ac6f999a01083c8414e4a860df8dcca78c925bc039f005cfa1
+V3.0 Signer: certificate SHA-1 digest: 713a57a3f84d24c2bb16ed986cff99f6b6a3c208
+V3.0 Signer: certificate MD5 digest: 596add92345bf5c4632d9947de20a595
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 2048
+V3.0 Signer: public key SHA-256 digest: 3b1eb1da29c68c2e4446696d2db67518d1fa080886d8b0d813fc657a2a8917d6
+V3.0 Signer: public key SHA-1 digest: 5f498bb8debb1b77d52e3a64d33f2e37b34fd23e
+V3.0 Signer: public key MD5 digest: 829e9a1c6751891cdfc58e107c592567
++ /usr/local/lib/android/sdk/build-tools/37.0.0/aapt2 dump badging /tmp/dl/base.apk
++ /usr/local/lib/android/sdk/build-tools/37.0.0/aapt2 dump xmltree --file AndroidManifest.xml /tmp/dl/base.apk
++ unzip -v /tmp/dl/base.apk
+++ head -1
+++ ls /usr/local/lib/android/sdk/cmdline-tools/latest/bin/apkanalyzer
++ APKA=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/apkanalyzer
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/apkanalyzer dex packages --defined-only /tmp/dl/base.apk
++ grep -E '^C '
++ awk '{print $NF}'
++ wc -l /tmp/r/badging.txt /tmp/r/classes.txt /tmp/r/log.txt /tmp/r/manifest.txt /tmp/r/zip.txt
+   198 /tmp/r/badging.txt
+ 20147 /tmp/r/classes.txt
+    50 /tmp/r/log.txt
+  1601 /tmp/r/manifest.txt
+  4148 /tmp/r/zip.txt
+ 26144 total
++ mkdir /tmp/dex
++ cd /tmp/dex
++ unzip -q /tmp/dl/base.apk 'classes*.dex'
++ ls -l
+total 11304
+-rw-r--r-- 1 runner runner 10415076 Jan  1  1981 classes.dex
+-rw-r--r-- 1 runner runner  1157892 Jan  1  1981 classes2.dex
++ grep -F org.chromium.chrome.fdroid
++ strings -a classes.dex classes2.dex
++ sort
++ uniq -c
++ ls -l /dev/kvm
+crw-rw---- 1 root kvm 10, 232 Dec 30 16:36 /dev/kvm
++ nproc
+2
++ free -g
+               total        used        free      shared  buff/cache   available
+Mem:               7           1           4           0           2           6
+Swap:              2           0           2
++ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        72G   59G   13G  83% /
++ ls /usr/local/lib/android/sdk /usr/local/lib/android/sdk/system-images
+/usr/local/lib/android/sdk:
+build-tools
+cmake
+cmdline-tools
+extras
+licenses
+ndk
+packages-list.txt
+platform-tools
+platforms

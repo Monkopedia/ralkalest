@@ -1,0 +1,1 @@
+      2 ~~R8{"backend":"dex","compilation-mode":"release","has-checksums":false,"min-api":29,"min-api-major":29,"min-api-minor":0,"pg-map-id":"chromium-ChromePublic.apk-default-819506004 (org.chromium.chrome.fdroid)","r8-mode":"full","sha-1":"d6525381ed11b52e55433be4232eaafa737ab6a0","version":"9.6.0-alpha16"}
