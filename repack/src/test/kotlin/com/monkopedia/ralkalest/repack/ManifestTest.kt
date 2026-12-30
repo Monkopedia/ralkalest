@@ -15,6 +15,9 @@ class ManifestTest {
         val app = m.getOrCreateApplicationElement()
         app.createAndroidAttribute("appComponentFactory", 0x0101057a)
             .setValueAsString("org.chromium.chrome.browser.base.SplitCompatAppComponentFactory")
+        app.newElement("activity").createAndroidAttribute("name", 0x01010003).setValueAsString("org.example.browser.Main")
+        m.documentElement.newElement("uses-permission").createAndroidAttribute("name", 0x01010003)
+            .setValueAsString("org.example.browser.permission.X")
         app.newElement("provider").apply {
             createAndroidAttribute("authorities", 0x01010018)
                 .setValueAsString("org.example.browser.X;org.example.browser;org.example.browserish")
@@ -35,6 +38,8 @@ class ManifestTest {
         assertContains(xml, "com.new.X;com.new;org.example.browserish")
         assertContains(xml, "com.monkopedia.ralkalest.RalkalestProviderService")
         assertContains(xml, "com.monkopedia.ralkalest.boot.AgentComponentFactory")
+        assertContains(xml, "=org.example.browser.Main")
+        assertContains(xml, "=com.new.permission.X")
         assertFalse("Harness" in xml)
     }
 

@@ -16,20 +16,27 @@ private const val COMPONENT_FACTORY = 0x0101057a
 private const val THEME_NO_DISPLAY = 0x01030055
 
 private const val CHROMIUM_FACTORY = "org.chromium.chrome.browser.base.SplitCompatAppComponentFactory"
+private val PACKAGE_ATTRIBUTES =
+    setOf("authorities", "permission", "readPermission", "writePermission", "taskAffinity", "process", "sharedUserId")
 private const val OURS = "com.monkopedia.ralkalest"
 
 /** Renames the package, points the app at our component factory, and adds our components. */
 fun editManifest(manifest: AndroidManifestBlock, newPackage: String, label: String, harness: Boolean): String {
     val old = manifest.packageName
-    // Provider authorities, custom permissions and task affinities all start with the package name.
+    // Authorities, permissions and task affinities start with the package name. Class names can too,
+    // and those must stay, so go by what the attribute is for.
     val stale = Regex("(?<![\\w.])" + Regex.escape(old) + "(?![\\w])")
     var renamed = 0
-    for (attribute in manifest.recursiveAttributes()) {
-        attribute as ResXmlAttribute
-        val value = attribute.valueAsString ?: continue
-        if (stale.containsMatchIn(value)) {
-            attribute.setValueAsString(stale.replace(value, newPackage))
-            renamed++
+    for (element in manifest.recursiveElements()) {
+        element as ResXmlElement
+        for (attribute in element.attributes) {
+            val holdsPackage = attribute.name.substringAfter(':') in PACKAGE_ATTRIBUTES ||
+                (attribute.nameId == NAME && "permission" in element.name)
+            val value = attribute.valueAsString ?: continue
+            if (holdsPackage && stale.containsMatchIn(value)) {
+                attribute.setValueAsString(stale.replace(value, newPackage))
+                renamed++
+            }
         }
     }
     manifest.packageName = newPackage

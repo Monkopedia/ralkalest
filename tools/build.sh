@@ -13,7 +13,8 @@ if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass throwaway -alias proof -keyalg RSA -keysize 3072 \
     -validity 3650 -dname "CN=Ralkalest throwaway proof key" 2>/dev/null
 fi
-gradle -q --console=plain :agent:dex :repack:installDist
+gradle -q --console=plain :agent:dex :repack:installDist 2>&1 | grep -vE "^\s+at |kotlin.?[mM]etadata|kotlin metadata|internal.xb4|^$" || true
+[ -s agent/build/dex/agentDex/classes.dex ] && [ -x repack/build/install/repack/bin/repack ]
 repack/build/install/repack/bin/repack "$IN" "$T/a.apk" "$PACKAGE" "$LABEL" agent/build/dex/bootDex agent/build/dex/agentDex "$@"
 "${BT}zipalign" -f -P 16 4 "$T/a.apk" "$T/b.apk"
 "${BT}apksigner" sign --ks "$KS" --ks-pass pass:throwaway --alignment-preserved --out "$OUT" "$T/b.apk"
