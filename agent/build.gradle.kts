@@ -69,5 +69,26 @@ fun d8(name: String, jars: FileCollection) = tasks.register<JavaExec>(name) {
     }
 }
 val bootDex = d8("bootDex", files(bootJar))
-val agentDex = d8("agentDex", files(agentJar) + configurations.runtimeClasspath.get())
+
+// Our own half brings a lot of library code it never calls, so R8 leaves that out.
+val agentDex by tasks.registering(JavaExec::class) {
+    val jars = files(agentJar) + configurations.runtimeClasspath.get()
+    val out = layout.buildDirectory.dir("dex/agentDex"); val ours = file("shrink.pro")
+    val theirs = layout.buildDirectory.file("libraries.pro")
+    inputs.files(jars, ours); outputs.dir(out)
+    classpath = r8; mainClass = "com.android.tools.r8.R8"
+    doFirst {
+        out.get().asFile.deleteRecursively(); out.get().asFile.mkdirs()
+        theirs.get().asFile.writeText(jars.files.joinToString("\n") { jar ->
+            ZipFile(jar).use { z ->
+                z.entries().toList().filter { it.name.startsWith("META-INF/proguard/") && !it.isDirectory }
+                    .joinToString("\n") { z.getInputStream(it).reader().readText() }
+            }
+        })
+    }
+    argumentProviders.add {
+        listOf("--release", "--min-api", "29", "--output", out.get().asFile.path, "--pg-conf", ours.path, "--pg-conf", theirs.get().asFile.path) +
+            framework.files.flatMap { listOf("--lib", it.path) } + jars.files.map { it.path }
+    }
+}
 tasks.register("dex") { dependsOn(bootDex, agentDex) }

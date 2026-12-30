@@ -24,14 +24,18 @@ fun main(args: Array<String>) {
         val old = editManifest(manifest, newPackage, label, harness)
         target?.let { println("targetSdk ${manifest.targetSdkVersion} -> $it"); manifest.targetSdkVersion = it }
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
+        val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
+        var texts = 0
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
 
         ZipOutputStream(File(output).outputStream().buffered(1 shl 20)).use { out ->
             for (entry in apk.entries()) {
                 if (entry.name.startsWith("META-INF/") && entry.name.substringAfterLast('.') in setOf("RSA", "SF", "MF", "EC")) continue
+                if (isForeignText(entry.name)) { texts++; continue }
                 val bytes = when (entry.name) {
                     "AndroidManifest.xml" -> manifestBytes
-                    "resources.arsc" -> apk.bytes(entry.name).also { renameTablePackage(it, old, newPackage) }
+                    "resources.arsc" -> keepEnglish(apk.bytes(entry.name)).also { renameTablePackage(it, old, newPackage) }
+                    in unwindable -> cutUnwindTables(apk.bytes(entry.name))
                     else -> apk.bytes(entry.name)
                 }
                 out.add(entry.name, bytes, entry.method)
@@ -39,6 +43,7 @@ fun main(args: Array<String>) {
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }
+            println("page texts: dropped $texts languages")
             println("boot dex is ${dexName(dexCount + 1)}; agent dex: ${agent.joinToString { "${it.name} ${it.length()}" }}; harness: $harness")
         }
     }
