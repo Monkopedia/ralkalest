@@ -6,13 +6,30 @@
 
 | | Where | Result |
 |---|---|---|
-| Repackaged F-Droid 160.0.8195.60, arm64 (the phone build) | Android 14 emulator with arm translation | Installs, starts, and gets as far as loading `libchrome.so`, then crashes. F-Droid's untouched APK crashes at the same address, so this is the emulator. **Not run on a real phone.** |
+| Repackaged F-Droid 160.0.8195.60, arm64 (the phone build) | Android 14 emulator with arm translation | Installs, starts, and gets as far as loading `libchrome.so`, then crashes. F-Droid's untouched APK crashes at the same address, so this is the emulator. |
+| The phone build, [proof-a-8](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-8) | A real arm64 phone, through the real Rouse Context app | Works: see [On a real phone](#on-a-real-phone) |
 | Same code inside Cromite 153, x86_64 | Android 14 emulator | All the tables below |
 | Same code inside a Chromium 162 snapshot, x86_64 | Android 14 emulator | Same behavior on screen and with the screen off |
 
-The tests go through a stand-in for Rouse: it binds the service, passes it a socket and speaks MCP, but from the app's own uid. The real Rouse app, its relay, and Google sign-in were not tested.
+The emulator tests go through a stand-in for Rouse: it binds the service, passes it a socket and speaks MCP, but from the app's own uid.
 
-## Tools
+## On a real phone
+
+One short run on December 30, from Claude through Rouse's relay and the real Rouse Context app, on example.com. Times include Claude's own overhead, so the calls themselves were faster.
+
+| Call | Result | Time |
+|---|---|---|
+| open | worked | under 5 s |
+| read | worked | under 4 s |
+| screenshot | refused: "the browser isn't on the phone's screen, so there's no picture to take" | |
+| click on the page's link | worked, the next page opened | under 6 s |
+| read | worked | under 3 s |
+| your_turn | the person handed the tab back | under 12 s |
+| screenshot, after the hand-back | worked | under 5 s |
+
+So the arm64 build runs, Rouse finds and drives it, and the hand-back works. The refused screenshot means the browser wasn't showing for the calls before it. Whether the phone's screen was on then isn't known. Typing wasn't tried.
+
+## Tools, on the emulator
 
 | | On screen | Another tab in front | Home screen showing | Screen off |
 |---|---|---|---|---|
@@ -31,7 +48,7 @@ The screen-off column was also run with Android's "Don't keep activities" settin
 
 ![Notification, tab opened from it, typing by the person, giving back](img/your-turn.png)
 
-`your_turn` posts the notification, tapping it opens Claude's tab, the other tools refuse meanwhile, and "Give back to Claude" ends the wait. In the run pictured, text typed during the person's turn was there when Claude read the page again. In the next run, on the code the phone build uses, that check failed: the emulator's typing had dropped the last letter before the hand-back, and the log doesn't show what Claude read. The test was corrected, but hasn't been run again, so this has passed once. Claude's debug session detaches from the tab for the person's turn.
+`your_turn` posts the notification, tapping it opens Claude's tab, the other tools refuse meanwhile, and "Give back to Claude" ends the wait. In the run pictured, text typed during the person's turn was there when Claude read the page again. In the next run, on the code the phone build uses, that check failed: the emulator's typing had dropped the last letter before the hand-back, and the log doesn't show what Claude read. The test was corrected, but hasn't been run again, so this has passed once on the emulator. On the phone, the tab came back and was usable straight away, but nothing was typed. Claude's debug session detaches from the tab for the person's turn.
 
 ## Found along the way
 
@@ -44,7 +61,6 @@ The screen-off column was also run with Android's "Don't keep activities" settin
 
 ## Left for the phone
 
-1. Does the arm64 build run?
-2. Does Rouse find it under "From other apps" and drive it?
+1. Typing.
+2. A run with the screen known to be off, then hours of it.
 3. A real errand with a Google sign-in handed over halfway.
-4. Hours with the screen off.

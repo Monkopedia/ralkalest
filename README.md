@@ -9,7 +9,8 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 ## What was tested
 
 - **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots work only while the page is showing.
-- **Not tested:** the arm64 build on a real phone, the real Rouse Context app, and signing in to Google.
+- **On a real phone, through the real Rouse Context app:** one short run. Opening, reading, clicking and handing over worked. A screenshot was refused while the browser wasn't showing, and worked once it was.
+- **Not tested on a phone:** typing, a run with the screen known to be off, and signing in to Google.
 
 The current phone build is [proof-a-8](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-8); the earlier releases are superseded. It holds the same app as `proof-a-6`, signed with a different key.
 
