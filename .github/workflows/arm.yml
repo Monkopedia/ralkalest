@@ -7,10 +7,12 @@ on:
     inputs:
       script: { description: "keyboard, drive or offscreen", default: keyboard }
       cases: { description: "Which cases; empty runs all", default: "" }
+      apk_run: { description: "Reuse the test APK of this run instead of building one", default: "" }
       android: { description: "redroid image tag", default: "14.0.0_64only-latest" }
 permissions: {}
 jobs:
   build:
+    if: inputs.apk_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions: { contents: read }
@@ -24,6 +26,7 @@ jobs:
         with: { name: arm-test, path: "${{ runner.temp }}/out/test.apk", retention-days: 1, compression-level: 0, if-no-files-found: error }
   test:
     needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     permissions: { contents: read, actions: read }
@@ -31,14 +34,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
       - name: Get the test APK
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name arm-test --dir "$RUNNER_TEMP/in"
+        env: { GH_TOKEN: "${{ github.token }}", FROM: "${{ inputs.apk_run || github.run_id }}" }
+        run: gh run download "$FROM" --repo "$GITHUB_REPOSITORY" --name arm-test --dir "$RUNNER_TEMP/in"
       - name: Start Android
         env: { TAG: "${{ inputs.android }}" }
         run: |
-          uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils "linux-modules-extra-$(uname -r)" 2>&1 | tail -3
+          uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils 2>&1 | tail -1
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; lsmod | grep binder
-          docker run -d --name a --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=720 androidboot.redroid_height=1600 androidboot.redroid_dpi=280 androidboot.redroid_gpu_mode=guest
+          docker run -d --name android --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=720 androidboot.redroid_height=1600 androidboot.redroid_dpi=280 androidboot.redroid_gpu_mode=guest
           for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb -s localhost:5555 shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
           adb devices; adb root; sleep 3; adb connect localhost:5555
           adb shell 'getprop ro.product.cpu.abilist; getprop ro.build.version.release; ime list -s -a; settings get secure default_input_method'
