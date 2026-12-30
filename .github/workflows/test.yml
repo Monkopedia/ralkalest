@@ -38,7 +38,7 @@ jobs:
       - run: |
           set +e +o pipefail
           mkdir -p /tmp/r ~/x64; exec > >(tee /tmp/r/log.txt) 2>&1
-          (bash ci/emulator.sh 34 > /tmp/r/emu.txt 2>&1) & EMU=$!
+          (bash ci/emulator.sh ${{ matrix.api || 34 }} > /tmp/r/emu.txt 2>&1) & EMU=$!
           if [ "$BASE" = cromite ]; then
             curl -fsSL -o ~/x64/ChromePublic.apk https://github.com/uazo/cromite/releases/download/$CROMITE/x64_ChromePublic.apk
             echo "$CROMITE_SHA256  $HOME/x64/ChromePublic.apk" | sha256sum -c || exit 1
@@ -46,8 +46,8 @@ jobs:
             curl -fsSL -o ~/x64/s.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$SNAPSHOT/chrome-android-desktop.zip
             unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
           fi
-          tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness || exit 1
-          wait $EMU; tail -1 /tmp/r/emu.txt
+          tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
+          wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
           adb install -g ~/x64/test.apk | tail -1
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"
@@ -67,5 +67,5 @@ jobs:
         shell: bash
         env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }
       - if: always()
-        run: bash ci/publish.sh "ci-test-$BASE-${STATES%% *}" /tmp/r
+        run: bash ci/publish.sh "ci-test-$BASE-${STATES%% *}${{ matrix.api }}" /tmp/r
         env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }

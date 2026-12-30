@@ -23,5 +23,5 @@ if [ "$KS" = unsigned ]; then cp "$T/b.apk" "$OUT"; else
   "${BT}apksigner" verify --print-certs "$OUT" 2>/dev/null
 fi
 "${BT}zipalign" -c -P 16 4 "$OUT" && echo "aligned"
-"${BT}aapt2" dump badging "$OUT" | grep -E '^(package|application-label:|launchable|native)' || true
+"${BT}aapt2" dump badging "$OUT" | grep -E '^(package|sdk|target|application-label:|launchable|native)' || true
 ls -l "$OUT"; sha256sum "$OUT"; rm -rf "$T"

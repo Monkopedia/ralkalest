@@ -13,14 +13,16 @@ import kotlin.system.exitProcess
 /** repack <in.apk> <out.apk> <package> <label> <boot dex dir> <agent dex dir> [--harness]. Output still needs zipalign and signing. */
 fun main(args: Array<String>) {
     if (args.size < 6) {
-        System.err.println("usage: repack <in.apk> <out.apk> <package> <label> <boot dex dir> <agent dex dir> [--harness]")
+        System.err.println("usage: repack <in.apk> <out.apk> <package> <label> <boot dex dir> <agent dex dir> [--harness] [--target=N]")
         exitProcess(2)
     }
     val (input, output, newPackage, label, bootDir) = args
     val harness = "--harness" in args
+    val target = args.firstOrNull { it.startsWith("--target=") }?.substringAfter('=')?.toInt()
     ZipFile(input).use { apk ->
         val manifest = AndroidManifestBlock.load(ByteArrayInputStream(apk.bytes("AndroidManifest.xml")))
         val old = editManifest(manifest, newPackage, label, harness)
+        target?.let { println("targetSdk ${manifest.targetSdkVersion} -> $it"); manifest.targetSdkVersion = it }
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
 
