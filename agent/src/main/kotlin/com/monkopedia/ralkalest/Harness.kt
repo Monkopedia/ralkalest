@@ -6,6 +6,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Binder
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
@@ -80,6 +81,9 @@ class Harness : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val context = requireNotNull(context)
         val start = System.currentTimeMillis()
+        // The service checks who calls it. Without this it would see adb's shell, and rightly refuse;
+        // the bind has to come from the app itself, whose own uid the provider library trusts.
+        val caller = Binder.clearCallingIdentity()
         val out = Bundle()
         try {
             when (method) {
@@ -104,6 +108,7 @@ class Harness : ContentProvider() {
             link = null
             out.putString("harnessError", e.toString())
         }
+        Binder.restoreCallingIdentity(caller)
         out.putLong("ms", System.currentTimeMillis() - start)
         return out
     }
