@@ -93,6 +93,8 @@ Android runs the library and reads the texts straight from the APK, so the insta
 | The same in Android's resources (`resources.arsc`) | 33 MB | As above. All 22,239 entries that are left read the same as before |
 | Library code ours never calls, left out by R8 (`agent/shrink.pro`) | 2 MB | Something looked up by name can go missing, so run a test workflow after changing it |
 
+[Proof-a-10](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-10) is the first phone build with these cuts and with the blank strip gone. On the arm64 test machine it installed over proof-a-9, kept the browser's data and started, and the installed size went from 375.3 MB to 253.9 MB. It hasn't been tried on a phone. To repeat that check, start `arm.yml` with script `release` and cases `proof-a-9 proof-a-10`.
+
 - **How the tables are cut:** the segment that holds them becomes two with a hole between, and no address changes. What Android loads is the same byte for byte outside the hole.
 - **The library stays uncompressed.** Compressed, it would be unpacked to a second copy on the phone.
 - **What's left:** the library, at 218 MB, is most of the app, and 193 MB of that is code. Getting under that means building Chromium with parts turned off.
