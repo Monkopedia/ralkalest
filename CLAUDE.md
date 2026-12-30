@@ -39,6 +39,9 @@ their results, in the PR.
 | `arm.yml` | The phone's own arm64 code, in a container. Results are in the log and the `arm-results` artifact |
 | `phone.yml` | Signs with the real release key and publishes a `proof-a-N` prerelease |
 
+**A green test run doesn't mean the tests passed.** `ci/drive.py` always exits 0: look for its "N of N passed"
+line in the log. Runs with 2 of 89 passing have shown as successful.
+
 Neither test workflow proves anything about a real phone. Say in the PR what was and wasn't tried on one.
 
 ## Working here
