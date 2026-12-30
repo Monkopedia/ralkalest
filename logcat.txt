@@ -1,0 +1,2 @@
+12-30 16:54:44.981  4569  4569 I chromium: [INFO:chrome/browser/android/devtools_server.cc:155] ---DevToolsServer::Start allow_debug_permission=1
+12-30 16:54:44.981  4569  4569 I chromium: [INFO:chrome/browser/android/devtools_server.cc:156] ---socket_name_=chrome_devtools_remote

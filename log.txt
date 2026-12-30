@@ -1,0 +1,133 @@
+v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a
+arm64_ChromePublic.apk 323809949 sha256:9db12af1af021f42b4371e76d0e9fe476a7085bbbbc76bc410a538d028bf6071
+arm64_ChromePublic.apk.mapping 157629265 sha256:386718f086f68a852d9a8c5a9ada27767f863a5c2dc9a161468b502108ffaf35
+arm64_ninja_log_trace.html 4261774 sha256:a37702dae6c06f46a917ff2f9f2e95a78336966abdc8a26f88744af34579c9cf
+arm64_symbols.zip 103061054 sha256:cfec0dc3d31a437ff30ce633fd28ee2783847d70dcd7bdc9c3a97bcb85a6843c
+arm64_SystemWebView.apk 305322500 sha256:dcb233a86d58ca922f8aa08dd4216c9158450866286d727a1358e502e935baa3
+arm64_SystemWebViewShell.apk 4425585 sha256:a8d33f4ee26717542b639978a67a844e11526a3cea06b0afab523b11b72b2659
+arm_ChromePublic.apk 243688960 sha256:01ce15aefe352ed04362f63def26e50964dc756e16971c9d9544ae6a513db231
+chrome-lin64.tar.gz 289105885 sha256:6fe67a4a75a3a5013cc470a3061606c44dc148531c42d8c56317ef0c7f8340cf
+chrome-win.zip 204392488 sha256:c95d1c679142a421df7de2cab090539ccb4158f69410dc1878735fb8f60e0fab
+updateurl.txt 310 sha256:998188c74f3889088c03ebe96e916b6fb407c965d6ffe4a93e54155823615729
+x64_ChromePublic.apk 350059855 sha256:f63e0c8e97a1796a82d1d2c18ae13115e5a88184e3911b43f903884fe358306a
+x64_ChromePublic.apk.mapping 157629265 sha256:8d475fe7c7493a678a7bdc3e22d1607a3a1f81b846ac256a8f5f80ea5bd03178
+package: name='org.cromite.cromite' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'29'
+native-code: 'x86_64'
+      A: http://schemas.android.com/apk/res/android:appComponentFactory(0x0101057a)="org.chromium.chrome.browser.base.SplitCompatAppComponentFactory" (Raw: "org.chromium.chrome.browser.base.SplitCompatAppComponentFactory")
+      A: http://schemas.android.com/apk/res/android:zygotePreloadName(0x0101059d)="org.chromium.content_public.app.ZygotePreload" (Raw: "org.chromium.content_public.app.ZygotePreload")
+      A: http://schemas.android.com/apk/res/android:zygotePreloadNativeLib(0x010106af)="libchrome.so" (Raw: "libchrome.so")
+/home/runner/work/ralkalest/ralkalest
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+Performing Streamed Install
+Success
+Starting: Intent { act=android.intent.action.VIEW dat=https://example.com/... cmp=org.cromite.cromite/org.chromium.chrome.browser.ChromeTabbedActivity }
+Status: ok
+LaunchState: COLD
+Activity: org.cromite.cromite/org.chromium.chrome.browser.ChromeTabbedActivity
+TotalTime: 3839
+WaitTime: 3956
+Complete
+socket after about 12s
+9222
+sockets 0000000000000000: 00000002 00000000 00010000 0001 01 67720 @chrome_devtools_remote
+## version: {"Android-Package": "org.cromite.cromite", "Browser": "Chrome/153.0.8010.37", "Protocol-Version": "1.3", "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36", "V8-Version": "15.3.76.10", "WebKit-Version": "537.36 (@b75a5a95ea1a1b55bdbfd6d9f42d47be7507fb8b)", "webSocketDebuggerUrl": "ws://localhost:9222/devtools/browser"}
+## list: [{"description": "", "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@b75a5a95ea1a1b55bdbfd6d9f42d47be7507fb8b/inspector.html?ws=localhost:9222/devtools/page/0", "id": "0", "title": "Example Domain", "type": "page", "url": "https://example.com/", "webSocketDebuggerUrl": "ws://localhost:9222/devtools/page/0"}]
+## PUT /json/new: "ERR HTTP Error 500: Internal Server Error b'Could not create new page'"
+## createTarget: {"id": 1, "result": {"targetId": "B3964546BE7F6F6C83B0975A8BA6AFFA"}, "ms": 282}
+## createTarget bg: {"id": 2, "result": {"targetId": "A1765AAC1996E6466C20D83D1DC7E9A8"}, "ms": 132}
+## list: [{"description": "", "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@b75a5a95ea1a1b55bdbfd6d9f42d47be7507fb8b/inspector.html?ws=localhost:9222/devtools/page/A1765AAC1996E6466C20D83D1DC7E9A8", "id": "A1765AAC1996E6466C20D83D1DC7E9A8", "title": "", "type": "page", "url": "about:blank", "webSocketDebuggerUrl": "ws://localhost:9222/devtools/page/A1765AAC1996E6466C20D83D
+using about:blank
+
+==== foreground focusEmulation=False
+mWakefulness=Awake
+    topResumedActivity=ActivityRecord{84794b1 u0 org.cromite.cromite/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+## focus: {"id": 1, "result": {}, "ms": 2369}
+## nav: {"id": 2, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "E5537837CD7A050E0724C4B5F582B9E1", "isDownload": false}, "ms": 1020}
+## title: {"id": 3, "result": {"result": {"type": "string", "value": "Example Domain complete visible"}}, "ms": 13}
+## rect: {"id": 5, "result": {"result": {"type": "object", "value": [15.900521755218506, 10.901854515075684, 979, 1869]}}, "ms": 276}
+## mousePressed: {"id": 6, "result": {}, "ms": 434}
+## mouseReleased: {"id": 7, "result": {}, "ms": 523}
+## after click: {"id": 8, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 139}
+## insertText: {"id": 10, "result": {}, "ms": 139}
+## value: {"id": 11, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 4}
+## screenshot: {"bytes": 17179, "ms": 2850}
+
+==== foreground focusEmulation=True
+mWakefulness=Awake
+    topResumedActivity=ActivityRecord{84794b1 u0 org.cromite.cromite/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+## focus: {"id": 13, "result": {}, "ms": 3}
+## nav: {"id": 14, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "BF0B2C8E9A016612EBA54CDF4EF6571D", "isDownload": false}, "ms": 43}
+## title: {"id": 15, "result": {"result": {"type": "string", "value": "Example Domain complete visible"}}, "ms": 36}
+## rect: {"id": 17, "result": {"result": {"type": "object", "value": [32.24389839172363, 18.852649688720703, 975, 1865]}}, "ms": 310}
+## mousePressed: {"id": 18, "result": {}, "ms": 177}
+## mouseReleased: {"id": 19, "result": {}, "ms": 16}
+## after click: {"id": 20, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 10}
+## insertText: {"id": 22, "result": {}, "ms": 15}
+## value: {"id": 23, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 10}
+## screenshot: {"bytes": 17168, "ms": 1020}
+
+==== home focusEmulation=False
+mWakefulness=Awake
+Failed to write while dumping service power: Broken pipe
+## focus: {"id": 25, "result": {}, "ms": 7}
+## nav: {"id": 26, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "09AD4B6DC184F44BB08B16A7E5C5BC6A", "isDownload": false}, "ms": 35}
+## title: {"id": 27, "result": {"result": {"type": "string", "value": "Example Domain complete hidden"}}, "ms": 18}
+## rect: {"id": 29, "result": {"result": {"type": "object", "value": [32.24927473068237, 18.875162601470947, 977, 1923]}}, "ms": 94}
+## mousePressed: {"id": 30, "result": {}, "ms": 145}
+## mouseReleased: {"id": 31, "result": {}, "ms": 33}
+## after click: {"id": 32, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 14}
+## insertText: {"id": 34, "result": {}, "ms": 16}
+## value: {"id": 35, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 9}
+## screenshot: {"error": "WebSocketTimeoutException after 10s"}
+
+==== home focusEmulation=True
+mWakefulness=Awake
+      topResumedActivity=ActivityRecord{d4338b6 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+## focus: {"id": 38, "result": {}, "ms": 7}
+## nav: {"id": 39, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "5E2E9DE952BB3947835BC0E791A04C1F", "isDownload": false}, "ms": 40}
+## title: {"id": 40, "result": {"result": {"type": "string", "value": "Example Domain complete visible"}}, "ms": 3}
+## rect: {"id": 42, "result": {"result": {"type": "object", "value": [32.24692153930664, 18.88625144958496, 978, 1929]}}, "ms": 11}
+## mousePressed: {"id": 43, "result": {}, "ms": 7}
+## mouseReleased: {"id": 44, "result": {}, "ms": 7}
+## after click: {"id": 45, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 8}
+## insertText: {"id": 47, "result": {}, "ms": 11}
+## value: {"id": 48, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 6}
+## screenshot: {"error": "WebSocketTimeoutException after 10s"}
+
+==== screenoff focusEmulation=False
+mWakefulness=Asleep
+Failed to write while dumping service power: Broken pipe
+## focus: {"id": 50, "result": {}, "ms": 2}
+## nav: {"id": 51, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "C0041D7F170F9C06203DBB41B022FCA3", "isDownload": false}, "ms": 23}
+## title: {"id": 52, "result": {"result": {"type": "string", "value": "Example Domain complete hidden"}}, "ms": 3}
+## rect: {"id": 54, "result": {"result": {"type": "object", "value": [32.254422187805176, 18.887885093688965, 978, 1925]}}, "ms": 212}
+## mousePressed: {"id": 55, "result": {}, "ms": 72}
+## mouseReleased: {"id": 56, "result": {}, "ms": 34}
+## after click: {"id": 57, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 44}
+## insertText: {"id": 59, "result": {}, "ms": 74}
+## value: {"id": 60, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 69}
+## screenshot: {"error": "WebSocketTimeoutException after 10s"}
+
+==== screenoff focusEmulation=True
+mWakefulness=Asleep
+Failed to write while dumping service power: Broken pipe
+## focus: {"id": 63, "result": {}, "ms": 2}
+## nav: {"id": 64, "result": {"frameId": "A1765AAC1996E6466C20D83D1DC7E9A8", "loaderId": "5C6CBC032344F567719F0991D854478E", "isDownload": false}, "ms": 20}
+## title: {"id": 65, "result": {"result": {"type": "string", "value": "Example Domain complete visible"}}, "ms": 2}
+## rect: {"id": 67, "result": {"result": {"type": "object", "value": [32.24768304824829, 18.704309940338135, 979, 1925]}}, "ms": 33}
+## mousePressed: {"id": 68, "result": {}, "ms": 14}
+## mouseReleased: {"id": 69, "result": {}, "ms": 10}
+## after click: {"id": 70, "result": {"result": {"type": "string", "value": "clicked true"}}, "ms": 13}
+## insertText: {"id": 72, "result": {}, "ms": 33}
+## value: {"id": 73, "result": {"result": {"type": "string", "value": "hello"}}, "ms": 39}
+## screenshot: {"error": "WebSocketTimeoutException after 10s"}
