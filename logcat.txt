@@ -1,0 +1,300 @@
+12-30 20:22:04.227  5370  5370 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:04.232  5370  5370 I AndroidRuntime: Using default boot image
+12-30 20:22:04.232  5370  5370 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:04.343  5370  5370 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:04.370  5370  5370 D AndroidRuntime: Shutting down VM
+12-30 20:22:05.280  5404  5404 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:05.284  5404  5404 I AndroidRuntime: Using default boot image
+12-30 20:22:05.284  5404  5404 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:05.372  5404  5404 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:05.384  5404  5404 D AndroidRuntime: Shutting down VM
+12-30 20:22:06.289  5420  5420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:06.293  5420  5420 I AndroidRuntime: Using default boot image
+12-30 20:22:06.293  5420  5420 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:06.380  5420  5420 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:06.798  5420  5420 D AndroidRuntime: Shutting down VM
+12-30 20:22:07.738  5494  5494 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:07.744  5494  5494 I AndroidRuntime: Using default boot image
+12-30 20:22:07.744  5494  5494 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:07.865  5494  5494 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:07.888  5494  5494 D AndroidRuntime: Shutting down VM
+12-30 20:22:08.865  5564  5564 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:08.870  5564  5564 I AndroidRuntime: Using default boot image
+12-30 20:22:08.870  5564  5564 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:09.036  5564  5564 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:09.055  5564  5564 D AndroidRuntime: Shutting down VM
+12-30 20:22:10.027  5600  5600 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:10.035  5600  5600 I AndroidRuntime: Using default boot image
+12-30 20:22:10.035  5600  5600 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:10.192  5600  5600 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:10.258  3815  3815 I ImeTracker: com.monkopedia.ralkalest:4b8bf0f9: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-30 20:22:10.262  3815  3815 I ImeTracker: com.monkopedia.ralkalest:4b8bf0f9: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-30 20:22:10.823  5600  5600 D AndroidRuntime: Shutting down VM
+12-30 20:22:11.779  5717  5717 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:11.787  5717  5717 I AndroidRuntime: Using default boot image
+12-30 20:22:11.787  5717  5717 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:11.966  5717  5717 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:11.990  5717  5717 D AndroidRuntime: Shutting down VM
+12-30 20:22:12.978  5784  5784 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:12.986  5784  5784 I AndroidRuntime: Using default boot image
+12-30 20:22:12.986  5784  5784 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:13.172  5784  5784 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:14.099  5784  5784 D AndroidRuntime: Shutting down VM
+12-30 20:22:15.058  5887  5887 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:15.066  5887  5887 I AndroidRuntime: Using default boot image
+12-30 20:22:15.066  5887  5887 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:15.240  5887  5887 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:15.279  5887  5887 D AndroidRuntime: Shutting down VM
+12-30 20:22:16.224  5937  5937 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:16.229  5937  5937 I AndroidRuntime: Using default boot image
+12-30 20:22:16.229  5937  5937 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:16.343  5937  5937 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:16.351  3815  4760 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:22:16.378   553   586 I ActivityManager: Start proc 5956:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4}
+12-30 20:22:16.440  5956  5956 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolatedProcess=true splits=<none>
+12-30 20:22:16.480  3815  3928 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+12-30 20:22:16.782   553  2297 I ActivityManager: Killing 5172:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a192i-8997 (adj 0): isolated not needed
+12-30 20:22:16.970  5937  5937 D AndroidRuntime: Shutting down VM
+12-30 20:22:17.876  5991  5991 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:17.880  5991  5991 I AndroidRuntime: Using default boot image
+12-30 20:22:17.880  5991  5991 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:17.975  5991  5991 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:17.989  3815  3815 I Ralkalest: off screen: Chromium 153.0.8010.37, surface control was null
+12-30 20:22:17.989  3815  3815 I Ralkalest: off screen: drawing at 720x1516
+12-30 20:22:18.988  3815  3815 I Ralkalest: off screen: done, 8 frames
+12-30 20:22:19.003  5991  5991 D AndroidRuntime: Shutting down VM
+12-30 20:22:19.921  6008  6008 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:19.929  6008  6008 I AndroidRuntime: Using default boot image
+12-30 20:22:19.929  6008  6008 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:20.074  6008  6008 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:20.081  6008  6008 D AndroidRuntime: Shutting down VM
+12-30 20:22:21.036  6029  6029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:21.043  6029  6029 I AndroidRuntime: Using default boot image
+12-30 20:22:21.043  6029  6029 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:21.168  6029  6029 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:21.174  3815  4760 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:22:21.210   553   586 I ActivityManager: Start proc 6053:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:5}
+12-30 20:22:21.288  6053  6053 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolatedProcess=true splits=<none>
+12-30 20:22:21.313  3815  3928 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+12-30 20:22:21.415   553  1291 I ActivityManager: Killing 5956:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a192i-8996 (adj 0): isolated not needed
+12-30 20:22:21.518  6029  6029 D AndroidRuntime: Shutting down VM
+12-30 20:22:22.472  6099  6099 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:22.477  6099  6099 I AndroidRuntime: Using default boot image
+12-30 20:22:22.477  6099  6099 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:22.614  6099  6099 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:22.663  6099  6099 D AndroidRuntime: Shutting down VM
+12-30 20:22:23.600  6248  6248 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:23.622  6248  6248 I AndroidRuntime: Using default boot image
+12-30 20:22:23.622  6248  6248 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:23.744  6248  6248 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:23.756  3815  3815 I Ralkalest: off screen: Chromium 153.0.8010.37, surface control was null
+12-30 20:22:23.756  3815  3815 I Ralkalest: off screen: drawing at 720x1516
+12-30 20:22:24.166  3815  3815 I Ralkalest: off screen: done, 3 frames
+12-30 20:22:24.183  6248  6248 D AndroidRuntime: Shutting down VM
+12-30 20:22:25.130  6415  6415 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:25.136  6415  6415 I AndroidRuntime: Using default boot image
+12-30 20:22:25.136  6415  6415 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:25.286  6415  6415 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:25.310  6415  6415 D AndroidRuntime: Shutting down VM
+12-30 20:22:26.339  6459  6459 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:26.343  6459  6459 I AndroidRuntime: Using default boot image
+12-30 20:22:26.343  6459  6459 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:26.460  6459  6459 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:26.491  6459  6459 D AndroidRuntime: Shutting down VM
+12-30 20:22:27.462   553  2424 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-30 20:22:27.464   917   975 V WindowManagerShell: Transition requested: android.os.BinderProxy@155a511 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=72624 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5e8a676} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c0b0477 org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-30 20:22:27.465   917   975 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+12-30 20:22:27.473   553  3024 D ConnectivityService: requestNetwork for uid/pid:10192/3815 activeRequest: null callbackRequest: 150 [NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 20:22:27.484   553   842 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:22:27.484   553   842 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:22:27.484   553   842 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:22:27.493   553   842 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:22:27.540   553   573 V WindowManager: Sent Transition #10 createdAt=12-30 20:22:27.458 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=72624 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1b19514 Task{72952e6 #8 type=standard A=10192:com.monkopedia.ralkalest}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{580c1bd org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-30 20:22:27.540   553   573 V WindowManager:     info={id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{1b19514 Task{72952e6 #8 type=standard A=10192:com.monkopedia.ralkalest}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x9366f49 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{42a602 Task{293b63e #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x441e50a sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-30 20:22:28.203   553   573 W ziparchive: Unable to open '/data/app/~~_jWsQODBBeVU1L0iEv-QTQ==/com.monkopedia.ralkalest-zMARL25NWEeuFvqssrghDA==/base.dm': No such file or directory
+12-30 20:22:28.211   553  2425 I ImeTracker: com.monkopedia.ralkalest:cccf39: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_ALWAYS_HIDDEN_STATE
+12-30 20:22:28.211   553  2425 I ImeTracker: com.monkopedia.ralkalest:cccf39: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 20:22:28.234  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 20:22:32.717  6523  6523 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:32.726  6523  6523 I AndroidRuntime: Using default boot image
+12-30 20:22:32.726  6523  6523 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:32.892  6523  6523 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:32.943  3815  4759 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:22:33.364  6523  6523 D AndroidRuntime: Shutting down VM
+12-30 20:22:33.469  3815  3837 I pedia.ralkalest: Background young concurrent copying GC freed 157335(6077KB) AllocSpace objects, 58(4800KB) LOS objects, 46% free, 12MB/22MB, paused 2.833ms,15us total 209.788ms
+12-30 20:22:34.912  6548  6548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:34.917  6548  6548 I AndroidRuntime: Using default boot image
+12-30 20:22:34.917  6548  6548 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:35.025  6548  6548 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:35.041  6548  6548 D AndroidRuntime: Shutting down VM
+12-30 20:22:35.967  6568  6568 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:35.971  6568  6568 I AndroidRuntime: Using default boot image
+12-30 20:22:35.971  6568  6568 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:36.077  6568  6568 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:36.575  6568  6568 D AndroidRuntime: Shutting down VM
+12-30 20:22:37.479  6590  6590 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:37.484  6590  6590 I AndroidRuntime: Using default boot image
+12-30 20:22:37.484  6590  6590 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:37.573  6590  6590 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:37.586  6590  6590 D AndroidRuntime: Shutting down VM
+12-30 20:22:44.634  6750  6750 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:44.639  6750  6750 I AndroidRuntime: Using default boot image
+12-30 20:22:44.639  6750  6750 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:44.746  6750  6750 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:44.751  3815  4760 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:22:44.793  6750  6750 D AndroidRuntime: Shutting down VM
+12-30 20:22:45.695  6767  6767 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:45.700  6767  6767 I AndroidRuntime: Using default boot image
+12-30 20:22:45.700  6767  6767 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:45.794  6767  6767 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:45.806  6767  6767 D AndroidRuntime: Shutting down VM
+12-30 20:22:46.695  6784  6784 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:46.699  6784  6784 I AndroidRuntime: Using default boot image
+12-30 20:22:46.699  6784  6784 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:46.780  6784  6784 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:46.790  6784  6784 D AndroidRuntime: Shutting down VM
+12-30 20:22:47.686  6853  6853 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:47.690  6853  6853 I AndroidRuntime: Using default boot image
+12-30 20:22:47.690  6853  6853 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:47.795  6853  6853 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:48.227  6853  6853 D AndroidRuntime: Shutting down VM
+12-30 20:22:49.153  6873  6873 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:49.158  6873  6873 I AndroidRuntime: Using default boot image
+12-30 20:22:49.158  6873  6873 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:49.268  6873  6873 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:49.289   553  1729 W ProcessStats: Tracking association SourceState{3645bf0 com.monkopedia.ralkalest/10192 Top #10940} whose proc state 1 is better than process ProcessState{5962157 com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/10192 pkg=com.monkopedia.ralkalest} proc state 2 (4317 skipped)
+12-30 20:22:49.290  6873  6873 D AndroidRuntime: Shutting down VM
+12-30 20:22:50.248  6889  6889 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:50.252  6889  6889 I AndroidRuntime: Using default boot image
+12-30 20:22:50.252  6889  6889 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:50.364  6889  6889 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:50.379  6889  6889 D AndroidRuntime: Shutting down VM
+12-30 20:22:51.326  6905  6905 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:51.335  6905  6905 I AndroidRuntime: Using default boot image
+12-30 20:22:51.335  6905  6905 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:51.452  6905  6905 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:51.887  6905  6905 D AndroidRuntime: Shutting down VM
+12-30 20:22:52.824  6921  6921 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:52.833  6921  6921 I AndroidRuntime: Using default boot image
+12-30 20:22:52.833  6921  6921 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:52.954  6921  6921 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:52.977  6921  6921 D AndroidRuntime: Shutting down VM
+12-30 20:22:53.630   553   586 I ActivityManager: Start proc 6938:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:6}
+12-30 20:22:53.650  6938  6938 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolatedProcess=true splits=<none>
+12-30 20:22:53.871  6960  6960 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:53.874  6960  6960 I AndroidRuntime: Using default boot image
+12-30 20:22:53.874  6960  6960 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:53.969  6960  6960 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:53.979  6960  6960 D AndroidRuntime: Shutting down VM
+12-30 20:22:54.172  3815  3928 I chromium: [INFO:components/component_updater/component_installer.cc:209] unpack_path=/data/user/0/com.monkopedia.ralkalest/cache/org.chromium.Chromium.chromium_chrome_Unpacker_BeginUnzipping.WtKZpf install_path=/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+12-30 20:22:54.172  3815  3815 I chromium: [INFO:components/component_updater/component_installer.cc:637] Component ready, version 1.0.0 in /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+12-30 20:22:54.172  3815  3815 I chromium: [INFO:components/component_updater/installer_policies/fonts_pack_component_installer.cc:59] Fonts Pack Version Ready: /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+12-30 20:22:54.174   553  1729 I ActivityManager: Killing 6938:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a192i-8994 (adj 0): isolated not needed
+12-30 20:22:54.865  6976  6976 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:54.868  6976  6976 I AndroidRuntime: Using default boot image
+12-30 20:22:54.868  6976  6976 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:54.948  6976  6976 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:54.955  3815  3815 I ImeTracker: com.monkopedia.ralkalest:7cd938cb: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-30 20:22:54.955  3815  3815 I ImeTracker: com.monkopedia.ralkalest:7cd938cb: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-30 20:22:54.963  6976  6976 D AndroidRuntime: Shutting down VM
+12-30 20:22:55.849  6992  6992 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:55.853  6992  6992 I AndroidRuntime: Using default boot image
+12-30 20:22:55.853  6992  6992 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:55.934  6992  6992 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:55.944  6992  6992 D AndroidRuntime: Shutting down VM
+12-30 20:22:56.831  7015  7015 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:56.835  7015  7015 I AndroidRuntime: Using default boot image
+12-30 20:22:56.835  7015  7015 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:56.917  7015  7015 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:57.639  7015  7015 D AndroidRuntime: Shutting down VM
+12-30 20:22:58.539  7032  7032 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:58.543  7032  7032 I AndroidRuntime: Using default boot image
+12-30 20:22:58.543  7032  7032 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:58.622  7032  7032 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:58.632  7032  7032 D AndroidRuntime: Shutting down VM
+12-30 20:22:59.521  7048  7048 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:22:59.525  7048  7048 I AndroidRuntime: Using default boot image
+12-30 20:22:59.525  7048  7048 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:22:59.606  7048  7048 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:22:59.611  3815  4762 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:22:59.650   553   586 I ActivityManager: Start proc 7062:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:7}
+12-30 20:22:59.668  7062  7062 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolatedProcess=true splits=<none>
+12-30 20:22:59.726   553   567 I ActivityManager: Killing 6053:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a192i-8995 (adj 0): isolated not needed
+12-30 20:22:59.796  7048  7048 D AndroidRuntime: Shutting down VM
+12-30 20:23:00.681  7088  7088 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:00.685  7088  7088 I AndroidRuntime: Using default boot image
+12-30 20:23:00.685  7088  7088 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:00.763  7088  7088 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:00.770  3815  3815 I Ralkalest: off screen: Chromium 153.0.8010.37, surface control was null
+12-30 20:23:00.770  3815  3815 I Ralkalest: off screen: drawing at 720x1516
+12-30 20:23:00.867  3815  3815 I Ralkalest: off screen: done, 2 frames
+12-30 20:23:00.872  7088  7088 D AndroidRuntime: Shutting down VM
+12-30 20:23:01.758  7104  7104 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:01.761  7104  7104 I AndroidRuntime: Using default boot image
+12-30 20:23:01.761  7104  7104 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:01.842  7104  7104 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:01.848  7104  7104 D AndroidRuntime: Shutting down VM
+12-30 20:23:02.774  7120  7120 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:02.778  7120  7120 I AndroidRuntime: Using default boot image
+12-30 20:23:02.778  7120  7120 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:02.855  7120  7120 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:02.860  3815  4759 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:23:02.893   553   586 I ActivityManager: Start proc 7134:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:8}
+12-30 20:23:02.904  7134  7134 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolatedProcess=true splits=<none>
+12-30 20:23:02.966   553  1019 I ActivityManager: Killing 7062:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a192i-8993 (adj 0): isolated not needed
+12-30 20:23:02.986  7120  7120 D AndroidRuntime: Shutting down VM
+12-30 20:23:03.869  7158  7158 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:03.873  7158  7158 I AndroidRuntime: Using default boot image
+12-30 20:23:03.873  7158  7158 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:03.950  7158  7158 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:03.970  7158  7158 D AndroidRuntime: Shutting down VM
+12-30 20:23:04.851  7174  7174 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:04.855  7174  7174 I AndroidRuntime: Using default boot image
+12-30 20:23:04.855  7174  7174 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:04.932  7174  7174 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:04.938  3815  3815 I Ralkalest: off screen: Chromium 153.0.8010.37, surface control was null
+12-30 20:23:04.938  3815  3815 I Ralkalest: off screen: drawing at 720x1516
+12-30 20:23:05.055  3815  3815 I Ralkalest: off screen: done, 4 frames
+12-30 20:23:05.060  7174  7174 D AndroidRuntime: Shutting down VM
+12-30 20:23:05.942  7190  7190 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:05.945  7190  7190 I AndroidRuntime: Using default boot image
+12-30 20:23:05.945  7190  7190 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:06.023  7190  7190 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:06.030  7190  7190 D AndroidRuntime: Shutting down VM
+12-30 20:23:06.960  7207  7207 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:06.963  7207  7207 I AndroidRuntime: Using default boot image
+12-30 20:23:06.964  7207  7207 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:07.044  7207  7207 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:07.063  7207  7207 D AndroidRuntime: Shutting down VM
+12-30 20:23:07.904   553   602 E ActivityTaskManager: setVisibility=true while transition is not collecting or finishing ActivityRecord{3b45f1a u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} caller=com.android.server.wm.ActivityRecord.setVisibility:5287 com.android.server.wm.TaskFragment.resumeTopActivity:1393 com.android.server.wm.Task.resumeTopActivityInnerLocked:5044 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:4974 com.android.server.wm.Task.resumeTopActivityUncheckedLocked:5025 com.android.server.wm.RootWindowContainer.lambda$applySleepTokens$20:2428 com.android.server.wm.RootWindowContainer.$r8$lambda$9xL80GDJRExKql35hTmQVg_ieD8:0 com.android.server.wm.RootWindowContainer$$ExternalSyntheticLambda10.accept:0 
+12-30 20:23:07.929   553  2384 D ConnectivityService: requestNetwork for uid/pid:10192/3815 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 20:23:07.939   553   842 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:23:07.939   553   842 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:23:07.939   553   842 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:23:07.939   553   842 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=160, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+12-30 20:23:08.029   553   983 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-30 20:23:08.033   917   975 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+12-30 20:23:08.207   553   633 I ImeTracker: com.monkopedia.ralkalest:cf540d1f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR
+12-30 20:23:08.207   553   633 I ImeTracker: com.monkopedia.ralkalest:cf540d1f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 20:23:08.212  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 20:23:13.182  7262  7262 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:13.187  7262  7262 I AndroidRuntime: Using default boot image
+12-30 20:23:13.187  7262  7262 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:13.393  7262  7262 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:13.404  3815  4759 D Ralkalest: chrome_devtools_remote_3815: Connection refused
+12-30 20:23:13.707  7262  7262 D AndroidRuntime: Shutting down VM
+12-30 20:23:14.896  7283  7283 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:14.901  7283  7283 I AndroidRuntime: Using default boot image
+12-30 20:23:14.901  7283  7283 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:14.995  7283  7283 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:15.008  7283  7283 D AndroidRuntime: Shutting down VM
+12-30 20:23:15.894  7299  7299 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:15.898  7299  7299 I AndroidRuntime: Using default boot image
+12-30 20:23:15.898  7299  7299 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:15.983  7299  7299 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:16.405  7299  7299 D AndroidRuntime: Shutting down VM
+12-30 20:23:17.293  7315  7315 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 20:23:17.296  7315  7315 I AndroidRuntime: Using default boot image
+12-30 20:23:17.296  7315  7315 I AndroidRuntime: Leaving lock profiling enabled
+12-30 20:23:17.377  7315  7315 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-30 20:23:17.386  7315  7315 D AndroidRuntime: Shutting down VM
