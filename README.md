@@ -1,6 +1,19 @@
 # Ralkalest
 
-A Chromium for Android that Claude can drive through [Rouse Context](https://github.com/Monkopedia/rouse-context) and hand back to a person. This is proof A: F-Droid's Chromium with a control service added, not a Chromium fork. See [docs/plan.md](docs/plan.md) for the plan and [docs/results.md](docs/results.md) for what was found.
+> **This is just an experiment for now.** It isn't a finished or supported browser, and nobody should rely on it for everyday browsing. It gets no updates or security fixes.
+
+An Android browser that Claude can drive through [Rouse Context](https://github.com/Monkopedia/rouse-context) and hand back to a person partway through. It isn't a new browser: it takes [F-Droid's unofficial Chromium build](https://f-droid.org/packages/org.chromium.chrome.fdroid/), renames it, and adds a control service that talks to Chromium's own debug socket.
+
+It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
+
+## What was tested
+
+- **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots work only while the page is showing.
+- **Not tested:** the arm64 build on a real phone, the real Rouse Context app, and signing in to Google.
+
+[docs/results.md](docs/results.md) has the details and [docs/plan.md](docs/plan.md) the plan.
+
+The control service can reach every tab and cookie in this browser. It keeps to the tab Claude opened, but that is a rule in the code and not a sandbox.
 
 ## Layout
 

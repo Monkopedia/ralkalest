@@ -31,7 +31,7 @@ The screen-off column was also run with Android's "Don't keep activities" settin
 
 ![Notification, tab opened from it, typing by the person, giving back](img/your-turn.png)
 
-`your_turn` posts the notification, tapping it opens Claude's tab, the other tools refuse meanwhile, and "Give back to Claude" ends the wait. In the run pictured, text typed during the person's turn was there when Claude read the page again. In the next run, on the code the phone build uses, that check failed: the emulator's typing had dropped the last letter before the hand-back, and the log doesn't show what Claude read. The test was corrected, but GitHub refused to start the rerun, citing the account's payments or spending limit, so this has passed once. Claude's debug session detaches from the tab for the person's turn.
+`your_turn` posts the notification, tapping it opens Claude's tab, the other tools refuse meanwhile, and "Give back to Claude" ends the wait. In the run pictured, text typed during the person's turn was there when Claude read the page again. In the next run, on the code the phone build uses, that check failed: the emulator's typing had dropped the last letter before the hand-back, and the log doesn't show what Claude read. The test was corrected, but hasn't been run again, so this has passed once. Claude's debug session detaches from the tab for the person's turn.
 
 ## Found along the way
 
