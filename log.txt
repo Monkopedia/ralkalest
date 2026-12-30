@@ -1,0 +1,217 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, 28146968 -> 1851444 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 4932532; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: a33c92610ab60486ca40dbf9532cd67929f7dfe558c785ba301a4a0bfec4abad
+V3.0 Signer: certificate SHA-1 digest: b05fe23c4375d704f2aa3e8f404b6aefe031c663
+V3.0 Signer: certificate MD5 digest: 5961ba5d4351765ab4f18b922c488f96
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 283920680 Dec 30 22:12 /home/runner/x64/test.apk
+11c4d43294f0fc3e3565e93e31c51020a252422b159d8781262ee1f53741c48c  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 6308 ms
+installed size, KB:
+196646	/data/app/~~3ske5wuzINZRVw0Iju4tLg==/com.monkopedia.ralkalest-RuA4OAtHK0UNHfGAdqvnqA==
+196644	/data/app/~~3ske5wuzINZRVw0Iju4tLg==/com.monkopedia.ralkalest-RuA4OAtHK0UNHfGAdqvnqA==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 7710
+socket after about 4 s
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+   memory before Graphics:        0                              0            TOTAL PSS:   154367            TOTAL RSS:   318344      TOTAL SWAP (KB):        0
+
+== home screen: mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490
+home screen ; open ; pass ; 980 ; Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1822 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=11] |   
+home screen ; click ; pass ; 426 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1623 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home screen ; click ; pass ; 452 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1296 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home screen ; type ; pass ; 216 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+home screen ; type ; pass ; 777 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home+screen
+home screen ; read ; pass ; 56 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home+screen |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada hom
+home screen ; open ; pass ; 531 ; Page: Example Domain | URL: https://example.com/
+home screen ; screenshot ; pass ; 863 ; image/jpeg 89409 bytes
+home screen ; open ; pass ; 668 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+home screen ; read ; pass ; 195 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+home screen ; screenshot ; pass ; 410 ; image/jpeg 56501 bytes
+home screen ; read ; pass ; 211 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+home screen ; stays behind ; pass ; 0 ; mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490
+   memory drawing Graphics:        0                              0            TOTAL PSS:   153350            TOTAL RSS:   324556      TOTAL SWAP (KB):        0
+   memory after Graphics:        0                              0            TOTAL PSS:   138485            TOTAL RSS:   309740      TOTAL SWAP (KB):        0
+back from home screen ; click ; pass ; 473 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+back from home screen ; read ; pass ; 12 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+
+== home, other tab: mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490
+home, other tab ; open ; pass ; 90 ; Page: Test page | URL: http://localhost:8000/
+home, other tab ; read ; pass ; 1316 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=373] |  
+home, other tab ; click ; pass ; 411 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home, other tab ; read ; pass ; 1687 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home, other tab ; click ; pass ; 411 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home, other tab ; read ; pass ; 1535 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home, other tab ; type ; pass ; 13 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+home, other tab ; type ; pass ; 717 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home%2C+other+tab
+home, other tab ; read ; pass ; 37 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home%2C+other+tab |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was A
+home, other tab ; open ; pass ; 210 ; Page: Example Domain | URL: https://example.com/
+home, other tab ; screenshot ; pass ; 214 ; image/jpeg 92876 bytes
+home, other tab ; open ; pass ; 187 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+home, other tab ; read ; pass ; 1763 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames 7 |   Ro
+home, other tab ; screenshot ; pass ; 381 ; image/jpeg 55382 bytes
+home, other tab ; read ; pass ; 715 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+home, other tab ; stays behind ; pass ; 0 ; mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490
+frames after return: <re.Match object; span=(135, 146), match='frames many'>
+back while drawing ; open ; pass ; 50 ; Page: Test page | URL: http://localhost:8000/
+back while drawing ; click ; pass ; 415 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+back while drawing ; read ; pass ; 6 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+
+== screen off: mWakefulness=Asleep 4490
+screen off ; open ; pass ; 88 ; Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1321 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=445] |  
+screen off ; click ; pass ; 410 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1703 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off ; click ; pass ; 411 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1701 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off ; type ; pass ; 13 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+screen off ; type ; pass ; 717 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off
+screen off ; read ; pass ; 31 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada scre
+screen off ; open ; pass ; 552 ; Page: Example Domain | URL: https://example.com/
+screen off ; screenshot ; pass ; 240 ; image/jpeg 87438 bytes
+screen off ; open ; pass ; 169 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+screen off ; read ; pass ; 1741 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames 7 |   Ro
+screen off ; screenshot ; pass ; 201 ; image/jpeg 56764 bytes
+screen off ; read ; pass ; 847 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+back from screen off ; click ; pass ; 416 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+back from screen off ; read ; pass ; 6 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+
+== your turn: mWakefulness=Awake     topResumedActivity=ActivityRecord{99ac0c9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4490
+your turn ; your_turn ; pass ; 20007 ; Still their turn. Call your_turn again without a message to keep waiting.
+tap Fill in the note (391, 532)
+the field shows: from-a-person
+tap Give back to Claude (228, 601)
+your turn ; read ; pass ; 15 ; Page: Done page | URL: http://localhost:8000/done.html?name=handoff |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was handoff |   Not
+read in full: Page: Done page | URL: http://localhost:8000/done.html?name=handoff |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was handoff |   Note |   textbox "Note" [ref=239] value="from-a-person" focused |     from-a-person | 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| home screen | open | pass | 980 | Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1822 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=11] /    |
+| home screen | click | pass | 426 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1623 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home screen | click | pass | 452 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1296 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home screen | type | pass | 216 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| home screen | type | pass | 777 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home+screen |
+| home screen | read | pass | 56 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home+screen /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada hom |
+| home screen | open | pass | 531 | Page: Example Domain / URL: https://example.com/ |
+| home screen | screenshot | pass | 863 | image/jpeg 89409 bytes |
+| home screen | open | pass | 668 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| home screen | read | pass | 195 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| home screen | screenshot | pass | 410 | image/jpeg 56501 bytes |
+| home screen | read | pass | 211 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| home screen | stays behind | pass | 0 | mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490 |
+| back from home screen | click | pass | 473 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| back from home screen | read | pass | 12 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| home, other tab | open | pass | 90 | Page: Test page / URL: http://localhost:8000/ |
+| home, other tab | read | pass | 1316 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=373] /   |
+| home, other tab | click | pass | 411 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home, other tab | read | pass | 1687 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home, other tab | click | pass | 411 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home, other tab | read | pass | 1535 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home, other tab | type | pass | 13 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| home, other tab | type | pass | 717 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home%2C+other+tab |
+| home, other tab | read | pass | 37 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home%2C+other+tab /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was A |
+| home, other tab | open | pass | 210 | Page: Example Domain / URL: https://example.com/ |
+| home, other tab | screenshot | pass | 214 | image/jpeg 92876 bytes |
+| home, other tab | open | pass | 187 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| home, other tab | read | pass | 1763 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames 7 /   Ro |
+| home, other tab | screenshot | pass | 381 | image/jpeg 55382 bytes |
+| home, other tab | read | pass | 715 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| home, other tab | stays behind | pass | 0 | mWakefulness=Awake       topResumedActivity=ActivityRecord{94b52f0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4490 |
+| back while drawing | open | pass | 50 | Page: Test page / URL: http://localhost:8000/ |
+| back while drawing | click | pass | 415 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| back while drawing | read | pass | 6 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| screen off | open | pass | 88 | Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1321 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=445] /   |
+| screen off | click | pass | 410 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1703 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off | click | pass | 411 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1701 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off | type | pass | 13 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| screen off | type | pass | 717 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off |
+| screen off | read | pass | 31 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada scre |
+| screen off | open | pass | 552 | Page: Example Domain / URL: https://example.com/ |
+| screen off | screenshot | pass | 240 | image/jpeg 87438 bytes |
+| screen off | open | pass | 169 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| screen off | read | pass | 1741 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames 7 /   Ro |
+| screen off | screenshot | pass | 201 | image/jpeg 56764 bytes |
+| screen off | read | pass | 847 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| back from screen off | click | pass | 416 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| back from screen off | read | pass | 6 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| your turn | your_turn | pass | 20007 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | read refused | pass | 2 | it's the person's turn (Fill in the note). Call your_turn to wait for them |
+| your turn | notification opens browser | pass | 0 | mWakefulness=Awake     topResumedActivity=ActivityRecord{99ac0c9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4490 |
+| your turn | give back | pass | 7227 | They handed it back. Read the page again, since it may have changed. |
+| your turn | read | pass | 15 | Page: Done page / URL: http://localhost:8000/done.html?name=handoff /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was handoff /   Not |
+
+59 of 59 passed
+installed size, KB:
+196646	/data/app/~~3ske5wuzINZRVw0Iju4tLg==/com.monkopedia.ralkalest-RuA4OAtHK0UNHfGAdqvnqA==
+196644	/data/app/~~3ske5wuzINZRVw0Iju4tLg==/com.monkopedia.ralkalest-RuA4OAtHK0UNHfGAdqvnqA==/base.apk
+app data, KB:
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+112	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+120	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+120	/data/user/0/com.monkopedia.ralkalest/oat
+324	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+384	/data/user/0/com.monkopedia.ralkalest/cache
+792	/data/user/0/com.monkopedia.ralkalest/app_textures
+23668	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+170936	/data/user/0/com.monkopedia.ralkalest/app_chrome
+172472	/data/user/0/com.monkopedia.ralkalest
