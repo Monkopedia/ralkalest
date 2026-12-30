@@ -1,0 +1,120 @@
+package com.monkopedia.ralkalest
+
+import android.content.ComponentName
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Bundle
+import android.os.IBinder
+import android.os.ParcelFileDescriptor
+import android.util.Base64
+import com.rousecontext.provider.IMcpProvider
+import com.rousecontext.provider.McpProviderContract
+import java.io.BufferedReader
+import java.io.File
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+
+/**
+ * Test builds only: stands in for Rouse. It binds the provider service, passes it a socket and
+ * speaks MCP over it. The manifest entry needs android.permission.DUMP, which adb's shell holds.
+ *
+ *     adb shell content call --uri content://<package>.harness --method open --arg '{"url":"…"}'
+ */
+class Harness : ContentProvider() {
+    private var link: Link? = null
+
+    private class Link(val connection: ServiceConnection, val socket: ParcelFileDescriptor) {
+        val output = ParcelFileDescriptor.AutoCloseOutputStream(socket.dup())
+        val input: BufferedReader = ParcelFileDescriptor.AutoCloseInputStream(socket).bufferedReader()
+        private var id = 0
+
+        fun request(method: String, params: JsonObject): JsonObject {
+            val mine = ++id
+            send(buildJsonObject { put("jsonrpc", "2.0"); put("id", mine); put("method", method); put("params", params) })
+            while (true) {
+                val reply = Json.parseToJsonElement(input.readLine() ?: error("EOF from the provider")).jsonObject
+                if (reply.str("id") == "$mine") return reply
+            }
+        }
+
+        fun send(message: JsonObject) {
+            output.write((message.toString() + "\n").toByteArray())
+            output.flush()
+        }
+    }
+
+    private fun link(context: Context): Link = link ?: run {
+        val binder = CompletableFuture<IBinder>()
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName, service: IBinder) { binder.complete(service) }
+            override fun onServiceDisconnected(name: ComponentName) = Unit
+        }
+        val intent = Intent(McpProviderContract.ACTION_MCP_PROVIDER)
+            .setClassName(context, RalkalestProviderService::class.java.name)
+        check(context.bindService(intent, connection, Context.BIND_AUTO_CREATE)) { "bind refused" }
+        val provider = IMcpProvider.Stub.asInterface(binder.get(10, TimeUnit.SECONDS))
+        check(provider.protocolVersion() == McpProviderContract.PROTOCOL_VERSION)
+        val (mine, theirs) = ParcelFileDescriptor.createSocketPair()
+        provider.connect(theirs)
+        Link(connection, mine).also {
+            it.request("initialize", buildJsonObject {
+                put("protocolVersion", "2025-06-18")
+                putJsonObject("capabilities") {}
+                putJsonObject("clientInfo") { put("name", "harness"); put("version", "1") }
+            })
+            it.send(buildJsonObject { put("jsonrpc", "2.0"); put("method", "notifications/initialized") })
+            link = it
+        }
+    }
+
+    @Synchronized
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        val context = requireNotNull(context)
+        val start = System.currentTimeMillis()
+        val out = Bundle()
+        try {
+            when (method) {
+                "unbind" -> link?.let { it.output.close(); it.input.close(); context.unbindService(it.connection); link = null }
+                "tools" -> out.putString("result", link(context).request("tools/list", JsonObject(emptyMap())).toString())
+                else -> {
+                    val reply = link(context).request("tools/call", buildJsonObject {
+                        put("name", method)
+                        put("arguments", Json.parseToJsonElement(arg ?: "{}"))
+                    })
+                    val result = reply.obj("result") ?: error(reply.toString())
+                    val block = result.arr("content")!!.first().jsonObject
+                    out.putBoolean("isError", result.str("isError") == "true")
+                    block.str("data")?.let {
+                        val bytes = Base64.decode(it, Base64.DEFAULT)
+                        File(context.cacheDir, "shot.jpg").writeBytes(bytes)
+                        out.putString("result", "${block.str("mimeType")} ${bytes.size} bytes")
+                    } ?: out.putString("result", block.str("text"))
+                }
+            }
+        } catch (e: Exception) {
+            link = null
+            out.putString("harnessError", e.toString())
+        }
+        out.putLong("ms", System.currentTimeMillis() - start)
+        return out
+    }
+
+    override fun openFile(uri: android.net.Uri, mode: String): ParcelFileDescriptor =
+        ParcelFileDescriptor.open(File(requireNotNull(context).cacheDir, "shot.jpg"), ParcelFileDescriptor.MODE_READ_ONLY)
+
+    override fun onCreate() = true
+    override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+    override fun getType(uri: android.net.Uri): String? = null
+    override fun insert(uri: android.net.Uri, values: ContentValues?) = null
+    override fun delete(uri: android.net.Uri, s: String?, a: Array<String>?) = 0
+    override fun update(uri: android.net.Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+}

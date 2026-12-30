@@ -7,36 +7,47 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
 jobs:
-  probe:
+  crash:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [34, 36]
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: ~/fdroid
           key: fdroid-819506004
-      - run: test -f ~/fdroid/base.apk || python3 tools/fetch_fdroid.py ~/fdroid
       - run: |
           mkdir -p /tmp/r; exec > >(tee /tmp/r/log.txt) 2>&1
-          pip install -q websocket-client
-          bash ci/emulator.sh ${{ matrix.api }}
+          bash ci/emulator.sh 34
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           P=org.chromium.chrome.fdroid
-          time adb install --abi arm64-v8a ~/fdroid/base.apk
-          adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line"
+          adb install --abi arm64-v8a ~/fdroid/base.apk
           adb shell am set-debug-app --persistent $P
-          adb logcat -c
-          adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity -a android.intent.action.VIEW -d https://example.com/
-          for i in $(seq 40); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after $((i*2))s"
-          adb exec-out screencap -p > /tmp/r/screen.png
-          adb forward tcp:9222 localabstract:chrome_devtools_remote
-          timeout 420 python3 ci/probe.py /tmp/r
-          adb logcat -d | grep -E 'FATAL|DEBUG  |chromium|devtools|ActivityManager.*fdroid|AndroidRuntime' | tail -300 > /tmp/r/logcat.txt
+          n=0
+          for flags in "" "--no-sandbox" "--no-sandbox --js-flags=--jitless --disable-gpu --in-process-gpu"; do
+            n=$((n+1)); adb shell "echo '_ --disable-fre --no-first-run $flags' > /data/local/tmp/chrome-command-line"
+            adb shell am force-stop $P; adb logcat -c
+            adb shell am start -n $P/org.chromium.chrome.browser.ChromeTabbedActivity -d https://example.com/
+            sleep 25
+            adb logcat -d > /tmp/r/logcat-$n.txt
+            echo "=== $flags"; adb shell ps -A | grep fdroid
+            grep -E 'F DEBUG|AndroidRuntime|FATAL|cr_|chromium' /tmp/r/logcat-$n.txt | head -60
+          done
         shell: bash
       - if: always()
-        run: bash ci/publish.sh ci-probe-${{ matrix.api }} /tmp/r
+        run: bash ci/publish.sh ci-crash /tmp/r
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/r; exec > >(tee /tmp/r/log.txt) 2>&1
+          B=https://commondatastorage.googleapis.com/chromium-browser-snapshots
+          curl -s "$B/?delimiter=/" | grep -oE '<Prefix>[^<]+' | sed 's/<Prefix>//'
+          for d in $(curl -s "$B/?delimiter=/" | grep -oE '<Prefix>[Aa]ndroid[^<]+' | sed 's/<Prefix>//'); do
+            r=$(curl -s "$B/${d}LAST_CHANGE"); echo "== $d $r"
+            curl -s "$B/?prefix=$d$r/" | grep -oE '<Key>[^<]+|<Size>[0-9]+' | tr '\n' ' '; echo
+          done
+      - if: always()
+        run: bash ci/publish.sh ci-sources /tmp/r

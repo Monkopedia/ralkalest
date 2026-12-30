@@ -1,0 +1,171 @@
+package com.monkopedia.ralkalest
+
+import java.net.URLEncoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/**
+ * The five browser actions, all on the one tab Claude opened.
+ *
+ * [onScreen] says whether that browser is really being drawn: a page that isn't gets no frames, so
+ * anything that waits for one has to be avoided there.
+ */
+class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boolean) {
+    private val http = CdpHttp(connect)
+    private val lock = Mutex()
+    private var tabId: String? = null
+    private var session: CdpSession? = null
+
+    suspend fun open(url: String): String = lock.withLock {
+        val target = if ("://" in url || url.startsWith("about:") || url.startsWith("data:")) url else "https://$url"
+        if (tabId == null || !exists(tabId!!)) {
+            tabId = newTab()
+            session?.close()
+            session = null
+        }
+        val s = session()
+        val loaded = s.expect("Page.loadEventFired")
+        s.call("Page.navigate", LOAD_MS) { put("url", target) }.str("errorText")?.let { throw CdpException("$target: $it") }
+        val done = withTimeoutOrNull(LOAD_MS) { loaded.await() } != null
+        where(s) + if (done) "" else "\nStill loading; read again in a moment."
+    }
+
+    suspend fun read(offset: Int): String = lock.withLock {
+        val s = session()
+        val nodes = s.call("Accessibility.getFullAXTree", 15_000)["nodes"]!!.jsonArray.map { it.jsonObject }
+        val text = AxTree.render(nodes)
+        val end = (offset + READ_CHARS).coerceAtMost(text.length)
+        val more = if (end < text.length) "\n[${text.length - end} more characters: read with offset=$end]" else ""
+        where(s) + "\n\n" + text.substring(offset.coerceIn(0, text.length), end) + more
+    }
+
+    suspend fun click(ref: Int): String = lock.withLock {
+        val s = session()
+        val before = url(s)
+        val how = if (onScreen()) {
+            s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
+            val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
+                ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
+            val x = (quad[0] + quad[4]) / 2
+            val y = (quad[1] + quad[5]) / 2
+            for (type in listOf("mousePressed", "mouseReleased")) {
+                s.call("Input.dispatchMouseEvent") {
+                    put("type", type); put("x", x); put("y", y); put("button", "left"); put("clickCount", 1)
+                }
+            }
+            "Clicked"
+        } else {
+            // No frames, no hit testing: ask the element itself. The page can tell this from a real tap.
+            onNode(s, ref, "function(){this.scrollIntoView({block:'center'});this.focus&&this.focus();this.click()}")
+            "Clicked by script, since the browser isn't on screen"
+        }
+        settle(s, before)
+        "$how.\n${where(s)}"
+    }
+
+    suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
+        val s = session()
+        val before = url(s)
+        s.call("DOM.focus") { put("backendNodeId", ref) }
+        onNode(s, ref, "function(){if(this.select)this.select();else{let r=document.createRange();r.selectNodeContents(this);let g=getSelection();g.removeAllRanges();g.addRange(r)}}")
+        s.call("Input.insertText") { put("text", text) }
+        if (submit) {
+            for (type in listOf("keyDown", "keyUp")) {
+                s.call("Input.dispatchKeyEvent") {
+                    put("type", type); put("key", "Enter"); put("code", "Enter"); put("windowsVirtualKeyCode", 13)
+                    if (type == "keyDown") put("text", "\r")
+                }
+            }
+            settle(s, before)
+        }
+        val value = onNode(s, ref, "function(){return this.type==='password'?'(hidden)':(this.value??this.innerText??'').slice(0,200)}", tolerate = true)
+        "Typed." + (value?.let { " The field now holds: $it" } ?: "") + "\n" + where(s)
+    }
+
+    /** JPEG, base64, as CDP returns it. */
+    suspend fun screenshot(): String = lock.withLock {
+        session().tryCall("Page.captureScreenshot", 12_000) {
+            put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
+        }?.str("data") ?: throw CdpException(
+            if (onScreen()) "the page didn't draw a frame in 12 s"
+            else "the browser isn't on screen, so the page isn't being drawn. read still works"
+        )
+    }
+
+    /** Selects Claude's tab, so it's the one showing when the browser comes forward. */
+    suspend fun showTab() = withContext(Dispatchers.IO) { tabId?.let { http.request("/json/activate/$it") } }
+
+    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { tabId?.let(::exists) ?: false }
+
+    private suspend fun session(): CdpSession {
+        session?.takeIf { !it.closed }?.let { return it }
+        val id = tabId ?: throw CdpException("no page is open yet; use open first")
+        return withContext(Dispatchers.IO) {
+            if (!exists(id)) throw CdpException("the tab was closed; use open again")
+            CdpSession(connect(), "/devtools/page/$id")
+        }.also {
+            session = it
+            it.call("Page.enable")
+            // Holds a capture handle on the page, so it stays "visible" to itself in the background.
+            it.call("Emulation.setFocusEmulationEnabled") { put("enabled", true) }
+        }
+    }
+
+    private fun exists(id: String) = http.json("/json/list").jsonArray.any { it.jsonObject.str("id") == id }
+
+    private suspend fun newTab(): String = withContext(Dispatchers.IO) {
+        http.json("/json/new?" + URLEncoder.encode("about:blank", "UTF-8"), "PUT").jsonObject.str("id")
+            ?: throw CdpException("the browser opened no tab")
+    }
+
+    private suspend fun eval(s: CdpSession, js: String): JsonPrimitive? =
+        s.call("Runtime.evaluate") { put("expression", js); put("returnByValue", true) }.obj("result")?.get("value") as? JsonPrimitive
+
+    private suspend fun url(s: CdpSession) = runCatching { eval(s, "location.href+performance.timeOrigin")?.contentOrNull }.getOrNull()
+
+    private suspend fun where(s: CdpSession): String =
+        "Page: ${eval(s, "document.title+'\\nURL: '+location.href")?.contentOrNull}"
+
+    /** Gives a click or Enter a moment to start a navigation, then waits for that one to finish loading. */
+    private suspend fun settle(s: CdpSession, before: String?) {
+        withTimeoutOrNull(SETTLE_MS) {
+            delay(400)
+            while (true) {
+                val ready = runCatching { eval(s, "document.readyState")?.contentOrNull }.getOrNull() == "complete"
+                if (ready && url(s) != null) break
+                delay(200)
+            }
+            if (url(s) != before) delay(300)
+        }
+    }
+
+    private suspend fun onNode(s: CdpSession, ref: Int, function: String, tolerate: Boolean = false): String? = try {
+        val node = s.call("DOM.resolveNode") { put("backendNodeId", ref) }.obj("object")!!.str("objectId")!!
+        val r = s.call("Runtime.callFunctionOn") {
+            put("objectId", node); put("functionDeclaration", function); put("returnByValue", true); put("userGesture", true)
+        }
+        r.obj("exceptionDetails")?.let { throw CdpException("the page refused: ${it.str("text")}") }
+        r.obj("result")?.str("value")
+    } catch (e: CdpException) {
+        if (!tolerate) throw e
+        null
+    }
+
+    private companion object {
+        // Rouse cancels a call at 30 s, binding included.
+        const val LOAD_MS = 15_000L
+        const val SETTLE_MS = 8_000L
+        const val READ_CHARS = 40_000
+    }
+}
