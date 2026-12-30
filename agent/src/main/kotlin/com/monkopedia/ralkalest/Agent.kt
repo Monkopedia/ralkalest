@@ -117,7 +117,7 @@ class ShowTabActivity : Activity() {
         agent.scope.launch {
             // The browser may have to restart its window first.
             repeat(20) {
-                if (runCatching { agent.browser.showTab() }.isSuccess) return@launch
+                if (runCatching { agent.browser.showTab() }.getOrDefault(false)) return@launch
                 delay(250)
             }
         }

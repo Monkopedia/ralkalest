@@ -96,8 +96,10 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         }?.str("data") ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
     }
 
-    /** Selects Claude's tab, so it's the one showing when the browser comes forward. */
-    suspend fun showTab() = withContext(Dispatchers.IO) { tabId?.let { http.request("/json/activate/$it") } }
+    /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */
+    suspend fun showTab(): Boolean = withContext(Dispatchers.IO) {
+        findTab()?.let { http.request("/json/activate/$it") } != null
+    }
 
     suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { findTab() != null }
 
