@@ -4,7 +4,7 @@
 entry.jar is checked against F-Droid's published repo key, entry.json gives the
 hash of index-v2.json, and the index gives the hash of the APK.
 """
-import hashlib, json, os, re, subprocess, sys, urllib.request, zipfile
+import hashlib, json, os, re, subprocess, sys, time, zipfile
 
 REPO = "https://f-droid.org/repo"
 # Published at https://f-droid.org/docs/Release_Channels_and_Signing_Keys/
@@ -14,7 +14,17 @@ PKG = "org.chromium.chrome.fdroid"
 
 def get(url, path):
     print("GET", url, flush=True)
-    subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", path, url], check=True)
+    if os.path.exists(path):
+        os.remove(path)
+    # f-droid.org sometimes stalls partway: give up on a slow connection and carry on from there with a new one.
+    for attempt in range(12):
+        r = subprocess.run(["curl", "-fsSL", "--connect-timeout", "20", "--speed-limit", "500000", "--speed-time", "20",
+                            "-C", "-", "-w", "%{remote_ip} %{size_download} bytes at %{speed_download}/s\\n", "-o", path, url])
+        if r.returncode == 0:
+            return
+        print(f"attempt {attempt + 1}: curl exit {r.returncode}", flush=True)
+        time.sleep(5)
+    sys.exit(f"couldn't download {url}")
 
 
 def sha256(path):
