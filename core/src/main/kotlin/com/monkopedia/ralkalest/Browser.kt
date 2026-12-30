@@ -17,8 +17,10 @@ import kotlinx.serialization.json.put
 /**
  * The five browser actions, all on the one tab Claude opened.
  *
- * [onScreen] says whether the browser is being drawn. Only screenshots need that: they wait for a
- * frame, and Chromium draws none for a page nobody can see.
+ * [onScreen] says whether the browser is being drawn. If it isn't, a page loaded meanwhile never
+ * paints, which has two effects. Screenshots wait for a frame that never comes. And Chromium throws
+ * away clicks and keys until a new page's first paint, though it acknowledges them, so off screen
+ * they are done by script instead. Pages can tell: event.isTrusted is false.
  */
 class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boolean) {
     private val http = CdpHttp(connect)
@@ -53,16 +55,19 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
     suspend fun click(ref: Int): String = lock.withLock {
         val s = session()
         val before = url(s)
-        // Real input, which pages see as trusted. It works without a visible page too.
-        s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
-        val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
-            ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
-        val x = (quad[0] + quad[4]) / 2
-        val y = (quad[1] + quad[5]) / 2
-        for (type in listOf("mousePressed", "mouseReleased")) {
-            s.call("Input.dispatchMouseEvent") {
-                put("type", type); put("x", x); put("y", y); put("button", "left"); put("clickCount", 1)
+        if (onScreen()) {
+            s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
+            val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
+                ?.jsonArray?.map { it.jsonPrimitive.double } ?: throw CdpException("ref $ref has no visible box")
+            val x = (quad[0] + quad[4]) / 2
+            val y = (quad[1] + quad[5]) / 2
+            for (type in listOf("mousePressed", "mouseReleased")) {
+                s.call("Input.dispatchMouseEvent") {
+                    put("type", type); put("x", x); put("y", y); put("button", "left"); put("clickCount", 1)
+                }
             }
+        } else {
+            onNode(s, ref, "function(){this.scrollIntoView({block:'center'});if(this.focus)this.focus();this.click()}")
         }
         settle(s, before)
         "Clicked.\n${where(s)}"
@@ -75,11 +80,15 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         onNode(s, ref, "function(){if(this.select)this.select();else{let r=document.createRange();r.selectNodeContents(this);let g=getSelection();g.removeAllRanges();g.addRange(r)}}")
         s.call("Input.insertText") { put("text", text) }
         if (submit) {
-            for (type in listOf("keyDown", "keyUp")) {
-                s.call("Input.dispatchKeyEvent") {
-                    put("type", type); put("key", "Enter"); put("code", "Enter"); put("windowsVirtualKeyCode", 13)
-                    if (type == "keyDown") put("text", "\r")
+            if (onScreen()) {
+                for (type in listOf("keyDown", "keyUp")) {
+                    s.call("Input.dispatchKeyEvent") {
+                        put("type", type); put("key", "Enter"); put("code", "Enter"); put("windowsVirtualKeyCode", 13)
+                        if (type == "keyDown") put("text", "\r")
+                    }
                 }
+            } else {
+                onNode(s, ref, SUBMIT)
             }
             settle(s, before)
         }
@@ -174,5 +183,15 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         const val LOAD_MS = 15_000L
         const val SETTLE_MS = 8_000L
         const val READ_CHARS = 40_000
+
+        /** What Enter does: the page's own key handler first, and the form's submit if it had no objection. */
+        val SUBMIT = """
+            function(){
+              const o={key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true};
+              const go=this.dispatchEvent(new KeyboardEvent('keydown',o))&&this.dispatchEvent(new KeyboardEvent('keypress',o));
+              this.dispatchEvent(new KeyboardEvent('keyup',o));
+              if(go&&this.form&&this.tagName!=='TEXTAREA')this.form.requestSubmit();
+            }
+        """.trimIndent()
     }
 }

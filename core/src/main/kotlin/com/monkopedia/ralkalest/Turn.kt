@@ -21,5 +21,5 @@ class Turn {
 
     /** True once the person has handed back. */
     suspend fun awaitHandBack(timeoutMs: Long): Boolean =
-        withTimeoutOrNull(timeoutMs) { request.first { it == null } } != null
+        withTimeoutOrNull(timeoutMs) { request.first { it == null }; true } == true
 }

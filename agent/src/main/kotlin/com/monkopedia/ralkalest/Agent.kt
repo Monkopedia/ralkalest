@@ -59,7 +59,7 @@ class Agent private constructor(private val app: Context) {
         throw CdpException("the browser isn't running. Ask the person to open Ralkalest, then try again")
     }
 
-    private fun onScreen(): Boolean {
+    fun onScreen(): Boolean {
         val info = android.app.ActivityManager.RunningAppProcessInfo()
         android.app.ActivityManager.getMyMemoryState(info)
         return info.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
@@ -110,15 +110,20 @@ class Agent private constructor(private val app: Context) {
 
 /** Opened from the notification: brings the browser forward with Claude's tab showing. */
 class ShowTabActivity : Activity() {
+    private companion object {
+        const val BROWSER = "org.chromium.chrome.browser.ChromeTabbedActivity"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val agent = Agent.get(this)
-        startActivity(packageManager.getLaunchIntentForPackage(packageName)!!)
+        // Not the launcher's intent: Chromium answers that one with a new tab page on top.
+        startActivity(Intent().setClassName(this, BROWSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         agent.scope.launch {
-            // The browser may have to restart its window first.
+            // The window has to be up first, and may have to be rebuilt.
             repeat(20) {
-                if (runCatching { agent.browser.showTab() }.getOrDefault(false)) return@launch
-                delay(250)
+                delay(300)
+                if (agent.onScreen() && runCatching { agent.browser.showTab() }.getOrDefault(false)) return@launch
             }
         }
         finish()
