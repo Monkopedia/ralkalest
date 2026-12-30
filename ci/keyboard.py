@@ -29,7 +29,7 @@ def close_tabs(all=False):
     """Closes Claude's tab (and the person's test tabs), so each case starts with a tab of its own."""
     try:
         for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=5)):
-            if t.get("type") == "page" and ("signin" in t["url"] or "accounts.google" in t["url"] or "blank" in t["url"]):
+            if t.get("type") == "page" and re.search(r"8001|google|example|iana|blank", t["url"]):
                 urllib.request.urlopen(f"http://localhost:9222/json/close/{t['id']}", timeout=5).read()
     except Exception as e: say("   close:", e)
 def tap(p): sh(f"input tap {p[0]} {p[1]}")
@@ -58,10 +58,22 @@ def tries(case, field=FIELD):
     sh("input keyevent HOME"); time.sleep(2); sh(f"am start -n {MAIN}"); time.sleep(3); tap(field)
     look(case, "5 leave and return")
 def home(): sh("input keyevent HOME"); time.sleep(2.5)
-def turn(case, field=FIELD):
+def reads(): tool("read")
+def notification():
+    """Taps the real notification. uiautomator only runs over the shade here, but may leave Chromium's accessibility on."""
+    sh("cmd statusbar expand-notifications"); time.sleep(2); sh("uiautomator dump /sdcard/u.xml")
+    m = re.search(r'text="Sign in[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/u.xml"))
+    say("   notification at", m and m.groups())
+    if m: a, b, c, d = map(int, m.groups()); tap(((a + c) // 2, (b + d) // 2))
+def first_turn():
+    """A whole turn that was already given back, with the browser left showing."""
+    r = threading.Thread(target=lambda: tool("your_turn", message="Look")); r.start(); time.sleep(3)
+    sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity"); time.sleep(5); shot("first-turn")
+    sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver"); r.join()
+def turn(case, field=FIELD, real=False):
     r = []; th = threading.Thread(target=lambda: r.append(tool("your_turn", message="Sign in"))); th.start(); time.sleep(3)
     # What the notification's tap does.
-    say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")); time.sleep(6)
+    notification() if real else say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")); time.sleep(6)
     tries(case, field); th.join()
     sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver"); time.sleep(1); tool("your_turn")
 def url(case, auto=False, host="localhost"): return f"http://{host}:8001/signin.html?n={case}" + ("&auto=1" if auto else "")
@@ -103,9 +115,26 @@ def _(c):
     sh("settings put global always_finish_activities 1"); home(); time.sleep(3); tool("open", url=url(c, True)); tool("read")
     try: turn(c)
     finally: sh("settings put global always_finish_activities 0")
+@case("again")
+def _(c): home(); tool("open", url=url(c)); first_turn(); home(); tool("open", url=url(c, True)); turn(c)
+@case("again-screenshot")
+def _(c): home(); tool("open", url=url(c)); first_turn(); tool("screenshot"); home(); tool("open", url=url(c, True)); turn(c)
+@case("again-stay")
+def _(c): home(); tool("open", url=url(c)); first_turn(); tool("read"); tool("open", url=url(c, True)); turn(c)
+@case("other-keyboard")
+def _(c):
+    home(); tool("open", url=url(c, True)); sh("am start -a android.settings.APP_SEARCH_SETTINGS"); time.sleep(4); tap((360, 150)); time.sleep(2); shot(c + "-before"); turn(c)
+@case("notification")
+def _(c): home(); tool("open", url=url(c, True)); turn(c, real=True)
+@case("replay")
+def _(c):
+    # The calls made on the phone, in order.
+    home(); tool("open", url="https://example.com"); tool("read"); tool("screenshot"); tool("click", ref=ref("Learn more") or ref("More information")); tool("read")
+    first_turn(); tool("screenshot"); home()
+    tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); turn(c, (360, 566), real=True)
 @case("bg-google")
-def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, (360, 700))
+def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, (360, 566))
 @case("person-google")
-def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, (360, 700))
+def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, (360, 566))
 print("\n| Case | Step | Keyboard | IME window visible |\n|---|---|---|---|")
 for r in rows: print("|", " | ".join(map(str, r)), "|")

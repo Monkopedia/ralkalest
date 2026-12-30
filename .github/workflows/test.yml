@@ -60,6 +60,7 @@ jobs:
           adb exec-out screencap -p > /tmp/r/start.png
           case "$STATES" in
             keyboard*) timeout 1080 python3 ci/keyboard.py $P /tmp/r ${STATES#keyboard} ;;
+            offscreen*) sudo apt-get install -yq poppler-utils >/dev/null 2>&1; python3 -m pip install -q --break-system-packages websocket-client; timeout 900 python3 ci/offscreen.py $P /tmp/r ;;
             *) timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
           esac
           adb logcat -d | grep -E "F DEBUG|AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
