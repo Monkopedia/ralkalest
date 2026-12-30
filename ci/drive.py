@@ -5,7 +5,7 @@ the socket -> tool -> the browser's own debug socket.
 """
 import json, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
-SITE = "http://10.0.2.2:8000/"
+SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
 rows = []
 def adb(*a, t=60):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
@@ -23,7 +23,7 @@ def check(state, tool, want, **args):
     print(*rows[-1], sep=" ; ", flush=True); return r
 def ref(name):
     t = call("read")["text"]; m = re.search(re.escape(name) + r'[^\n]*\[ref=(\d+)\]', t)
-    if not m: print("no ref for", name, "in", t[:600]); return 0
+    if not m: print("no ref for", name, "in", t[:300].replace("\n", " | ")); return 0
     return int(m.group(1))
 def shot(name):
     with open(f"{OUT}/{name}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=30)
@@ -42,6 +42,7 @@ def battery(state):
     check(state, "type", "holds: Claude", ref=ref("textbox"), text="Claude")
     check(state, "type", "Done page", ref=ref("textbox"), text=f"Ada {state}", submit=True)
     check(state, "read", f"Name was Ada {state}")
+    check(state, "open", "Example Domain", url="https://example.com/")
     r = check(state, "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("tool-" + state.replace(" ", "-"))
 def ui(text):

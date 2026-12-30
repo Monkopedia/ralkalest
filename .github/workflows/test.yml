@@ -47,6 +47,7 @@ jobs:
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"
           adb shell am set-debug-app --persistent $P
           python3 -m http.server 8000 -d ci/site >/dev/null 2>&1 &
+          adb reverse tcp:8000 tcp:8000
           adb logcat -G 8M; adb logcat -c
           adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'
           for i in $(seq 30); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after about $((i*2)) s"

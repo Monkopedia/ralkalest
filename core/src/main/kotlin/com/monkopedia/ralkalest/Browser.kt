@@ -104,7 +104,7 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         session?.takeIf { !it.closed }?.let { return it }
         val id = tabId ?: throw CdpException("no page is open yet; use open first")
         return withContext(Dispatchers.IO) {
-            if (!exists(id)) throw CdpException("the tab was closed; use open again")
+            if (!exists(id)) throw CdpException("the tab was closed; use open again (looked for $id among ${ids()})")
             CdpSession(connect(), "/devtools/page/$id")
         }.also {
             session = it
@@ -114,7 +114,9 @@ class Browser(private val connect: () -> Pipe, private val onScreen: () -> Boole
         }
     }
 
-    private fun exists(id: String) = http.json("/json/list").jsonArray.any { it.jsonObject.str("id") == id }
+    private fun ids() = http.json("/json/list").jsonArray.map { it.jsonObject.str("id") }
+
+    private fun exists(id: String) = id in ids()
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
         // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
