@@ -36,6 +36,9 @@ class Browser(
 
         /** Stops now. */
         suspend fun release()
+
+        /** Runs [block], in which selecting a tab doesn't bring the browser in front of what the person is doing. */
+        suspend fun quietly(block: suspend () -> Unit)
     }
 
 
@@ -200,11 +203,13 @@ class Browser(
         // Chromium lists the tab that was showing last first.
         val theirs = withContext(Dispatchers.IO) { pages().firstOrNull()?.str("id") }?.takeIf { it != mine }
         if (theirs == null) return block()
-        showTab()
+        offScreen.quietly { showTab() }
         try {
             return block()
         } finally {
-            withContext(NonCancellable + Dispatchers.IO) { runCatching { http.request("/json/activate/$theirs") } }
+            withContext(NonCancellable + Dispatchers.IO) {
+                runCatching { offScreen.quietly { http.request("/json/activate/$theirs") } }
+            }
         }
     }
 

@@ -49,6 +49,8 @@ def battery(state):
     r = check(state, "screenshot", r"image/jpeg \d{4,}"); 
     if not r["error"]: pull("lazy-" + state.replace(" ", "-"))
     check(state, "read", "Row 5 loaded")
+def hidden(state):
+    s = state_line(); ok = P not in s.split("topResumedActivity")[-1].split("}")[0]; rows.append((state, "stays behind", "pass" if ok else "FAIL", 0, s[:150])); print(*rows[-1], sep=" ; ", flush=True)
 def memory(when): print("   memory", when, sh(f"dumpsys meminfo {P} | grep -E 'TOTAL PSS|Graphics:' | head -2").replace("\n", " "), flush=True)
 def back(state):
     """The person comes back: does the window draw and take touches as before?"""
@@ -72,7 +74,7 @@ if "tab" in only:
     # The person opens another tab over Claude's.
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     battery("other tab"); shot("screen-other-tab")
-if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
+if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); hidden("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
 if "trace" in only:
     # What Chromium's compositor does while it draws off screen.
     import gzip, urllib.request, websocket
@@ -88,7 +90,7 @@ if "trace" in only:
 if "covered" in only:
     # The person left another tab selected, then went to the home screen.
     call("open", url=SITE); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5); sh("input keyevent HOME"); time.sleep(4)
-    battery("home, other tab"); print("still home?", state_line(), flush=True); shot("covered-still-home"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); shot("covered-back")
+    battery("home, other tab"); hidden("home, other tab"); shot("covered-still-home"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); shot("covered-back")
 if "return" in only:
     # The person comes back while it's still drawing off screen.
     sh("input keyevent HOME"); time.sleep(4); call("open", url=SITE + "lazy.html"); call("screenshot")

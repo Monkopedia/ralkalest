@@ -17,6 +17,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import java.lang.reflect.Method
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -79,6 +80,16 @@ class OffScreen(private val app: Context) : Browser.Drawer {
     }
 
     override suspend fun release() = withContext(ui) { finish() }
+
+    /** Chromium brings its window forward for a newly selected tab unless Android said it's already in front. */
+    override suspend fun quietly(block: suspend () -> Unit) {
+        val activity = withContext(ui) { window().activity.also { if (it !in started) it.onTopResumedActivityChanged(true) } }
+        try {
+            block()
+        } finally {
+            withContext(NonCancellable + ui) { if (activity !in started) activity.onTopResumedActivityChanged(false) }
+        }
+    }
 
     private fun finish() {
         main.removeCallbacks(end)
