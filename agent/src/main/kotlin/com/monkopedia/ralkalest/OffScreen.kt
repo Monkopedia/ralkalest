@@ -1,6 +1,7 @@
 package com.monkopedia.ralkalest
 
 import android.app.Activity
+import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
 import android.graphics.PixelFormat
@@ -17,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import java.lang.reflect.Method
 import kotlinx.coroutines.android.asCoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -39,10 +41,33 @@ class OffScreen(private val app: Context) : Browser.Drawer {
     private var stage: Stage? = null
     private val end = Runnable { finish() }
 
+    /**
+     * An activity starts before its window gets a surface, and Chromium must have let go of ours by
+     * then, so this ends it as soon as the person comes back.
+     */
+    private val started = object : HashSet<Activity>(), ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) { add(activity); finish() }
+        override fun onActivityStopped(activity: Activity) { remove(activity) }
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
+    init { (app.applicationContext as Application).registerActivityLifecycleCallbacks(started) }
+
     override suspend fun hold(): String? = withContext(ui) {
         main.removeCallbacks(end)
         try {
-            if (stage == null) Stage(window()).let { stage = it; it.start() }
+            if (stage == null) {
+                val next = Stage(window())
+                // Android takes the window's surface a moment after the person leaves.
+                for (i in 1..20) if (next.hasWindow()) delay(100)
+                if (next.hasWindow()) return@withContext null
+                stage = next
+                next.start()
+            }
             null
         } catch (e: Exception) {
             Log.w(TAG, "off screen", e)
@@ -99,29 +124,22 @@ class OffScreen(private val app: Context) : Browser.Drawer {
         private var reader: ImageReader? = null
         private var frames = 0
 
+        fun hasWindow() = activity in started || holder.surface?.isValid == true
+
         /**
-         * The person is coming back. An activity starts before its window gets a surface, and Chromium
-         * must have let go of ours by then.
+         * Asks for the browser's own part of the frame again, as Android does before it shows a window.
+         * That part says where the page goes, and Chromium only redoes it when told to. If it was made
+         * before the page was ready, the page would stay out of the picture.
          */
-        private val comingBack = object : ActivityLifecycleCallbacks {
-            override fun onActivityStarted(activity: Activity) {
-                if (activity !== this@Stage.activity) return
-                Log.i(TAG, "off screen: the window is coming back")
-                back = true
-                finish()
+        private val compose = object : Runnable {
+            override fun run() {
+                if (reader == null) return
+                callback.surfaceRedrawNeededAsync(holder) {}
+                main.postDelayed(this, COMPOSE_MS)
             }
-            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
-            override fun onActivityResumed(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
-            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
-            override fun onActivityDestroyed(activity: Activity) = Unit
         }
-        private var back = false
 
         fun start() {
-            // Between leaving the browser and Android taking its surface, there's nothing to do.
-            if (holder.surface?.isValid == true) throw CdpException("the browser is just leaving the screen; try again")
             val w = view.width
             val h = view.height
             if (w == 0 || h == 0) throw CdpException("the browser's window has no size yet")
@@ -130,21 +148,20 @@ class OffScreen(private val app: Context) : Browser.Drawer {
             )
             made.setOnImageAvailableListener({ it.acquireLatestImage()?.close(); frames++ }, main)
             reader = made
-            activity.application.registerActivityLifecycleCallbacks(comingBack)
             activityState.invoke(windowAndroid, activity, STARTED)
             visibility.invoke(view, View.VISIBLE)
             callback.surfaceCreated(holder)
             withoutSurfaceControl { surfaceChanged.invoke(view, made.surface, PixelFormat.OPAQUE, w, h) }
             Log.i(TAG, "off screen: drawing at ${w}x$h")
+            compose.run()
         }
 
         /** Puts everything back as Android left it. */
         fun stop() {
             val made = reader ?: return
             reader = null
-            activity.application.unregisterActivityLifecycleCallbacks(comingBack)
             callback.surfaceDestroyed(holder)
-            if (!back) {
+            if (activity !in started) {
                 visibility.invoke(view, View.GONE)
                 activityState.invoke(windowAndroid, activity, STOPPED)
             }
@@ -181,6 +198,7 @@ class OffScreen(private val app: Context) : Browser.Drawer {
         const val STARTED = 2
         const val STOPPED = 5
         const val HOLD_MS = 5_000L
+        const val COMPOSE_MS = 100L
         /** The minified name of CompositorView's "surface control is on" field, per build. */
         val SURFACE_CONTROL_FLAG = mapOf("160.0.8195.60" to "M")
     }

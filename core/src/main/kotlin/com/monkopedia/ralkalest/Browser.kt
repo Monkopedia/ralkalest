@@ -1,6 +1,7 @@
 package com.monkopedia.ralkalest
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -126,11 +127,22 @@ class Browser(
     /** JPEG, base64, as CDP returns it. */
     suspend fun screenshot(): String = lock.withLock {
         val s = session()
-        drawn(s)?.let { throw CdpException("there's no picture to take: $it. read still works") }
-        s.tryCall("Page.captureScreenshot", 12_000) {
-            put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
-        }?.str("data") ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
+        val data = if (onScreen()) capture(s, 12_000) else selected {
+            var data: String? = null
+            for (i in 1..3) {
+                offScreen.hold()?.let { throw CdpException("there's no picture to take: $it. read still works") }
+                data = capture(s, 4_000)
+                if (data != null) break
+                offScreen.release()
+            }
+            data
+        }
+        data ?: throw CdpException("the page didn't draw in 12 s; another tab may be showing. read still works")
     }
+
+    private suspend fun capture(s: CdpSession, timeout: Long) = s.tryCall("Page.captureScreenshot", timeout) {
+        put("format", "jpeg"); put("quality", 70); put("optimizeForSpeed", true)
+    }?.str("data")
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */
     suspend fun showTab(): Boolean = withContext(Dispatchers.IO) {
@@ -159,25 +171,41 @@ class Browser(
         }
     }
 
+    private fun pages() = http.json("/json/list").jsonArray.map { it.jsonObject }.filter { it.str("type") == "page" }
+
     /**
      * The id of Claude's tab now. When Android rebuilds the window, Chromium restores the tab under a
      * new, purely numeric id, so a vanished tab is looked for once more by the address it was on.
      */
     private fun findTab(): String? {
         val id = tabId ?: return null
-        val tabs = http.json("/json/list").jsonArray.map { it.jsonObject }.filter { it.str("type") == "page" }
+        val tabs = pages()
         if (tabs.any { it.str("id") == id }) return id
         return tabs.singleOrNull { it.str("url") == tabUrl && it.str("id")!!.all(Char::isDigit) }?.str("id")?.also { tabId = it }
     }
 
-    /** Null once the page is being drawn, on screen or off, and otherwise why it isn't. */
+    /** Null once the page gets frames, on screen or off, and otherwise why it doesn't. */
     private suspend fun drawn(s: CdpSession): String? {
         if (onScreen()) return null
         offScreen.hold()?.let { return it }
-        if (frames(s)) return null
-        // Only the selected tab is drawn. Nobody is looking at the browser now, so select this one.
-        showTab()
         return if (frames(s)) null else "the page didn't draw"
+    }
+
+    /**
+     * Runs [block] with Claude's tab selected, since only the selected tab reaches the picture, then
+     * goes back to the tab the person had. It's for when nobody is looking at the browser.
+     */
+    private suspend fun <T> selected(block: suspend () -> T): T {
+        val mine = withContext(Dispatchers.IO) { findTab() }
+        // Chromium lists the tab that was showing last first.
+        val theirs = withContext(Dispatchers.IO) { pages().firstOrNull()?.str("id") }?.takeIf { it != mine }
+        if (theirs == null) return block()
+        showTab()
+        try {
+            return block()
+        } finally {
+            withContext(NonCancellable + Dispatchers.IO) { runCatching { http.request("/json/activate/$theirs") } }
+        }
     }
 
     /** Waits for the page to go through two frames. */

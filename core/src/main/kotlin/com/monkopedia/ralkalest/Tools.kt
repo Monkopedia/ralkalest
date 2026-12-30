@@ -35,7 +35,7 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
             listOf("ref", "text"), "ref" to "integer", "text" to "string", "submit" to "boolean") {
             listOf(TextContent(browser.type(it.ref(), it.need("text"), it.str("submit") == "true")))
         }
-        tool("screenshot", "Takes a picture of the page in Claude's tab. Works only while the browser is on the phone's screen.",
+        tool("screenshot", "Takes a picture of the page in Claude's tab. Works off screen too.",
             emptyList()) { listOf(ImageContent(data = browser.screenshot(), mimeType = "image/jpeg")) }
         addTool(
             "your_turn", "Hands the tab to the person for a step only they can do, such as signing in, and notifies them. " +
