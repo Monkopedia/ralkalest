@@ -9,9 +9,9 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 ## What was tested
 
 - **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots there now work off screen too.
-- **On a real phone, through the real Rouse Context app:** two short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots worked only while the browser was showing; build 9 changes that, but hasn't been tried on a phone yet.
-- **Known problem:** the keyboard doesn't come up for the person in Claude's tab during their turn. A tab they open themselves is fine.
-- **Not tested on a phone:** hours with the screen off.
+- **On a real phone, through the real Rouse Context app:** three short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots work with the browser in the background since build 9.
+- **Known problems:** the keyboard doesn't come up for the person in Claude's tab during their turn, and links that open a new tab aren't followed. Pictures from build 9 have a blank strip at the bottom; that's fixed on `main`.
+- **Not tested on a phone:** screenshots with the screen off, and hours with the screen off.
 
 The current phone build is [proof-a-9](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-9); the earlier releases are superseded. It adds screenshots while the browser isn't showing and installs over `proof-a-8`.
 
@@ -27,9 +27,10 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 | `core/` | DevTools client, the browser actions, and the six MCP tools. Plain JVM, no Android |
 | `agent/` | The service Rouse binds, the "your turn" notification, and the test harness |
 | `agent/…/boot` | An app component factory that loads our code apart from Chromium's shrunk Kotlin and AndroidX |
-| `repack/` | Renames the package and adds our components to the binary manifest |
+| `agent/…/OffScreen.kt` | Has Chromium draw while its window isn't showing |
+| `repack/` | Renames the package, adds our components to the binary manifest, and leaves out what a phone doesn't need |
 | `tools/build.sh` | Puts it together and aligns it; signs test builds with a throwaway key |
-| `ci/drive.py` | Drives an installed test build on an emulator and prints a table |
+| `ci/drive.py` | Drives an installed test build on an emulator and prints a table. `test.yml` runs it on emulators, `arm.yml` with the phone's own arm64 code in a container |
 
 ## Building
 

@@ -35,7 +35,9 @@ A second run the same day used the same build for a real, read-only errand in Go
 - **Typing:** arrived in a search box.
 - **With the screen off:** open, type, click and read worked, 18 seconds in all. Only the screenshot was refused. That the screen was off is the person's word.
 
-That meets proof A's two tests: going on after the person hands back, and working with the screen off. These went wrong:
+A third run the same day used proof-a-9, with the browser in the background and the phone's screen on. Pictures of a Wikipedia article and of Play Console came through, and the long list that had stayed empty now filled in. In all of them the bottom sixth was blank; see [Drawing off screen](#drawing-off-screen). The Google sign-in had survived the update.
+
+The second run meets proof A's two tests: going on after the person hands back, and working with the screen off. These went wrong in it:
 
 - **Keyboard:** it didn't come up when the person tapped a field in Claude's tab during their turn. In a tab they opened themselves it did.
 - **A link that seems to open a new tab** did nothing that Claude could see.
@@ -58,7 +60,7 @@ The screen-off column was also run with Android's "Don't keep activities" settin
 
 ## Drawing off screen
 
-Builds after proof-a-8 can take a picture while the browser isn't showing, without rebuilding Chromium's Java. When a call needs it, `OffScreen.kt` tells Chromium its window is visible and hands its compositor an `ImageReader`'s surface in place of the one Android took away. It stops five seconds after the last call that needed it.
+Builds since proof-a-9 can take a picture while the browser isn't showing, without rebuilding Chromium's Java. When a call needs it, `OffScreen.kt` tells Chromium its window is visible and hands its compositor an `ImageReader`'s surface in place of the one Android took away. It stops five seconds after the last call that needed it.
 
 Three things had to be right:
 
@@ -74,9 +76,33 @@ Three things had to be right:
 
 They cover the home screen, the screen off, another tab selected and a window coming back mid-picture, and the arm64 run also a window Android had destroyed. A list that loads its rows as they come into view now fills off screen too. Memory use rose by about 10 MB at most while it drew.
 
-**Not tested:** a real phone, Android 15 and later with the phone's own code, and battery use.
+The picture is as tall as the browser's window, but the page ends higher up, by the height of the browser's own bars, on screen as well as off. Proof-a-9 left that strip blank. Later builds cut the picture where the page's viewport ends (`Pictures.kt`).
+
+**Not tested:** a screenshot on a real phone with its screen off, Android 15 and later with the phone's own code in a container, and battery use.
 
 Clicks and typing off screen are still done by script. The snapshot lost some real clicks even while it was drawing.
+
+## Installed size
+
+Android runs the library and reads the texts straight from the APK, so the installed size is nearly the APK's. Measured on the arm64 test machine with `ci/size.sh`, the test build went from 375.3 MB to 253.9 MB installed. `repack/`'s `Slim.kt` does the first three cuts.
+
+| Cut | Saves | What it costs |
+|---|---|---|
+| Native stack unwinding tables (`.eh_frame`, `.eh_frame_hdr`) in `libchrome.so` | 36 MB | A native crash report has no usable stack. Chromium is built without exceptions, so nothing else reads them |
+| Chromium's own texts in other languages (`assets/locales*`) | 50 MB | The browser's interface is English only. Web pages aren't affected |
+| The same in Android's resources (`resources.arsc`) | 33 MB | As above. All 22,239 entries that are left read the same as before |
+| Library code ours never calls, left out by R8 (`agent/shrink.pro`) | 2 MB | Something looked up by name can go missing, so run a test workflow after changing it |
+
+- **How the tables are cut:** the segment that holds them becomes two with a hole between, and no address changes. What Android loads is the same byte for byte outside the hole.
+- **The library stays uncompressed.** Compressed, it would be unpacked to a second copy on the phone.
+- **What's left:** the library, at 218 MB, is most of the app, and 193 MB of that is code. Getting under that means building Chromium with parts turned off.
+
+After the cuts, all checks passed on the phone's code, Cromite 153 and the Chromium 162 snapshot, counting one hand-back check that failed on two of them because the test couldn't find the text field. With that corrected it passes.
+
+## Known problems
+
+- **The keyboard doesn't come up in Claude's tab during the person's turn** ([#2](https://github.com/Monkopedia/ralkalest/issues/2)). Seen once on a real phone, in proof-a-8, and in a tab the person opened it was fine. It hasn't been reproduced: not on Android 14, 16 or 17 stand-ins, not with the phone's own code in a container, not by replaying the same calls on Google's sign-in page, not after leaving the service unbound and idle for 90 s, and not after a real tap on the notification. From the code, Chromium's Java refuses to show it only if its input connection isn't set up, its AI "actor" mode is on, or a stylus is used. The next idea was a phone build that logs what Android's input method service says at the hand-back. `ci/keyboard.py` holds the tries.
+- **Links that open a new tab aren't followed** ([#3](https://github.com/Monkopedia/ralkalest/issues/3)). The tab does open, on and off screen, for `target=_blank`, named targets and `window.open`, but the tools keep looking at the old one. A likely fix is to compare the tab list before and after a click and move to the new tab. `ci/site/links.html` has the cases.
 
 ## Hand-back
 
