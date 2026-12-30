@@ -1,0 +1,44 @@
+# Ralkalest, proof A: plan
+
+Question: can Claude drive a real Chromium on Android through Rouse Context, and does handing it back to a person feel native?
+
+One app, repackaged from F-Droid's Chromium (`org.chromium.chrome.fdroid` 160.0.8195.60, arm64, one APK, minSdk 29). No Chromium source build. Ruled out: GeckoView, WebView, accessibility services, and Shizuku or ADB as the product's mechanism.
+
+## What is known
+
+Ran:
+- F-Droid's index verifies against its published key, and the APK matches the index hash. About 90 s on a GitHub runner.
+- The dex files hold no hardcoded copy of the package name (one R8 marker comment aside). The manifest holds it in provider authorities, custom permissions and one task affinity.
+- The APK is one file: `classes.dex`, `classes2.dex`, one 254 MB `libchrome.so`, stored uncompressed. R8 ran in full mode, so most Kotlin and AndroidX classes are renamed or shrunk.
+
+Read in source at that tag, not run:
+- `DevToolsServer` starts as a deferred startup task with `ALLOW_DEBUG_PERMISSION`. It accepts a peer that holds `<package>.permission.DEBUG`, **or** `content::CanUserConnectToDevTools`, which accepts `credentials.user_id == getuid()`. A service inside the app has the browser's own uid, so it should need no permission at all.
+- If `chrome_devtools_remote` is taken (real Chrome is on the phone), the server falls back to `chrome_devtools_remote_<pid>`.
+- `Emulation.setFocusEmulationEnabled` takes a capturer handle with `stay_hidden=false`, which should keep a background tab rendering.
+
+## Design
+
+1. **Repackage** (`tools/`): a small JVM tool on ARSCLib edits the binary manifest and resource table: package becomes `com.monkopedia.ralkalest`, authorities, permissions and affinity follow, label changes, and our service, permission-gated harness and notification pieces are added. Our dex goes in as `classes3.dex`. Then `zipalign -P 16` and `apksigner`.
+2. **Our dex** (`agent/`): Kotlin, built as an APK by AGP with R8 so every class that isn't an entry point moves into its own package. That avoids colliding with Chromium's shrunk Kotlin and AndroidX, which would otherwise win on the class path.
+3. **Service**: `RalkalestProviderService : McpProviderService` from the published `com.rousecontext:provider:1.0.0`, running in the browser's main process, so Rouse's binding also holds the browser at Rouse's priority.
+4. **CDP client**: HTTP and WebSocket over `LocalSocket`, written by hand. It tries `chrome_devtools_remote_<own pid>` first, then the plain name, and checks the peer's uid is ours before speaking.
+5. **Tools**: `open`, `read` (accessibility tree with refs), `click`, `type`, `screenshot` (JPEG, under Rouse's 4 MiB), `your_turn`. Every tool returns inside 25 s, since Rouse cancels at 30 s. A slow page load returns "still loading", not an error.
+6. **Hand-back**: `your_turn` posts a notification. Tapping it opens the browser on that tab. While it is the person's turn every other tool refuses. A "Give back to Claude" action ends the turn. The call returns within 25 s with "still their turn", and calling again keeps waiting.
+7. **Scope guard**: tools act only on tabs Claude opened. CDP itself can reach every tab and cookie in the app, so this is a rule in our code and not a sandbox.
+8. **Cold start**: the socket exists only after an activity has started. With the browser not running, a background activity launch is blocked by Android unless the user grants "display over other apps". Proof A reports this rather than solving it.
+
+## Testing
+
+GitHub's free x86_64 runners with KVM, and a Google APIs image that translates arm64. If translation can't run Chromium, the fallback is the same repackaging and dex on an x86_64 Chromium build.
+
+The harness is a `ContentProvider` guarded by `android.permission.DUMP` (adb's shell holds it), included only in the test build. It binds our own service, calls `connect()` with a socket pair, and runs MCP over it, so a test covers everything but Rouse's own app and the relay. `McpProviderService` always trusts its own uid.
+
+Pass: each tool works in the foreground, with the app in the background, and with the screen off; and after `your_turn` a person's change to the page is still there when Claude resumes.
+
+## Signing
+
+A throwaway key made on the runner, kept only in the repo's Actions cache. Never committed. If the cache expires, the next build has a new key and the app must be uninstalled first.
+
+## Left for the phone
+
+Real Rouse connection, Google sign-in, notification feel, battery and Doze.
