@@ -1,0 +1,180 @@
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.chromium.chrome -> com.monkopedia.ralkalest, 36 attributes renamed
+unwind tables: cut 36306944 bytes at 131072, 286724296 -> 250417352 bytes
+resources: dropped 164 foreign blocks, 34417784 -> 2055384 bytes
+resource package: org.chromium.chrome
+resource packages renamed: 1
+page texts: dropped 321 languages
+boot dex is classes3.dex; agent dex: classes.dex 4944980; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: a1da6a9aba9cde5d297d440946b13cff98f896cef6b367a2fbde52d899808447
+V3.0 Signer: certificate SHA-1 digest: c740a57551e8e8d20bf3ae7bf2399211ee50ea15
+V3.0 Signer: certificate MD5 digest: 8a69223f62d04d6a72d9f18ebe1dd100
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='825000079' versionName='162.0.8250.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 309928958 Dec 30 23:30 /home/runner/x64/test.apk
+de7fe117a7303040b13f25661fba01fa6de660ab6cf13c0917b0b684b416590c  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 6636 ms
+installed size, KB:
+215502	/data/app/~~oFOMBgpHvLqz3tTQJj2keg==/com.monkopedia.ralkalest-qeGaPxHrEbFo_9vhYTRJRw==
+215500	/data/app/~~oFOMBgpHvLqz3tTQJj2keg==/com.monkopedia.ralkalest-qeGaPxHrEbFo_9vhYTRJRw==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: timeout
+socket after about 6 s
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== links, foreground: mWakefulness=Awake     topResumedActivity=ActivityRecord{9707836 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4443
+links, foreground ; open ; pass ; 2215 ; Page: Links page | URL: http://localhost:8000/links.html
+links, foreground ; click ; pass ; 2076 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=blank
+links, foreground ; read ; pass ; 14 ; Page: Done page | URL: http://localhost:8000/done.html?name=blank |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was blank |   Note | 
+links, foreground ; open ; pass ; 661 ; Page: Links page | URL: http://localhost:8000/links.html
+links, foreground ; click ; pass ; 1548 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=named
+links, foreground ; read ; pass ; 9 ; Page: Done page | URL: http://localhost:8000/done.html?name=named |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was named |   Note | 
+links, foreground ; open ; pass ; 400 ; Page: Links page | URL: http://localhost:8000/links.html
+links, foreground ; click ; pass ; 1984 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=js
+links, foreground ; read ; pass ; 55 ; Page: Done page | URL: http://localhost:8000/done.html?name=js |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was js |   Note |   text
+links, foreground ; open ; pass ; 518 ; Page: Links page | URL: http://localhost:8000/links.html
+links, foreground ; type ; pass ; 2654 ; Typed. The field now holds: form | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=form
+links, foreground ; open ; pass ; 473 ; Page: Links page | URL: http://localhost:8000/links.html
+links, foreground ; click ; pass ; 1666 ; Clicked. | It opened a new tab, and this is that one. | Page: Closer page | URL: http://localhost:8000/closer.html
+links, foreground ; click ; pass ; 727 ; Clicked. | The tab closed, so this is the one it was opened from. | Page: Links page | URL: http://localhost:8000/links.html
+links, person's tab ; read ; pass ; 11 ; Page: Links page | URL: http://localhost:8000/links.html |  | RootWebArea "Links page" focused |   heading "Links" level=1 |   link "Blank link" [ref=15] |   li
+
+== links, other tab: mWakefulness=Awake     topResumedActivity=ActivityRecord{9707836 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4443
+links, other tab ; open ; pass ; 75 ; Page: Links page | URL: http://localhost:8000/links.html
+links, other tab ; click ; pass ; 1504 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=blank
+links, other tab ; read ; pass ; 12 ; Page: Done page | URL: http://localhost:8000/done.html?name=blank |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was blank |   Note | 
+links, other tab ; open ; pass ; 542 ; Page: Links page | URL: http://localhost:8000/links.html
+links, other tab ; click ; pass ; 1561 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=named
+links, other tab ; read ; pass ; 10 ; Page: Done page | URL: http://localhost:8000/done.html?name=named |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was named |   Note | 
+links, other tab ; open ; pass ; 174 ; Page: Links page | URL: http://localhost:8000/links.html
+links, other tab ; click ; pass ; 1675 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=js
+links, other tab ; read ; pass ; 8 ; Page: Done page | URL: http://localhost:8000/done.html?name=js |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was js |   Note |   text
+links, other tab ; open ; pass ; 200 ; Page: Links page | URL: http://localhost:8000/links.html
+links, other tab ; type ; pass ; 1600 ; Typed. The field now holds: form | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=form
+links, other tab ; open ; pass ; 348 ; Page: Links page | URL: http://localhost:8000/links.html
+links, other tab ; click ; pass ; 1612 ; Clicked. | It opened a new tab, and this is that one. | Page: Closer page | URL: http://localhost:8000/closer.html
+links, other tab ; click ; pass ; 733 ; Clicked. | The tab closed, so this is the one it was opened from. | Page: Links page | URL: http://localhost:8000/links.html
+
+== links, home screen: mWakefulness=Awake       topResumedActivity=ActivityRecord{ca7458b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4443
+links, home screen ; open ; pass ; 84 ; Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; click ; pass ; 1174 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=blank
+links, home screen ; read ; pass ; 17 ; Page: Done page | URL: http://localhost:8000/done.html?name=blank |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was blank |   Note | 
+links, home screen ; open ; pass ; 64 ; Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; click ; pass ; 1220 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=named
+links, home screen ; read ; pass ; 20 ; Page: Done page | URL: http://localhost:8000/done.html?name=named |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was named |   Note | 
+links, home screen ; open ; pass ; 91 ; Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; click ; pass ; 1194 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=js
+links, home screen ; read ; pass ; 25 ; Page: Done page | URL: http://localhost:8000/done.html?name=js |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was js |   Note |   text
+links, home screen ; open ; pass ; 86 ; Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; type ; pass ; 1216 ; Typed. The field now holds: form | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=form
+links, home screen ; open ; pass ; 93 ; Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; click ; pass ; 1262 ; Clicked. | It opened a new tab, and this is that one. | Page: Closer page | URL: http://localhost:8000/closer.html
+links, home screen ; click ; pass ; 716 ; Clicked. | The tab closed, so this is the one it was opened from. | Page: Links page | URL: http://localhost:8000/links.html
+links, home screen ; stays behind ; pass ; 0 ; mWakefulness=Awake       topResumedActivity=ActivityRecord{ca7458b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4443
+links, home screen ; screenshot ; pass ; 169 ; image/jpeg 33571 bytes
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| links, foreground | open | pass | 2215 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, foreground | click | pass | 2076 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=blank |
+| links, foreground | read | pass | 14 | Page: Done page / URL: http://localhost:8000/done.html?name=blank /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was blank /   Note /  |
+| links, foreground | open | pass | 661 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, foreground | click | pass | 1548 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=named |
+| links, foreground | read | pass | 9 | Page: Done page / URL: http://localhost:8000/done.html?name=named /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was named /   Note /  |
+| links, foreground | open | pass | 400 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, foreground | click | pass | 1984 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=js |
+| links, foreground | read | pass | 55 | Page: Done page / URL: http://localhost:8000/done.html?name=js /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was js /   Note /   text |
+| links, foreground | open | pass | 518 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, foreground | type | pass | 2654 | Typed. The field now holds: form / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=form |
+| links, foreground | open | pass | 473 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, foreground | click | pass | 1666 | Clicked. / It opened a new tab, and this is that one. / Page: Closer page / URL: http://localhost:8000/closer.html |
+| links, foreground | click | pass | 727 | Clicked. / The tab closed, so this is the one it was opened from. / Page: Links page / URL: http://localhost:8000/links.html |
+| links, person's tab | read | pass | 11 | Page: Links page / URL: http://localhost:8000/links.html /  / RootWebArea "Links page" focused /   heading "Links" level=1 /   link "Blank link" [ref=15] /   li |
+| links, other tab | open | pass | 75 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, other tab | click | pass | 1504 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=blank |
+| links, other tab | read | pass | 12 | Page: Done page / URL: http://localhost:8000/done.html?name=blank /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was blank /   Note /  |
+| links, other tab | open | pass | 542 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, other tab | click | pass | 1561 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=named |
+| links, other tab | read | pass | 10 | Page: Done page / URL: http://localhost:8000/done.html?name=named /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was named /   Note /  |
+| links, other tab | open | pass | 174 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, other tab | click | pass | 1675 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=js |
+| links, other tab | read | pass | 8 | Page: Done page / URL: http://localhost:8000/done.html?name=js /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was js /   Note /   text |
+| links, other tab | open | pass | 200 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, other tab | type | pass | 1600 | Typed. The field now holds: form / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=form |
+| links, other tab | open | pass | 348 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, other tab | click | pass | 1612 | Clicked. / It opened a new tab, and this is that one. / Page: Closer page / URL: http://localhost:8000/closer.html |
+| links, other tab | click | pass | 733 | Clicked. / The tab closed, so this is the one it was opened from. / Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | open | pass | 84 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | click | pass | 1174 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=blank |
+| links, home screen | read | pass | 17 | Page: Done page / URL: http://localhost:8000/done.html?name=blank /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was blank /   Note /  |
+| links, home screen | open | pass | 64 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | click | pass | 1220 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=named |
+| links, home screen | read | pass | 20 | Page: Done page / URL: http://localhost:8000/done.html?name=named /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was named /   Note /  |
+| links, home screen | open | pass | 91 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | click | pass | 1194 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=js |
+| links, home screen | read | pass | 25 | Page: Done page / URL: http://localhost:8000/done.html?name=js /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was js /   Note /   text |
+| links, home screen | open | pass | 86 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | type | pass | 1216 | Typed. The field now holds: form / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=form |
+| links, home screen | open | pass | 93 | Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | click | pass | 1262 | Clicked. / It opened a new tab, and this is that one. / Page: Closer page / URL: http://localhost:8000/closer.html |
+| links, home screen | click | pass | 716 | Clicked. / The tab closed, so this is the one it was opened from. / Page: Links page / URL: http://localhost:8000/links.html |
+| links, home screen | stays behind | pass | 0 | mWakefulness=Awake       topResumedActivity=ActivityRecord{ca7458b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 4443 |
+| links, home screen | screenshot | pass | 169 | image/jpeg 33571 bytes |
+
+45 of 45 passed
+installed size, KB:
+215502	/data/app/~~oFOMBgpHvLqz3tTQJj2keg==/com.monkopedia.ralkalest-qeGaPxHrEbFo_9vhYTRJRw==
+215500	/data/app/~~oFOMBgpHvLqz3tTQJj2keg==/com.monkopedia.ralkalest-qeGaPxHrEbFo_9vhYTRJRw==/base.apk
+app data, KB:
+516	/data/user/0/com.monkopedia.ralkalest/app_chrome/Subresource Filter
+588	/data/user/0/com.monkopedia.ralkalest/app_chrome/OptimizationHints
+728	/data/user/0/com.monkopedia.ralkalest/cache
+916	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+2620	/data/user/0/com.monkopedia.ralkalest/app_chrome/ActorSafetyLists
+3248	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+5640	/data/user/0/com.monkopedia.ralkalest/app_textures
+7104	/data/user/0/com.monkopedia.ralkalest/app_chrome/CertificateRevocation
+7788	/data/user/0/com.monkopedia.ralkalest/app_chrome/OnDeviceHeadSuggestModel
+19232	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+47976	/data/user/0/com.monkopedia.ralkalest/app_chrome
+54816	/data/user/0/com.monkopedia.ralkalest

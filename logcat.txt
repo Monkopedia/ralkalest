@@ -1,0 +1,300 @@
+12-30 23:31:06.405  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:06.449  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:06.592  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:06.613  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:07.091  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:07.118  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:07.125  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:07.167  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:07.167  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:09.408  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:10.177  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:10.178  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:10.270  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:10.287  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:10.332  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:10.891  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:10.891  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:11.754   555  1007 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=http://localhost:8000/... flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-30 23:31:11.754   948   990 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+12-30 23:31:11.823  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:11.837   555   591 I ActivityManager: Start proc 6748:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_11/u0ai11 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_11}
+12-30 23:31:11.882  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:11.940  6748  6748 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_11 isIsolatedProcess=true splits=<none>
+12-30 23:31:12.060  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:12.074  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:12.191   555   591 I ActivityManager: Start proc 6775:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_12/u0ai12 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_12}
+12-30 23:31:12.267  6775  6775 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_12 isIsolatedProcess=true splits=<none>
+12-30 23:31:14.839  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:18.520  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:19.098   555  1007 I ActivityManager: Process com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_7 (pid 5548) has died: cch CACC
+12-30 23:31:19.098   555  1007 W ActivityManager: Scheduling restart of crashed service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_7 in 1000ms for connection
+12-30 23:31:20.938  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:20.939  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:21.002  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:21.042   555   591 I ActivityManager: Start proc 7042:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_13/u0ai13 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_13}
+12-30 23:31:21.061  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:21.169  7042  7042 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_13 isIsolatedProcess=true splits=<none>
+12-30 23:31:21.344  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:21.383  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:21.614  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:21.646  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:21.646  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:21.661  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:21.661  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:21.957   416   416 I WVCdm-DrmFactory: [app][com.monkopedia.ralkalest] calling virtual ::ndk::ScopedAStatus wvdrm::hardware::drm::widevine::WVDrmFactory::createDrmPlugin(const Uuid &, const string &, std::shared_ptr< ::aidl::android::hardware::drm::IDrmPlugin> *)
+12-30 23:31:22.270   416   416 I WVCdm-DrmFactory: [app][com.monkopedia.ralkalest] calling virtual ::ndk::ScopedAStatus wvdrm::hardware::drm::widevine::WVDrmFactory::createDrmPlugin(const Uuid &, const string &, std::shared_ptr< ::aidl::android::hardware::drm::IDrmPlugin> *)
+12-30 23:31:22.297   416   416 I WVCdm-DrmFactory: [app][com.monkopedia.ralkalest] calling virtual ::ndk::ScopedAStatus wvdrm::hardware::drm::widevine::WVDrmFactory::createDrmPlugin(const Uuid &, const string &, std::shared_ptr< ::aidl::android::hardware::drm::IDrmPlugin> *)
+12-30 23:31:22.472   416   416 I WVCdm-DrmFactory: [app][com.monkopedia.ralkalest] calling virtual ::ndk::ScopedAStatus wvdrm::hardware::drm::widevine::WVDrmFactory::createDrmPlugin(const Uuid &, const string &, std::shared_ptr< ::aidl::android::hardware::drm::IDrmPlugin> *)
+12-30 23:31:23.267   555   591 I ActivityManager: Start proc 7092:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_14/u0ai14 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_14}
+12-30 23:31:23.313  7092  7092 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_14 isIsolatedProcess=true splits=<none>
+12-30 23:31:23.393   555  2188 I ActivityManager: Killing 7092:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_14/u0a192i-8986 (adj 0): isolated not needed
+12-30 23:31:23.462   555   591 I ActivityManager: Start proc 7120:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_15/u0ai15 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_15}
+12-30 23:31:23.523  7120  7120 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_15 isIsolatedProcess=true splits=<none>
+12-30 23:31:23.649   555  1313 I ActivityManager: Killing 7120:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_15/u0a192i-8985 (adj 0): isolated not needed
+12-30 23:31:24.041  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:24.682  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:24.720  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:25.072  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:25.090  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:26.003   555   591 I ActivityManager: Start proc 7175:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_16/u0ai16 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_16}
+12-30 23:31:26.063  7175  7175 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_16 isIsolatedProcess=true splits=<none>
+12-30 23:31:26.375  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:26.612   555  2507 I ActivityManager: Process com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_16 (pid 7175) has died: vis BTOP
+12-30 23:31:26.612   555  2507 W ActivityManager: Scheduling restart of crashed service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_16 in 1000ms for connection
+12-30 23:31:26.775   555   591 I ActivityManager: Start proc 7216:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_17/u0ai17 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_17}
+12-30 23:31:26.853  7216  7216 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_17 isIsolatedProcess=true splits=<none>
+12-30 23:31:26.968   555  1313 I ActivityManager: Killing 7216:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_17/u0a192i-8983 (adj 0): isolated not needed
+12-30 23:31:27.521  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:27.522  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:27.535   555  2507 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+12-30 23:31:27.536   555  2507 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+12-30 23:31:27.542  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:27.564  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:27.642  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:27.753  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:27.781  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:28.170  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:28.222  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:28.224  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:28.229  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:28.232  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:30.435   555   591 I ActivityManager: Start proc 7286:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_18/u0ai18 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_18}
+12-30 23:31:30.459  7286  7286 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_18 isIsolatedProcess=true splits=<none>
+12-30 23:31:30.499   555  1007 I ActivityManager: Killing 7286:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_18/u0a192i-8982 (adj 0): isolated not needed
+12-30 23:31:30.573  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:30.836   555  1007 E ProcessStats: Executing service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.841   555  1007 W ActivityManager: Exception when unbinding service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_9
+12-30 23:31:30.842   555  1007 E ProcessStats: Executing service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.842   555  1007 E ProcessStats: Foregrounding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.842   555  1007 E ProcessStats: Binding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.842   555  1007 E ProcessStats: Starting service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.843   555  1007 E ProcessStats: Executing service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.843   555  1007 E ProcessStats: Foregrounding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:31:30.843   555  1007 I ActivityManager: Killing 6192:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_9/u0a192i-8991 (adj 905): isolated not needed
+12-30 23:31:31.134  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:31.169  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:31.273  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:31.279  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:32.672  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:33.511  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:33.512  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:33.542  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:33.575  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:33.639  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:33.784  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:33.873  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:34.393  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:34.422  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:34.424  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:34.439  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:34.439  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:34.558   555   591 I ActivityManager: Start proc 7395:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_19/u0ai19 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_19}
+12-30 23:31:34.653  7395  7395 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_19 isIsolatedProcess=true splits=<none>
+12-30 23:31:34.729   555  1587 I ActivityManager: Process com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_19 (pid 7395) has died: vis BTOP
+12-30 23:31:34.730   555  1587 W ActivityManager: Scheduling restart of crashed service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_19 in 1000ms for connection
+12-30 23:31:36.572  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:37.369  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:37.404  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:37.531  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:37.576  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:38.939  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:39.160   555   591 I ActivityManager: Start proc 7502:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_20/u0ai20 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_20}
+12-30 23:31:39.258  7502  7502 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_20 isIsolatedProcess=true splits=<none>
+12-30 23:31:39.364   555  1006 I ActivityManager: Killing 7502:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_20/u0a192i-8980 (adj 0): isolated not needed
+12-30 23:31:39.405   555   591 I ActivityManager: Start proc 7529:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_21/u0ai21 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_21}
+12-30 23:31:39.463  7529  7529 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_21 isIsolatedProcess=true splits=<none>
+12-30 23:31:39.601   555  2195 I ActivityManager: Killing 7529:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_21/u0a192i-8979 (adj 0): isolated not needed
+12-30 23:31:39.896  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:39.897  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:39.912  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc0a1(WebEditText) imeOptions=0x12000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=4 initialSelEnd=4 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=-1 fieldName=null extras=null}, true)
+12-30 23:31:39.934  4443  4443 I ImeTracker: com.monkopedia.ralkalest:287605eb: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-30 23:31:39.935   555  1820 I ImeTracker: com.monkopedia.ralkalest:287605eb: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 23:31:39.938  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, true)
+12-30 23:31:39.947  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:39.986   555  1007 I ActivityManager: Start proc 7575:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_22/u0ai22 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_22}
+12-30 23:31:39.991  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:40.031  7575  7575 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_22 isIsolatedProcess=true splits=<none>
+12-30 23:31:40.040   555  1007 W ActivityManager: Exception when unbinding service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_11
+12-30 23:31:40.041   555  1007 I ActivityManager: Killing 6748:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_11/u0a192i-8989 (adj 905): isolated not needed
+12-30 23:31:40.272  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:40.317  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:40.463  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:40.561  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:40.623  4443  4452 I pedia.ralkalest: Background young concurrent copying GC freed 162030(7352KB) AllocSpace objects, 58(3108KB) LOS objects, 46% free, 11MB/21MB, paused 23us,17us total 174.788ms
+12-30 23:31:40.644  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:40.709  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:40.709  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:42.590  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:42.611  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:42.712  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:42.729  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:44.139  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:44.471   555   591 I ActivityManager: Start proc 7641:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_23/u0ai23 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_23}
+12-30 23:31:44.508  7641  7641 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_23 isIsolatedProcess=true splits=<none>
+12-30 23:31:44.554   555  1007 I ActivityManager: Killing 7641:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_23/u0a192i-8977 (adj 0): isolated not needed
+12-30 23:31:45.123  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:45.124  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:45.139   555  2507 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+12-30 23:31:45.140   555  2507 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+12-30 23:31:45.145  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:45.173  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:45.268  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:45.314  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:45.362  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:45.924  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:45.949  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:45.952  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:45.982  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:45.983  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:48.172  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:48.759  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:48.760  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:48.780  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:48.815  1722  1722 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+12-30 23:31:48.817  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:48.821   555   591 I ActivityManager: Start proc 7752:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_24/u0ai24 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_24}
+12-30 23:31:48.885  7752  7752 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_24 isIsolatedProcess=true splits=<none>
+12-30 23:31:49.481  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:49.481  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:49.528   555   591 I ActivityManager: Start proc 7780:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_25/u0ai25 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_25}
+12-30 23:31:49.576  7780  7780 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_25 isIsolatedProcess=true splits=<none>
+12-30 23:31:49.604   555  1006 I ActivityManager: Killing 7780:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_25/u0a192i-8975 (adj 0): isolated not needed
+12-30 23:31:49.623   555   591 I ActivityManager: Start proc 7806:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_26/u0ai26 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_26}
+12-30 23:31:49.673  7806  7806 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_26 isIsolatedProcess=true splits=<none>
+12-30 23:31:49.735   555   573 I ActivityManager: Killing 7806:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_26/u0a192i-8974 (adj 0): isolated not needed
+12-30 23:31:51.080   555   579 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6c408ce Task{72621ec #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xf0fe8e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{7d2d164 Task{947d337 #8 type=standard A=10192:com.monkopedia.ralkalest}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xe6b6a59 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1aed502 token=android.os.Binder@e6c864d})/@0x423ec2d sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+12-30 23:31:51.805  4443  4443 E pedia.ralkalest: No package ID ff found for resource ID 0xffffffff.
+12-30 23:31:52.589   555  1007 D CoreBackPreview: Window{3f6adb7 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ef798b6, mPriority=-1, mIsAnimationCallback=false}
+12-30 23:31:54.678  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:54.731  4443  4443 I Ralkalest: off screen: Chromium 162.0.8250.0, surface control was null
+12-30 23:31:54.731  4443  4443 I Ralkalest: off screen: drawing at 720x1558
+12-30 23:31:55.876   555   591 I ActivityManager: Start proc 7897:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_27/u0ai27 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_27}
+12-30 23:31:55.908  7897  7897 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_27 isIsolatedProcess=true splits=<none>
+12-30 23:31:56.290   555  2505 I ActivityManager: Killing 7897:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_27/u0a192i-8973 (adj 0): isolated not needed
+12-30 23:31:56.387   555   591 I ActivityManager: Start proc 7936:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_28/u0ai28 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_28}
+12-30 23:31:56.410  7936  7936 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_28 isIsolatedProcess=true splits=<none>
+12-30 23:31:56.451   555  2505 I ActivityManager: Killing 7936:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_28/u0a192i-8972 (adj 0): isolated not needed
+12-30 23:31:56.515   555   591 I ActivityManager: Start proc 7961:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_29/u0ai29 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_29}
+12-30 23:31:56.532  7961  7961 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_29 isIsolatedProcess=true splits=<none>
+12-30 23:31:56.557   555  1982 I ActivityManager: Killing 7961:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_29/u0a192i-8971 (adj 0): isolated not needed
+12-30 23:31:56.892  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:56.892  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:56.921   555   591 I ActivityManager: Start proc 8003:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_30/u0ai30 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_30}
+12-30 23:31:56.999  8003  8003 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_30 isIsolatedProcess=true splits=<none>
+12-30 23:31:57.340  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:57.341  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:57.342  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:31:57.342  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:00.135  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:01.164   555   591 I ActivityManager: Start proc 8071:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_31/u0ai31 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_31}
+12-30 23:32:01.200  8071  8071 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_31 isIsolatedProcess=true splits=<none>
+12-30 23:32:01.270   555  1982 I ActivityManager: Killing 8071:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_31/u0a192i-8969 (adj 0): isolated not needed
+12-30 23:32:02.280  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.280  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.289   555  2505 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+12-30 23:32:02.289   555  2505 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+12-30 23:32:02.463   555   591 I ActivityManager: Start proc 8126:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_32/u0ai32 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_32}
+12-30 23:32:02.533  8126  8126 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_32 isIsolatedProcess=true splits=<none>
+12-30 23:32:02.585   555  1982 I ActivityManager: Killing 8126:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_32/u0a192i-8968 (adj 0): isolated not needed
+12-30 23:32:02.632   555   591 I ActivityManager: Start proc 8151:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_33/u0ai33 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_33}
+12-30 23:32:02.656   555   591 I ActivityManager: Start proc 8169:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_34/u0ai34 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_34}
+12-30 23:32:02.685  8151  8151 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_33 isIsolatedProcess=true splits=<none>
+12-30 23:32:02.705  8169  8169 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_34 isIsolatedProcess=true splits=<none>
+12-30 23:32:02.721  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.722  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.724  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.724  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:02.734   555   645 I ActivityManager: Killing 8151:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_33/u0a192i-8967 (adj 0): isolated not needed
+12-30 23:32:05.484  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:07.555  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:07.555  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:07.951   555   591 I ActivityManager: Start proc 8287:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_35/u0ai35 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_35}
+12-30 23:32:07.981  8287  8287 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_35 isIsolatedProcess=true splits=<none>
+12-30 23:32:08.003  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:08.004  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:08.007  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:08.007  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:08.799   555   591 I ActivityManager: Start proc 8316:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_36/u0ai36 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_36}
+12-30 23:32:08.840  8316  8316 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_36 isIsolatedProcess=true splits=<none>
+12-30 23:32:08.878   555  1064 I ActivityManager: Killing 8316:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_36/u0a192i-8964 (adj 0): isolated not needed
+12-30 23:32:08.888   555   591 I ActivityManager: Start proc 8341:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_37/u0ai37 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_37}
+12-30 23:32:08.932  8341  8341 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_37 isIsolatedProcess=true splits=<none>
+12-30 23:32:08.979   555  2366 I ActivityManager: Killing 8341:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_37/u0a192i-8963 (adj 0): isolated not needed
+12-30 23:32:10.942  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:11.163   555   591 I ActivityManager: Start proc 8464:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_38/u0ai38 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_38}
+12-30 23:32:11.178  8464  8464 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_38 isIsolatedProcess=true splits=<none>
+12-30 23:32:11.213   555  1982 I ActivityManager: Killing 8464:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_38/u0a192i-8962 (adj 0): isolated not needed
+12-30 23:32:11.228   555   591 I ActivityManager: Start proc 8489:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_39/u0ai39 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_39}
+12-30 23:32:11.298  8489  8489 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_39 isIsolatedProcess=true splits=<none>
+12-30 23:32:11.348   555  1982 I ActivityManager: Killing 8489:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_39/u0a192i-8961 (adj 0): isolated not needed
+12-30 23:32:11.701   555  1982 E ProcessStats: Executing service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:11.701   555  1982 E ProcessStats: Binding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:11.701   555  1982 E ProcessStats: Starting service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:11.701   555  1982 E ProcessStats: Binding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:11.702   555  1982 I ActivityManager: Killing 7575:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_22/u0a192i-8978 (adj 0): isolated not needed
+12-30 23:32:13.033  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.034  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.068   555   591 I ActivityManager: Start proc 8562:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_40/u0ai40 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_40}
+12-30 23:32:13.128  8562  8562 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_40 isIsolatedProcess=true splits=<none>
+12-30 23:32:13.302   555   591 I ActivityManager: Start proc 8592:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_41/u0ai41 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_41}
+12-30 23:32:13.364  8592  8592 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_41 isIsolatedProcess=true splits=<none>
+12-30 23:32:13.519  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.520  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.522  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.522  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:13.803   555   591 I ActivityManager: Start proc 8620:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_42/u0ai42 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_42}
+12-30 23:32:13.812  8620  8620 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_42 isIsolatedProcess=true splits=<none>
+12-30 23:32:13.838   555  2366 I ActivityManager: Killing 8620:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_42/u0a192i-8958 (adj 0): isolated not needed
+12-30 23:32:15.224  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:16.344   555   591 I ActivityManager: Start proc 8678:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_43/u0ai43 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_43}
+12-30 23:32:16.389  8678  8678 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_43 isIsolatedProcess=true splits=<none>
+12-30 23:32:16.461   555  2366 W ActivityManager: Exception when unbinding service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_43
+12-30 23:32:16.462   555  2366 I ActivityManager: Killing 8678:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_43/u0a192i-8957 (adj 905): isolated not needed
+12-30 23:32:17.287  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.288  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.297   555  2366 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+12-30 23:32:17.297   555  2366 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+12-30 23:32:17.764  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.765  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.767   555   591 I ActivityManager: Start proc 8737:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_44/u0ai44 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_44}
+12-30 23:32:17.768  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.769  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:17.799  8737  8737 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_44 isIsolatedProcess=true splits=<none>
+12-30 23:32:19.128   555   591 I ActivityManager: Start proc 8767:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_45/u0ai45 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_45}
+12-30 23:32:19.190  8767  8767 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_45 isIsolatedProcess=true splits=<none>
+12-30 23:32:19.258   555  1982 I ActivityManager: Killing 8767:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_45/u0a192i-8955 (adj 0): isolated not needed
+12-30 23:32:20.712  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:20.712  4443  5292 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:20.741   555  1064 E ProcessStats: Executing service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:20.742   555  1064 E ProcessStats: Binding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:20.742   555  1064 E ProcessStats: Starting service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:20.743   555  1064 E ProcessStats: Binding service ServiceState{ec1e578 org.chromium.content.app.SandboxedProcessService0 pkg=com.monkopedia.ralkalest proc=e11a525} without owner
+12-30 23:32:20.743   555  1064 I ActivityManager: Killing 8592:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_41/u0a192i-8959 (adj 0): isolated not needed
+12-30 23:32:21.419  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:21.419  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:22.195   555   591 I ActivityManager: Start proc 8829:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_46/u0ai46 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4443_46}
+12-30 23:32:22.224  8829  8829 I cr_SplitCompatApp: version= (825000079) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_46 isIsolatedProcess=true splits=<none>
+12-30 23:32:22.261   555  1064 I ActivityManager: Killing 8829:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4443_46/u0a192i-8954 (adj 0): isolated not needed
+12-30 23:32:22.502  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
+12-30 23:32:22.503  4443  5294 D Ralkalest: chrome_devtools_remote_4443: Connection refused
