@@ -1,0 +1,42 @@
+name: probe
+on:
+  push:
+    branches: [probe]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/fdroid
+          key: fdroid-819506004
+      - run: test -f ~/fdroid/base.apk || python3 tools/fetch_fdroid.py ~/fdroid
+      - run: |
+          mkdir -p /tmp/r; exec > >(tee /tmp/r/log.txt) 2>&1
+          pip install -q websocket-client
+          bash ci/emulator.sh ${{ matrix.api }}
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          P=org.chromium.chrome.fdroid
+          time adb install --abi arm64-v8a ~/fdroid/base.apk
+          adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line"
+          adb shell am set-debug-app --persistent $P
+          adb logcat -c
+          adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity -a android.intent.action.VIEW -d https://example.com/
+          for i in $(seq 40); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after $((i*2))s"
+          adb exec-out screencap -p > /tmp/r/screen.png
+          adb forward tcp:9222 localabstract:chrome_devtools_remote
+          timeout 420 python3 ci/probe.py /tmp/r
+          adb logcat -d | grep -E 'FATAL|DEBUG  |chromium|devtools|ActivityManager.*fdroid|AndroidRuntime' | tail -300 > /tmp/r/logcat.txt
+        shell: bash
+      - if: always()
+        run: bash ci/publish.sh ci-probe-${{ matrix.api }} /tmp/r
