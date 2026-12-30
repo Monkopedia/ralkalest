@@ -73,6 +73,18 @@ if "tab" in only:
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     battery("other tab"); shot("screen-other-tab")
 if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
+if "trace" in only:
+    # What Chromium's compositor does while it draws off screen.
+    import gzip, urllib.request, websocket
+    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    ws = websocket.create_connection(json.loads(urllib.request.urlopen("http://localhost:9222/json/version").read())["webSocketDebuggerUrl"], suppress_origin=True, timeout=60)
+    ws.send(json.dumps({"id": 1, "method": "Tracing.start", "params": {"transferMode": "ReturnAsStream", "traceConfig": {"includedCategories": ["viz", "cc", "gpu", "ui", "android", "latencyInfo", "input", "content"]}}})); print(ws.recv()[:200])
+    sh("input keyevent HOME"); time.sleep(4); battery("trace")
+    ws.send(json.dumps({"id": 2, "method": "Tracing.end"})); m = {}
+    while m.get("method") != "Tracing.tracingComplete": m = json.loads(ws.recv())
+    with gzip.open(f"{OUT}/trace.json.gz", "wt") as f:
+        n, d = 3, {}
+        while not d.get("eof"): ws.send(json.dumps({"id": n, "method": "IO.read", "params": {"handle": m["params"]["stream"], "size": 1 << 20}})); d = json.loads(ws.recv())["result"]; f.write(d["data"]); n += 1
 if "covered" in only:
     # The person left another tab selected, then went to the home screen.
     call("open", url=SITE); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5); sh("input keyevent HOME"); time.sleep(4)

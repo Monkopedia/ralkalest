@@ -1,10 +1,12 @@
 package com.monkopedia.ralkalest
 
 import android.app.Activity
+import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
 import android.graphics.PixelFormat
 import android.hardware.HardwareBuffer
 import android.media.ImageReader
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -97,12 +99,25 @@ class OffScreen(private val app: Context) : Browser.Drawer {
         private var reader: ImageReader? = null
         private var frames = 0
 
-        /** The person came back: Android gave the window a real surface, and Chromium has switched to it. */
-        private val real = object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) { if (stage === this@Stage) stage = null; close("the window is back") }
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
-            override fun surfaceDestroyed(holder: SurfaceHolder) = Unit
+        /**
+         * The person is coming back. An activity starts before its window gets a surface, and Chromium
+         * must have let go of ours by then.
+         */
+        private val comingBack = object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                if (activity !== this@Stage.activity) return
+                Log.i(TAG, "off screen: the window is coming back")
+                back = true
+                finish()
+            }
+            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
         }
+        private var back = false
 
         fun start() {
             // Between leaving the browser and Android taking its surface, there's nothing to do.
@@ -115,7 +130,7 @@ class OffScreen(private val app: Context) : Browser.Drawer {
             )
             made.setOnImageAvailableListener({ it.acquireLatestImage()?.close(); frames++ }, main)
             reader = made
-            holder.addCallback(real)
+            activity.application.registerActivityLifecycleCallbacks(comingBack)
             activityState.invoke(windowAndroid, activity, STARTED)
             visibility.invoke(view, View.VISIBLE)
             callback.surfaceCreated(holder)
@@ -125,20 +140,15 @@ class OffScreen(private val app: Context) : Browser.Drawer {
 
         /** Puts everything back as Android left it. */
         fun stop() {
-            if (reader == null) return
+            val made = reader ?: return
+            reader = null
+            activity.application.unregisterActivityLifecycleCallbacks(comingBack)
             callback.surfaceDestroyed(holder)
-            if (activity.window.decorView.windowVisibility != View.VISIBLE) {
+            if (!back) {
                 visibility.invoke(view, View.GONE)
                 activityState.invoke(windowAndroid, activity, STOPPED)
             }
-            close("done")
-        }
-
-        private fun close(why: String) {
-            val made = reader ?: return
-            reader = null
-            holder.removeCallback(real)
-            Log.i(TAG, "off screen: $why, $frames frames")
+            Log.i(TAG, "off screen: done, $frames frames")
             // The compositor may still be letting go of the last buffer.
             main.postDelayed({ made.close() }, 1_000)
         }
