@@ -10,14 +10,14 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 
 - **On an Android 14 emulator, inside other x86_64 Chromium builds:** opening, reading, clicking, typing and handing over all worked, also with the screen off. Screenshots there now work off screen too.
 - **On a real phone, through the real Rouse Context app:** three short runs. Opening, reading, clicking, typing and handing over worked, also with the screen off, and Google accepted a sign-in. Screenshots work with the browser in the background since build 9.
-- **Known problems:** the keyboard doesn't come up for the person in Claude's tab during their turn, and links that open a new tab aren't followed.
+- **Known problems:** the keyboard doesn't come up for the person in Claude's tab during their turn, and up to build 10 links that open a new tab aren't followed.
 - **Not tested on a phone:** screenshots with the screen off, and hours with the screen off.
 
 The current phone build is [proof-a-10](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-10); the earlier releases are superseded. It takes about 254 MB installed, 120 MB less than `proof-a-9`, and installs over `proof-a-8` and later. It hasn't been tried on a phone yet.
 
 [docs/results.md](docs/results.md) has the details and [docs/plan.md](docs/plan.md) the plan.
 
-The control service can reach every tab and cookie in this browser. It keeps to the tab Claude opened, but that is a rule in the code and not a sandbox.
+The control service can reach every tab and cookie in this browser. It keeps to the tab Claude opened and tabs that Claude's own clicks open from there, but that is a rule in the code and not a sandbox.
 
 ## Layout
 

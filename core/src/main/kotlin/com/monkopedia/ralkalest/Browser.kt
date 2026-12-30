@@ -1,5 +1,6 @@
 package com.monkopedia.ralkalest
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -7,6 +8,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -17,7 +19,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /**
- * The five browser actions, all on the one tab Claude opened.
+ * The five browser actions, all on one tab: the one Claude opened, or one that Claude's own click
+ * opened from there. See [follow].
  *
  * [onScreen] says whether the browser is showing. If it isn't, [offScreen] has it draw to nowhere for
  * a while. Without that a page loaded meanwhile never paints: screenshots wait for a frame that never
@@ -53,10 +56,17 @@ class Browser(
     private var tabUrl: String? = null
     private var session: CdpSession? = null
 
+    /** The tabs Claude came from by following links, newest last, with the addresses they were on. */
+    @Volatile private var behind = listOf<Pair<String, String?>>()
+
+    /** Something Claude should hear with the next answer. */
+    @Volatile private var note: String? = null
+
     suspend fun open(url: String): String = lock.withLock {
         val target = if ("://" in url || url.startsWith("about:") || url.startsWith("data:")) url else "https://$url"
         if (withContext(Dispatchers.IO) { findTab() } == null) {
             tabId = newTab()
+            behind = emptyList()
             session?.close()
             session = null
         }
@@ -90,6 +100,7 @@ class Browser(
     suspend fun click(ref: Int): String = lock.withLock {
         val s = session()
         val before = url(s)
+        val opening = beforeOpening(s)
         if (onScreen()) {
             s.call("DOM.scrollIntoViewIfNeeded") { put("backendNodeId", ref) }
             val quad = s.call("DOM.getContentQuads") { put("backendNodeId", ref) }["quads"]!!.jsonArray.firstOrNull()
@@ -105,12 +116,14 @@ class Browser(
             onNode(s, ref, "function(){this.scrollIntoView({block:'center'});if(this.focus)this.focus();this.click()}")
         }
         settle(s, before)
-        "Clicked.\n${where(s)}"
+        follow(s, opening)
+        "Clicked.\n${where(session())}"
     }
 
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
         val s = session()
         val before = url(s)
+        val opening = if (submit) beforeOpening(s) else null
         s.call("DOM.focus") { put("backendNodeId", ref) }
         onNode(s, ref, "function(){if(this.select)this.select();else{let r=document.createRange();r.selectNodeContents(this);let g=getSelection();g.removeAllRanges();g.addRange(r)}}")
         s.call("Input.insertText") { put("text", text) }
@@ -128,7 +141,8 @@ class Browser(
             settle(s, before)
         }
         val value = onNode(s, ref, "function(){return this.type==='password'?'(hidden)':(this.value??this.innerText??'').slice(0,200)}", tolerate = true)
-        "Typed." + (value?.let { " The field now holds: $it" } ?: "") + "\n" + where(s)
+        opening?.let { follow(s, it) }
+        "Typed." + (value?.let { " The field now holds: $it" } ?: "") + "\n" + where(session())
     }
 
     /** JPEG, base64, as CDP returns it. */
@@ -193,8 +207,64 @@ class Browser(
     private fun findTab(): String? {
         val id = tabId ?: return null
         val tabs = pages()
-        if (tabs.any { it.str("id") == id }) return id
-        return tabs.singleOrNull { it.str("url") == tabUrl && it.str("id")!!.all(Char::isDigit) }?.str("id")?.also { tabId = it }
+        fun now(id: String, url: String?) = if (tabs.any { it.str("id") == id }) id else
+            tabs.singleOrNull { it.str("url") == url && it.str("id")!!.all(Char::isDigit) }?.str("id")
+        now(id, tabUrl)?.let { tabId = it; return it }
+        // A tab that a link opened may close itself, as sign-in windows do. Then it's back to where it came from.
+        for (i in behind.indices.reversed()) {
+            val (from, url) = behind[i]
+            val found = now(from, url) ?: continue
+            tabId = found; tabUrl = url; behind = behind.take(i)
+            note = "The tab closed, so this is the one it was opened from."
+            return found
+        }
+        return null
+    }
+
+    /** What to compare with after an action, to tell whether it opened a tab. */
+    private class Opening(val event: CompletableDeferred<JsonObject>, val had: Set<String>)
+
+    private suspend fun beforeOpening(s: CdpSession) = opened(s).orEmpty().let { Opening(s.expect("Page.windowOpen"), it) }
+
+    /** The tabs opened from the page [s] is on, whoever did it. Null if the browser doesn't say. */
+    private suspend fun opened(s: CdpSession): Set<String>? = runCatching {
+        // The id in the tab list can be Android's number for the tab, which isn't what others call their opener.
+        val me = s.call("Target.getTargetInfo").obj("targetInfo")?.str("targetId")
+        browser { it.call("Target.getTargets") }["targetInfos"]!!.jsonArray.map { it.jsonObject }
+            .filter { it.str("type") == "page" && it.str("openerId") == me }.mapNotNull { it.str("targetId") }.toSet()
+    }.getOrNull()
+
+    /**
+     * Moves to the tab the last action opened, if it did. Only one that names Claude's tab as its opener and
+     * wasn't there before the action counts, so a tab the person opens at the same moment is never taken.
+     */
+    private suspend fun follow(s: CdpSession, opening: Opening) {
+        val said = opening.event.isCompleted && !s.closed
+        opening.event.cancel()
+        if (!said) return
+        val id = withTimeoutOrNull(OPEN_MS) {
+            var new: String? = null
+            while (new == null) {
+                new = opened(s).orEmpty().firstOrNull { it !in opening.had }
+                if (new == null) delay(200)
+            }
+            new
+        }
+        if (id == null) {
+            note = "The page tried to open another tab, but none came up."
+            return
+        }
+        behind = behind + (tabId!! to tabUrl)
+        tabId = id
+        tabUrl = null
+        session?.close()
+        session = null
+        val new = session()
+        drawn(new)
+        // It starts out empty, and an empty page counts as loaded.
+        withTimeoutOrNull(OPEN_MS) { while (runCatching { eval(new, "location.href")?.contentOrNull }.getOrNull() == "about:blank") delay(200) }
+        settle(new, null)
+        note = "It opened a new tab, and this is that one."
     }
 
     /** Null once the page gets frames, on screen or off, and otherwise why it doesn't. */
@@ -232,9 +302,14 @@ class Browser(
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
         // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
-        val path = http.json("/json/version").jsonObject.str("webSocketDebuggerUrl")!!.substringAfter("://").substringAfter('/')
-        CdpSession(connect(), "/$path").use { it.call("Target.createTarget") { put("url", "about:blank") }.str("targetId") }
+        browser { it.call("Target.createTarget") { put("url", "about:blank") } }.str("targetId")
             ?: throw CdpException("the browser opened no tab")
+    }
+
+    /** Asks the browser itself rather than a tab. */
+    private suspend fun <T> browser(ask: suspend (CdpSession) -> T): T = withContext(Dispatchers.IO) {
+        val path = http.json("/json/version").jsonObject.str("webSocketDebuggerUrl")!!.substringAfter("://").substringAfter('/')
+        CdpSession(connect(), "/$path").use { ask(it) }
     }
 
     private suspend fun eval(s: CdpSession, js: String): JsonPrimitive? =
@@ -244,18 +319,21 @@ class Browser(
 
     private suspend fun where(s: CdpSession): String {
         tabUrl = eval(s, "location.href")?.contentOrNull
-        return "Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $tabUrl"
+        val said = note?.let { "$it\n" }.orEmpty()
+        note = null
+        return "${said}Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $tabUrl"
     }
 
     /** Gives a click or Enter a moment to start a navigation, then waits for that one to finish loading. */
     private suspend fun settle(s: CdpSession, before: String?) {
         withTimeoutOrNull(SETTLE_MS) {
             delay(400)
-            while (true) {
+            while (!s.closed) {
                 val ready = runCatching { eval(s, "document.readyState")?.contentOrNull }.getOrNull() == "complete"
                 if (ready && url(s) != null) break
                 delay(200)
             }
+            // Also when the tab closed itself: it stays in the browser's list for a moment.
             if (url(s) != before) delay(300)
         }
     }
@@ -276,6 +354,7 @@ class Browser(
         // Rouse cancels a call at 30 s, binding included.
         const val LOAD_MS = 15_000L
         const val SETTLE_MS = 8_000L
+        const val OPEN_MS = 3_000L
         const val FRAMES_MS = 2_000L
         const val READ_CHARS = 40_000
 

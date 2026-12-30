@@ -28,7 +28,7 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
         tool("read", "Reads the page in Claude's tab as text. Things that can be clicked or typed in carry a [ref=N]. " +
             "Long pages come in parts: pass offset to go on.",
             emptyList(), "offset" to "integer") { listOf(TextContent(browser.read(it.str("offset")?.toIntOrNull() ?: 0))) }
-        tool("click", "Clicks the element with this ref from the last read.",
+        tool("click", "Clicks the element with this ref from the last read. If that opens a new tab, Claude goes on in that one.",
             listOf("ref"), "ref" to "integer") { listOf(TextContent(browser.click(it.ref()))) }
         tool("type", "Replaces the text of the field with this ref. submit=true presses Enter afterwards. " +
             "Never type a password; use your_turn.",

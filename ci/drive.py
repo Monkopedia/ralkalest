@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "turn", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -126,6 +126,21 @@ if "turn" in only:
     sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
+def links(state):
+    """Links that open a tab of their own. Claude goes along, and never to a tab the person opened."""
+    print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
+    for name, page in (("Blank link", "blank"), ("Named link", "named"), ("Script opens", "js")):
+        check(state, "open", "Links page", url=SITE + "links.html")
+        check(state, "click", "new tab.*Done page", ref=ref(f'"{name}"')); check(state, "read", f"Name was {page}")
+    check(state, "open", "Links page", url=SITE + "links.html"); check(state, "type", "new tab.*Done page", ref=ref('"Form field"'), text="form", submit=True)
+    check(state, "open", "Links page", url=SITE + "links.html"); check(state, "click", "new tab.*Closer page", ref=ref('"Opens a closer"'))
+    check(state, "click", "tab closed.*Links page", ref=ref('"Close me"'))
+if "links" in only:
+    links("foreground")
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    check("links, person's tab", "read", "Links page"); links("other tab"); sh("input keyevent HOME"); time.sleep(4)
+    links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
+    if not r["error"]: pull("links-home")
 if "gone" in only:
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
