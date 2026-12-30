@@ -39,8 +39,10 @@ their results, in the PR.
 | `arm.yml` | The phone's own arm64 code, in a container. Results are in the log and the `arm-results` artifact |
 | `phone.yml` | Signs with the real release key and publishes a `proof-a-N` prerelease |
 
-**A green test run doesn't mean the tests passed.** `ci/drive.py` always exits 0: look for its "N of N passed"
-line in the log. Runs with 2 of 89 passing have shown as successful.
+**A green test run doesn't mean the tests passed** (#6). The test steps in `test.yml` and `arm.yml` drop the
+scripts' exit codes, and `ci/drive.py` doesn't exit with an error when checks fail. Read the log or results:
+`drive.py` ends with "N of N passed", and no such line means it didn't finish. `keyboard.py` prints a table
+and `offscreen.py` its findings, with no pass count. Runs with 2 of 89 passing have shown as successful.
 
 Neither test workflow proves anything about a real phone. Say in the PR what was and wasn't tried on one.
 
@@ -53,13 +55,12 @@ Neither test workflow proves anything about a real phone. Say in the PR what was
 - Review tiers and triage rules are in urithiru, `workflows/review-policy.md` and
   `workflows/triage-policy.md`. Architecture, security, a new Chromium base, and any change to
   `phone.yml` or signing are tier 2.
-- Use Opus for code.
 
 ## Hands off without Jason
 
 - **Dispatching `phone.yml`.** It publishes a release.
-- **The signing key.** It is also Rouse Context's release key. It exists only as the Actions secrets
-  `RELEASE_KEYSTORE` and `RELEASE_KEYSTORE_PASSWORD`. Never put either in the repo, logs, artifacts or
+- **The signing key.** It is also Rouse Context's release key. In this repo it exists only as the
+  Actions secrets `RELEASE_KEYSTORE` and `RELEASE_KEYSTORE_PASSWORD`. Never put either in the repo, logs, artifacts or
   caches. Never give the signing job checked-out code, third-party actions or a pull request trigger.
 - **What the control service can reach.** The debug socket reaches every tab and cookie. Keeping to the
   tab Claude opened is a rule in our code, so widening it, or the hand-back boundary, is a decision.
