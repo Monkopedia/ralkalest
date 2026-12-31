@@ -5,12 +5,10 @@ import android.app.Application
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
@@ -193,8 +191,8 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     }
 
     private fun clear(view: View) {
-        val now = view.background
-        if (now != null && (now as? ColorDrawable)?.color != Color.TRANSPARENT) view.background = ColorDrawable(Color.TRANSPARENT)
+        // Not a see-through one: the bar at the top would make its own from that each time, and so never come to rest.
+        if (view.background != null) view.background = null
         if (view.elevation != 0f) view.elevation = 0f
     }
 
