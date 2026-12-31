@@ -10,6 +10,25 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: Our icon inside the app too
+
+**Decision:** Ralkalest's icon replaces Chromium's logo in the app's own screens and on the browser's own pages, such as
+`chrome://version`. Small one-colour logos become the icon's one-colour version, and "chromium" next to the logo becomes
+"Ralkalest".
+
+**Approved by:** Jason, in session. The question was "Replace the smaller Chromium logos inside the app with your icon?",
+with a yes suggested before a release on F-Droid. The answer to it and others on the list: "Otherwise yes to anything I
+didn't mention". The question didn't mention the browser's own pages or the name next to the logo.
+
+**Context:** The launcher icon had been replaced, but the logo was still in the app. It's Google's trademark.
+
+**Turned down:** leaving them.
+
+**Cost:** They're found by their shape and by fingerprint, so a new Chromium that draws them anew stops the build until
+they're looked at. Texts still say "Chromium" in places.
+
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
+
 ## December 30, 2026: The app icon
 
 **Decision:** The launcher icon is a brushed aluminium disc in three sections with curved seams, around an off-centre

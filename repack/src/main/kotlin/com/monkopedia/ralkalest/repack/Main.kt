@@ -27,6 +27,7 @@ fun main(args: Array<String>) {
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
         val icon = newIcon(TableBlock.load(ByteArrayInputStream(apk.bytes("resources.arsc"))), manifest) { apk.bytes(it) }
         val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
+        val logos = Logos()
         var texts = 0
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
 
@@ -39,10 +40,11 @@ fun main(args: Array<String>) {
                     "resources.arsc" -> keepEnglish(apk.bytes(entry.name)).also { renameTablePackage(it, old, newPackage) }
                     in icon -> icon.getValue(entry.name)
                     in unwindable -> cutUnwindTables(apk.bytes(entry.name))
-                    else -> apk.bytes(entry.name)
+                    else -> logos.replace(entry.name, apk.bytes(entry.name))
                 }
                 out.add(entry.name, bytes, entry.method)
             }
+            logos.check()
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }

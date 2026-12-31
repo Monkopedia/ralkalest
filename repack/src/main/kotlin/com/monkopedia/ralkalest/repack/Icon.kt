@@ -15,8 +15,8 @@ private const val ROUND_ICON = 0x0101052c
 private const val DRAWABLE = 0x01010199
 private const val VIEWPORT_WIDTH = 0x01010402
 private const val VIEWPORT_HEIGHT = 0x01010403
-private const val FILL_COLOR = 0x01010404
-private const val PATH_DATA = 0x01010405
+internal const val FILL_COLOR = 0x01010404
+internal const val PATH_DATA = 0x01010405
 private val DENSITIES = mapOf(160 to "mdpi", 240 to "hdpi", 320 to "xhdpi", 480 to "xxhdpi", 640 to "xxxhdpi")
 
 /**
@@ -69,7 +69,7 @@ private fun outline(bytes: ByteArray): ByteArray {
     return picture.toBytes()
 }
 
-private fun art(name: String) = checkNotNull(object {}.javaClass.getResourceAsStream("/icon/$name")) { "no picture $name" }.use { it.readBytes() }
-private fun xml(bytes: ByteArray) = ResXmlDocument().apply { readBytes(ByteArrayInputStream(bytes)) }
-private fun ResXmlDocument.toBytes(): ByteArray { refreshFull(); return ByteArrayOutputStream().also { writeBytes(it) }.toByteArray() }
+internal fun art(name: String) = checkNotNull(object {}.javaClass.getResourceAsStream("/icon/$name")) { "no picture $name" }.use { it.readBytes() }
+internal fun xml(bytes: ByteArray) = ResXmlDocument().apply { readBytes(ByteArrayInputStream(bytes)) }
+internal fun ResXmlDocument.toBytes(): ByteArray { refreshFull(); return ByteArrayOutputStream().also { writeBytes(it) }.toByteArray() }
 private fun ResXmlElement.elements(name: String): List<ResXmlElement> = getElements(name).asSequence().toList()

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the app icon: a brushed aluminium shutter with a teal-rimmed hole. Usage: icon.py [out dir]
+"""Draws the app icon: a brushed aluminium shutter with a teal-rimmed hole. Usage: icon.py [out dir] [Sora.ttf]
+
+With the font, which is Google Fonts' Sora, it also draws the name next to the icon.
 
 Needs numpy, scipy and Pillow. The build doesn't run this: its results are checked in
 under repack/src/main/resources/icon. The disc is found by marching rays, and its brushed look comes from
@@ -7,7 +9,7 @@ smearing the reflection of a few lamps across the grain.
 """
 import pathlib, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
 
 N, AA = 768, 2                                   # pixels over the 72 dp that a launcher shows, and oversampling
@@ -15,6 +17,8 @@ M, ZOOM = N * AA, 1.22                           # the disc has radius 1
 HOLE, RH, CHAMFER = (.24, .20), .22, .10         # the hole: where, how wide, and its sloping rim
 RI, BLADES, TWIST, START = RH + CHAMFER, 3, 1.25, np.radians(20)
 AL, TEAL = np.array([.90, .925, .95]), np.array([.045, .60, .545])
+DISCS, FLATS = (16, 24, 32, 64, 128, 130, 194, 256, 260, 390), (24, 36, 48, 72)  # the sizes Chromium has its logo in
+WORDS = dict(small=((97, 22), "#3C4043"), large=((171, 32), "#5F6368"))         # and those with its name, on light
 DENSITIES = dict(mdpi=1, hdpi=1.5, xhdpi=2, xxhdpi=3, xxxhdpi=4)
 
 
@@ -152,3 +156,24 @@ if __name__ == "__main__":
         whole.convert("RGBa").resize((small, small), Image.LANCZOS).convert("RGBA").save(to / f"whole-{name}.webp", lossless=True, method=6)
     # Chromium's one-colour layer is 90 units wide, with its logo in the middle 36.
     (to / "outline.txt").write_text(outline(45, 45, 18) + "\n")
+    # For the logos inside the app: the disc alone, the one-colour version and the name.
+    edge = np.clip(N / ZOOM / 2 - g, 0, 1)[..., None]; bare = picture(np.concatenate([colour, np.minimum(alpha, edge)], -1))
+    half = round(N / ZOOM / 2) + 1; bare = bare.crop((N // 2 - half, N // 2 - half, N // 2 + half, N // 2 + half)).convert("RGBa")
+    disc_at = lambda size: bare.resize((size, size), Image.LANCZOS).convert("RGBA")
+    for size in DISCS: disc_at(size).save(to / f"disc-{size}.png", optimize=True)
+    for size in FLATS:
+        big = Image.new("L", (size * 16, size * 16)); half = size * 8
+        for part in outline(half, half, half * 5 / 6).split("Z")[:-1]:
+            one = Image.new("L", big.size); ImageDraw.Draw(one).polygon([tuple(map(float, p.split(","))) for p in part[1:].split("L")], fill=255)
+            big = ImageChops.difference(big, one)    # the ring's inside is a part of its own
+        flat = Image.new("RGBA", (size, size), "#26A69A"); flat.putalpha(big.resize((size, size), Image.LANCZOS)); flat.save(to / f"flat-{size}.png", optimize=True)
+    if len(sys.argv) > 2:
+        for name, ((w, h), ink) in WORDS.items():
+            for scale in (1, 2):
+                for theme, fill in (("light", ink), ("dark", "#FFFFFF")):
+                    W, H, over = w * scale, h * scale, 4; side = round(H * .92); left = side + round(H * .22)
+                    font = ImageFont.truetype(sys.argv[2], 100); font.set_variation_by_axes([600])
+                    font = font.font_variant(size=100 * (W - left - 1) * over / font.getlength("Ralkalest")); font.set_variation_by_axes([600])
+                    text = Image.new("L", (W * over, H * over)); ImageDraw.Draw(text).text((left * over, H * over * .5), "Ralkalest", 255, font, "lm")
+                    word = Image.new("RGBA", (W, H), fill); word.putalpha(text.resize((W, H), Image.LANCZOS)); word.alpha_composite(disc_at(side), (0, (H - side) // 2))
+                    word.save(to / f"name-{W}-{theme}.png", optimize=True)
