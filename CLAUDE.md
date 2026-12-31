@@ -60,8 +60,8 @@ in the same workflow file first: that is a tier 2 change.
 
 ## Hands off without Jason
 
-- **UX.** How the app looks or behaves for the person is still being discussed. Fix what's broken, but list
-  UX questions for Jason instead of settling them.
+- **UX.** Anything that changes what the person sees or how the app behaves for them needs Jason's approval before
+  it's built, and an entry in `docs/ux-decisions.md`. See `.claude/rules/ux-changes.md`.
 - **The signing key.** It is also Rouse Context's release key. In this repo it exists only as the
   Actions secrets `RELEASE_KEYSTORE` and `RELEASE_KEYSTORE_PASSWORD`. Never put either in the repo, logs, artifacts or
   caches. Never give the signing job checked-out code, third-party actions or a pull request trigger.
