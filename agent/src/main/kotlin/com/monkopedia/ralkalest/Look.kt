@@ -51,6 +51,17 @@ class Look(private val context: Context) {
     /** A plate that goes on below the screen's edge. */
     fun sheet(radius: Int): Drawable = Metal(metal, dp(radius).toFloat(), high, low, edge, dp(1).toFloat(), open = true)
 
+    val ground = if (dark) 0xff17191b.toInt() else 0xffdde0e3.toInt()
+
+    /** The top of a full screen: metal that fades into [ground]. */
+    val hero: Bitmap by lazy { picture(if (dark) "heroq-d" else "heroq-l") }
+
+    /** One line of a plate that's a list. Its corners are round where the plate begins or ends, and [more] is a mark that it leads on. */
+    fun part(first: Boolean, last: Boolean, more: Boolean): Drawable =
+        Part(metal, first, last, dp(18).toFloat(), high, low, dp(1).toFloat(), if (more) Glyph(dim, dp(20), "M9,5l7,7l-7,7") else null, dp(14))
+
+    val heading: Typeface get() = sora
+
     /** A hollow in the metal, for lists. */
     fun well(radius: Int): Drawable = GradientDrawable().apply {
         setColor(if (dark) 0xff1b1e21.toInt() else 0xfffbfcfc.toInt())
@@ -157,6 +168,49 @@ private class Metal(
         outline.setRoundRect(shape.left.toInt(), shape.top.toInt(), shape.right.toInt(), shape.bottom.toInt(), corner())
     }
 
+    override fun setAlpha(alpha: Int) { fill.alpha = alpha }
+    override fun setColorFilter(filter: ColorFilter?) { fill.colorFilter = filter }
+    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** A line of a list on a plate. The picture keeps its proportions, since lines differ in height. */
+internal class Part(
+    picture: Bitmap, val first: Boolean, val last: Boolean, private val radius: Float,
+    private val high: Int, private val low: Int, private val line: Float, private val more: Drawable?, private val side: Int
+) : Drawable() {
+    private val shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.MIRROR)
+    private val wide = picture.width
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { shader = this@Part.shader }
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = line }
+    private val shape = Path()
+
+    override fun onBoundsChange(b: android.graphics.Rect) {
+        val scale = b.width().toFloat() / wide
+        shader.setLocalMatrix(Matrix().apply { setScale(scale, scale); postTranslate(b.left.toFloat(), b.top.toFloat()) })
+        val up = if (first) radius else 0f
+        val down = if (last) radius else 0f
+        shape.reset()
+        shape.addRoundRect(RectF(b), floatArrayOf(up, up, up, up, down, down, down, down), Path.Direction.CW)
+        more?.let {
+            val x = b.right - side - it.intrinsicWidth
+            val y = b.centerY() - it.intrinsicHeight / 2
+            it.setBounds(x, y, x + it.intrinsicWidth, y + it.intrinsicHeight)
+        }
+    }
+
+    override fun draw(canvas: Canvas) {
+        canvas.drawPath(shape, fill)
+        val b = bounds
+        edge.color = high
+        val up = if (first) radius * .6f else 0f
+        canvas.drawLine(b.left + up, b.top + line / 2, b.right - up, b.top + line / 2, edge)
+        edge.color = low
+        val down = if (last) radius * .6f else 0f
+        canvas.drawLine(b.left + down, b.bottom - line / 2, b.right - down, b.bottom - line / 2, edge)
+        more?.draw(canvas)
+    }
+
+    override fun getOutline(outline: Outline) { outline.setEmpty() }
     override fun setAlpha(alpha: Int) { fill.alpha = alpha }
     override fun setColorFilter(filter: ColorFilter?) { fill.colorFilter = filter }
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT

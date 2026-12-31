@@ -35,10 +35,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /** An app the button can open. */
-private class App(val id: String, val name: String)
+internal class App(val id: String, val name: String)
 
 /** Which app the assistant button opens. */
-private class Choice(private val context: Context) {
+internal class Choice(private val context: Context) {
     private val kept = context.getSharedPreferences("ralkalest", Context.MODE_PRIVATE)
     private val packages: PackageManager = context.packageManager
 
@@ -152,6 +152,7 @@ class Assistant(private val activity: Activity) {
     }
 
     private var coloured = false
+    private var chose: () -> Unit = {}
 
     private fun says(app: App?) = if (app == null) "Choose an AI app" else "Open ${app.name}"
 
@@ -197,7 +198,9 @@ class Assistant(private val activity: Activity) {
         }
     }
 
-    private fun pick() {
+    /** [then] is called once one is chosen. */
+    fun pick(then: () -> Unit = {}) {
+        chose = then
         val look = Look(activity)
         val known = choice.known()
         sheet?.dismiss()
@@ -274,6 +277,7 @@ class Assistant(private val activity: Activity) {
         refresh()
         activity.window.decorView.invalidate()
         dialog.dismiss()
+        chose()
     }
 
     private fun plate(look: Look) = LinearLayout(activity).apply {
@@ -324,7 +328,7 @@ class Assistant(private val activity: Activity) {
 }
 
 /** [inner] at a fixed size. [zoom] cuts off the empty rim of an icon's layer. One that isn't [tinted] keeps its own colours. */
-private class Sized(private val inner: Drawable, private val size: Int, private val zoom: Float, private val tinted: Boolean = true) : Drawable() {
+internal class Sized(private val inner: Drawable, private val size: Int, private val zoom: Float, private val tinted: Boolean = true) : Drawable() {
     override fun getIntrinsicWidth() = size
     override fun getIntrinsicHeight() = size
     override fun draw(canvas: Canvas) {

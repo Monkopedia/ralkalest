@@ -10,6 +10,25 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: Settings in our theme, with the person's AI on top
+
+**Decision:** The browser's own settings get the aluminium theme: metal behind them, each group a plate, and our lettering
+for the page's name. A group "Your AI" comes first, with the choice of app for the assistant button.
+
+**Approved by:** Jason, in session. They said of the choice of app: "This should be in settings". They then saw settings
+drawn, and answered "Yes" to "can I build them as in the picture I sent? A 'Your AI' group goes on top, with the choice
+of AI for the assistant button. Chromium's own settings follow below, in our look".
+
+**Context:** Settings looked like Chromium's, and had nothing about the AI.
+
+**Not built yet:** "You and your AI", the other line of that group in the drawing. It holds the answers from onboarding,
+which doesn't exist yet.
+
+**Cost:** Switches keep Android's own colours, which follow the wallpaper. The group on top isn't found by the search in
+settings.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
 ## December 31, 2026: The button for Gemini opens the person's own AI app
 
 **Decision:** The button in the bottom bar opens an app the person chooses, and carries that app's icon, in one colour if
