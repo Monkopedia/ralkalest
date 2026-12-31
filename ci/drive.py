@@ -3,7 +3,7 @@
 Everything goes: adb shell -> harness provider -> bind -> McpProviderService.connect() -> MCP over
 the socket -> tool -> the browser's own debug socket.
 """
-import json, re, shlex, subprocess, sys, threading, time
+import json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
 rows = []
@@ -112,8 +112,8 @@ if "turn" in only:
     top = state_line(); rows.append(("your turn", "notification opens browser", "pass" if tapped and "ChromeTabbedActivity" in top else "FAIL", 0, top[:160]))
     p = ui("Note")
     x = sh("cat /sdcard/u.xml"); box = [n for n in re.findall(r"<node [^>]*>", x) if "EditText" in n and "url_bar" not in n]
-    # uiautomator doesn't always see into the page. The field is in the same place each time.
-    a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()) if box else (460, 290, 540, 350)
+    # uiautomator doesn't always see into the page. The field is in the same place each time; NOTE says where on other screens.
+    a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', box[0]).groups()) if box else (lambda x, y: (x, y, x, y))(*map(int, os.environ.get("NOTE", "500,320").split(",")))
     print("the field:", box[0][:300] if box else "not seen by uiautomator", (a + c) // 2, (b + d) // 2, flush=True)
     sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(2); print("keyboard:", sh("dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*'"), flush=True)
     sh("input text from-a-person"); time.sleep(4)
@@ -127,14 +127,14 @@ if "turn" in only:
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
 def links(state):
-    """Links that open a tab of their own. Claude goes along, and never to a tab the person opened."""
+    """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
     for name, page in (("Blank link", "blank"), ("Named link", "named"), ("Script opens", "js")):
         check(state, "open", "Links page", url=SITE + "links.html")
         check(state, "click", "new tab.*Done page", ref=ref(f'"{name}"')); check(state, "read", f"Name was {page}")
     check(state, "open", "Links page", url=SITE + "links.html"); check(state, "type", "new tab.*Done page", ref=ref('"Form field"'), text="form", submit=True)
     check(state, "open", "Links page", url=SITE + "links.html"); check(state, "click", "new tab.*Closer page", ref=ref('"Opens a closer"'))
-    check(state, "click", "tab closed.*Links page", ref=ref('"Close me"'))
+    check(state, "click", "tab is gone.*Links page", ref=ref('"Close me"'))
 if "links" in only:
     links("foreground")
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)

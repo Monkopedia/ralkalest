@@ -52,12 +52,21 @@ class Browser(
 
     private val http = CdpHttp(connect)
     private val lock = Mutex()
-    private var tabId: String? = null
-    private var tabUrl: String? = null
     private var session: CdpSession? = null
 
-    /** The tabs Claude came from by following links, newest last, with the addresses they were on. */
-    @Volatile private var behind = listOf<Pair<String, String?>>()
+    private data class Tab(val id: String, val url: String?)
+
+    /**
+     * Where Claude is: the tab it opened first, then each one a click opened from the one before. [others] are
+     * the tabs that were there beside them when last looked, so none of those can be Claude's under a new id.
+     */
+    private class Place(val tabs: List<Tab>, val others: Set<String> = emptySet())
+
+    /** Changed only under [lock]. */
+    @Volatile private var place: Place? = null
+
+    /** The page the last read's refs belong to. A ref is only a number, and means something else in another tab. */
+    private var readIn: String? = null
 
     /** Something Claude should hear with the next answer. */
     @Volatile private var note: String? = null
@@ -65,8 +74,7 @@ class Browser(
     suspend fun open(url: String): String = lock.withLock {
         val target = if ("://" in url || url.startsWith("about:") || url.startsWith("data:")) url else "https://$url"
         if (withContext(Dispatchers.IO) { findTab() } == null) {
-            tabId = newTab()
-            behind = emptyList()
+            place = Place(listOf(Tab(newTab(), null)))
             session?.close()
             session = null
         }
@@ -94,11 +102,12 @@ class Browser(
         val text = AxTree.render(nodes)
         val end = (offset + READ_CHARS).coerceAtMost(text.length)
         val more = if (end < text.length) "\n[${text.length - end} more characters: read with offset=$end]" else ""
+        readIn = target(s)
         where(s) + "\n\n" + text.substring(offset.coerceIn(0, text.length), end) + more
     }
 
     suspend fun click(ref: Int): String = lock.withLock {
-        val s = session()
+        val s = sessionRead()
         val before = url(s)
         val opening = beforeOpening(s)
         if (onScreen()) {
@@ -121,7 +130,7 @@ class Browser(
     }
 
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
-        val s = session()
+        val s = sessionRead()
         val before = url(s)
         val opening = if (submit) beforeOpening(s) else null
         s.call("DOM.focus") { put("backendNodeId", ref) }
@@ -173,7 +182,7 @@ class Browser(
 
     /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */
     suspend fun showTab(): Boolean = withContext(Dispatchers.IO) {
-        findTab()?.let { http.request("/json/activate/$it") } != null
+        look()?.let { http.request("/json/activate/${it.tabs.last().id}") } != null
     }
 
     /** Detaches from the tab, so during the person's turn it's an ordinary tab. The next call attaches again. */
@@ -183,11 +192,16 @@ class Browser(
         offScreen.release()
     }
 
-    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { findTab() != null }
+    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { look() != null }
+
+    /** The session for using a ref. If this isn't the tab that was read, the ref would hit something else in it. */
+    private suspend fun sessionRead(): CdpSession = session().also {
+        if (target(it) != readIn) throw CdpException("this isn't the tab you last read, so the ref doesn't fit it; read again first")
+    }
 
     private suspend fun session(): CdpSession {
         session?.takeIf { !it.closed }?.let { return it }
-        if (tabId == null) throw CdpException("no page is open yet; use open first")
+        if (place == null) throw CdpException("no page is open yet; use open first")
         return attach(withContext(Dispatchers.IO) { findTab() } ?: throw CdpException("the tab was closed; use open again")).also {
             session = it
             ready(it)
@@ -205,31 +219,36 @@ class Browser(
     private fun pages() = http.json("/json/list").jsonArray.map { it.jsonObject }.filter { it.str("type") == "page" }
 
     /**
-     * The id of Claude's tab now. When Android rebuilds the window, Chromium restores the tab under a
-     * new, purely numeric id, so a vanished tab is looked for once more by the address it was on.
+     * Where Claude is now, or null if its tabs are gone. When Android rebuilds the window, Chromium restores
+     * tabs under new, purely numeric ids, so the tab Claude opened is looked for once more by its address.
+     * One that a link opened isn't: those close themselves, as sign-in windows do, and then a tab at the same
+     * address would be the person's. Then it's back to the tab it came from.
      */
-    private fun findTab(): String? {
-        val id = tabId ?: return null
+    private fun look(): Place? {
+        val was = place ?: return null
         val tabs = pages()
-        fun now(id: String, url: String?) = if (tabs.any { it.str("id") == id }) id else
-            tabs.singleOrNull { it.str("url") == url && it.str("id")!!.all(Char::isDigit) }?.str("id")
-        now(id, tabUrl)?.let { tabId = it; return it }
-        // A tab that a link opened may close itself, as sign-in windows do. Then it's back to where it came from.
-        for (i in behind.indices.reversed()) {
-            val (from, url) = behind[i]
-            val found = now(from, url) ?: continue
-            tabId = found; tabUrl = url; behind = behind.take(i)
-            note = "The tab closed, so this is the one it was opened from."
-            return found
+        for (i in was.tabs.indices.reversed()) {
+            val tab = was.tabs[i]
+            val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (i > 0) null else
+                tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }?.str("id")
+            if (id != null) return Place(was.tabs.take(i) + Tab(id, tab.url), was.others)
         }
         return null
     }
 
-    /** What to compare with after an action, to tell whether it opened a tab. */
-    private class Opening(val event: CompletableDeferred<JsonObject>, val had: Set<String>, val listed: Set<String>)
+    /** The id of Claude's tab now. If the newest is gone, this goes back to the one before. */
+    private fun findTab(): String? {
+        val now = look() ?: return null
+        if (now.tabs.size < place!!.tabs.size) note = "That tab is gone, so this is the one it was opened from."
+        place = now
+        return now.tabs.last().id
+    }
+
+    /** What to compare with after an action, to tell whether it opened a tab. [had] is null if the browser didn't say. */
+    private class Opening(val event: CompletableDeferred<JsonObject>, val had: Set<String>?, val listed: Set<String>)
 
     private suspend fun beforeOpening(s: CdpSession): Opening {
-        val had = opened(s).orEmpty().keys
+        val had = opened(s)?.keys
         val listed = withContext(Dispatchers.IO) { pages() }.mapNotNull { it.str("id") }.toSet()
         return Opening(s.expect("Page.windowOpen"), had, listed)
     }
@@ -256,16 +275,19 @@ class Browser(
 
     /**
      * Moves to the tab the last action opened, if it did. Only one that names Claude's tab as its opener and
-     * wasn't there before the action counts, so a tab the person opens at the same moment is never taken.
+     * wasn't there before the action counts, so tabs of the person's own never do. What the browser doesn't tell
+     * is who opened it: a tab that the person opens from Claude's page in the same moment looks the same.
      */
     private suspend fun follow(s: CdpSession, opening: Opening) {
         val said = opening.event.isCompleted && !s.closed
         opening.event.cancel()
         if (!said) return
         var found: Pair<String, CdpSession>? = null
-        withTimeoutOrNull(OPEN_MS) {
+        // Without knowing which tabs were there before, any of them could be the person's.
+        if (opening.had != null) withTimeoutOrNull(OPEN_MS) {
             while (found == null) {
-                val new = opened(s).orEmpty().entries.firstOrNull { it.key !in opening.had }
+                // Two at once leave open which one is Claude's.
+                val new = opened(s).orEmpty().entries.singleOrNull { it.key !in opening.had }
                 val id = new?.let { withContext(Dispatchers.IO) { listed(it.key, it.value, opening.listed) } }
                 val session = id?.let { runCatching { attach(it) }.getOrNull() }
                 // The number was only a guess by address, so the tab itself has the last word.
@@ -279,9 +301,7 @@ class Browser(
             note = "The page opened another tab, but it couldn't be followed."
             return
         }
-        behind = behind + (tabId!! to tabUrl)
-        tabId = id
-        tabUrl = null
+        place = place!!.let { Place(it.tabs + Tab(id, null), it.others - id) }
         session?.close()
         session = to
         ready(to)
@@ -343,10 +363,16 @@ class Browser(
     private suspend fun url(s: CdpSession) = runCatching { eval(s, "location.href+performance.timeOrigin")?.contentOrNull }.getOrNull()
 
     private suspend fun where(s: CdpSession): String {
-        tabUrl = eval(s, "location.href")?.contentOrNull
+        val url = eval(s, "location.href")?.contentOrNull
+        // Only while Claude's tab is listed, or its own new id could end up among the others.
+        val tabs = runCatching { withContext(Dispatchers.IO) { pages() } }.getOrNull().orEmpty().mapNotNull { it.str("id") }.toSet()
+        place = place!!.let { was ->
+            val mine = was.tabs.map { it.id }.toSet()
+            Place(was.tabs.dropLast(1) + was.tabs.last().copy(url = url), if (tabs.containsAll(mine)) tabs - mine else was.others)
+        }
         val said = note?.let { "$it\n" }.orEmpty()
         note = null
-        return "${said}Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $tabUrl"
+        return "${said}Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $url"
     }
 
     /** Gives a click or Enter a moment to start a navigation, then waits for that one to finish loading. */
