@@ -10,6 +10,24 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: The button for Gemini opens the person's own AI app
+
+**Decision:** The button in the bottom bar opens an app the person chooses, and carries that app's icon, in one colour if
+the app offers that. The first tap asks which app: known AI apps that are installed come first, then "Another app" with
+every app. After that a tap opens the app, and a long press asks again.
+
+**Approved by:** Jason, in session. They asked for it: "we also need to make the Gemini icon swap to selected AI, also how
+do we filter ai apps? Manual list?" The list and the icon: "Yes to all". The drawing, with the first tap and the long
+press described: "Yes, that selector looks fine".
+
+**Context:** The button opened Gemini, whatever AI the person uses.
+
+**Not asked:** If none of the known AI apps is installed, the picker starts with every app.
+
+**Cost:** The list of known apps is kept by hand, so a new one is under "Another app" until it's added.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
 ## December 31, 2026: A bar and a dialog while it's the person's turn
 
 **Decision:** When the person comes to a tab that waits for them, a dialog titled "Your AI needs you" shows the AI's

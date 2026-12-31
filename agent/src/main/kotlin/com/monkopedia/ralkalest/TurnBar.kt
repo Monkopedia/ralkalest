@@ -51,6 +51,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     private fun start() {
         activity.registerActivityLifecycleCallbacks(this)
+        assistant.start()
         scope.launch {
             agent.turn.current.collectLatest { turn ->
                 hide()
@@ -165,16 +166,19 @@ class TurnBar private constructor(private val activity: Activity) : Application.
     override fun onActivityDestroyed(a: Activity) {
         if (a !== activity) return
         hide()
+        assistant.stop()
         scope.cancel()
     }
     override fun onActivityCreated(a: Activity, state: Bundle?) = Unit
     override fun onActivityStarted(a: Activity) = Unit
     override fun onActivityResumed(a: Activity) {
         resumed = true
+        assistant.refresh()
         // Light or dark may have changed without the window being rebuilt.
         if (night(a) != night) { night = night(a); look = Look(a); hide() }
     }
     private var night = night(activity)
+    private val assistant = Assistant(activity)
     private fun night(a: Activity) = a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
     override fun onActivityPaused(a: Activity) { resumed = false }
     override fun onActivityStopped(a: Activity) = Unit
