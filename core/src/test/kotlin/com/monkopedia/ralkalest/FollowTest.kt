@@ -297,6 +297,27 @@ class FollowTest {
         assertContains(assertFails { browser.read(0) }.message!!, "use open again")
     }
 
+    @Test fun `doesn't look for a followed tab by its address once the first one is gone`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        assertContains(browser.click(ref("\"Opens a closer\"")), "Page: Closer page")
+        close("links.html")
+        browser.read(0)
+        close("closer.html")
+        numbers["7"] = personOpens("closer.html")
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
+    @Test fun `forgets its first tab once that was seen to be closed`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        assertContains(browser.click(ref("\"Opens a closer\"")), "Page: Closer page")
+        close("links.html")
+        browser.read(0)
+        // Opened after Claude last looked, so it can't be known to be the person's.
+        numbers["7"] = personOpens("links.html")
+        close("closer.html")
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
     @Test fun `a click counts as done when the new tab closes at once`() = runBlocking<Unit> {
         for (wait in listOf(0L, 50L, 150L, 400L, 800L)) {
             browser.open(url + "links.html")

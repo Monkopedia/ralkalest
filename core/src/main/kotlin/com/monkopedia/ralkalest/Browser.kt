@@ -54,7 +54,8 @@ class Browser(
     private val lock = Mutex()
     private var session: CdpSession? = null
 
-    private data class Tab(val id: String, val url: String?)
+    /** [followed] if a click opened it. Its place among the tabs doesn't say, since closed ones before it are dropped. */
+    private data class Tab(val id: String, val url: String?, val followed: Boolean = false)
 
     /**
      * Where Claude is: the tab it opened first, then each one a click opened from the one before. [others] are
@@ -161,9 +162,12 @@ class Browser(
             opening?.let { follow(s, it) }
             return where(session())
         } catch (e: CdpException) {
+            val unread = { why: CdpException -> "It's done, but where that led can't be read: ${why.message}" }
+            // The page hangs. Asking again would only wait as long again, and Rouse gives up at 30 s.
+            if (session?.closed == false) return unread(e)
             // A closed tab stays in the browser's list for a moment.
             delay(500)
-            return try { where(session()) } catch (e: CdpException) { "It's done, but where that led can't be read: ${e.message}" }
+            return try { where(session()) } catch (e: CdpException) { unread(e) }
         }
     }
 
@@ -242,9 +246,9 @@ class Browser(
         val tabs = pages()
         for (i in was.tabs.indices.reversed()) {
             val tab = was.tabs[i]
-            val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (i > 0) null else
+            val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (tab.followed) null else
                 tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }?.str("id")
-            if (id != null) return Place(was.tabs.take(i) + Tab(id, tab.url), was.others)
+            if (id != null) return Place(was.tabs.take(i) + tab.copy(id = id), was.others)
         }
         return null
     }
@@ -314,7 +318,7 @@ class Browser(
             note = "The page opened another tab, but it couldn't be followed."
             return
         }
-        place = place!!.let { Place(it.tabs + Tab(id, null), it.others - id) }
+        place = place!!.let { Place(it.tabs + Tab(id, null, followed = true), it.others - id) }
         session?.close()
         session = to
         ready(to)
