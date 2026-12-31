@@ -25,7 +25,7 @@ of AI for the assistant button. Chromium's own settings follow below, in our loo
 which doesn't exist yet.
 
 **Cost:** Switches keep Android's own colours, which follow the wallpaper. The group on top isn't found by the search in
-settings.
+settings. A few pages, such as the one for the search engine, have lines that stay flat, on the metal behind them.
 
 **See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
 

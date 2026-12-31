@@ -119,6 +119,9 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         val group = ours?.takeIf { it.parent === holder } ?: build(list).also {
             ours?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
             holder.addView(it, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // It's read out before the list, though it lies behind it.
+            it.id = View.generateViewId()
+            list.accessibilityTraversalAfter = it.id
             ours = it
             shown = null
         }
@@ -128,9 +131,11 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         val room = group.height
         if (list.paddingTop != room) {
             val more = room - list.paddingTop
+            val atTop = !list.canScrollVertically(-1)
             list.setPadding(list.paddingLeft, room, list.paddingRight, list.paddingBottom)
             list.clipToPadding = false
-            list.post { list.scrollBy(0, -more) }
+            // Not for someone further down, such as after going back.
+            if (atTop) list.post { list.scrollBy(0, -more) }
             return
         }
         val lines = list.children().sortedBy { it.top }
@@ -207,6 +212,8 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
 
     override fun onActivityDestroyed(a: Activity) {
         if (a !== activity) return
+        // Android can keep the window for the activity that comes after this one, such as when it turns dark.
+        decor.viewTreeObserver.removeOnPreDrawListener(watch)
         assistant.stop()
         activity.unregisterActivityLifecycleCallbacks(this)
     }
