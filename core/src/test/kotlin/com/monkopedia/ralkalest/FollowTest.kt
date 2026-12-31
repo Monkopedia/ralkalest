@@ -10,6 +10,7 @@ import java.net.Socket
 import java.nio.file.Files
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -283,5 +284,37 @@ class FollowTest {
         val page = browser.read(0)
         assertContains(page, "That tab is gone")
         assertFalse("secret" in page)
+    }
+
+    @Test fun `doesn't take the person's tab for an earlier one that was closed`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        assertContains(browser.click(ref("\"Opens a closer\"")), "Page: Closer page")
+        close("links.html")
+        numbers["7"] = personOpens("links.html")
+        browser.read(0)
+        browser.read(0)
+        close("closer.html")
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
+    @Test fun `a click counts as done when the new tab closes at once`() = runBlocking<Unit> {
+        for (wait in listOf(0L, 50L, 150L, 400L, 800L)) {
+            browser.open(url + "links.html")
+            val ref = ref("\"Opens a closer\"")
+            var closing = false
+            var asked = 0
+            onRequest = { path ->
+                if (path == "/json/version") asked++
+                if (asked >= 2 && !closing && path.startsWith("/devtools/page/")) {
+                    closing = true
+                    val id = path.substringAfterLast('/')
+                    thread(isDaemon = true) { Thread.sleep(wait); runCatching { CdpHttp(::connect).request("/json/close/$id") } }
+                }
+            }
+            assertContains(browser.click(ref), "Clicked.")
+            onRequest = {}
+            Thread.sleep(1_000)
+            assertContains(browser.read(0), "Page: Links page")
+        }
     }
 }

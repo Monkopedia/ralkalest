@@ -125,8 +125,7 @@ class Browser(
             onNode(s, ref, "function(){this.scrollIntoView({block:'center'});if(this.focus)this.focus();this.click()}")
         }
         settle(s, before)
-        follow(s, opening)
-        "Clicked.\n${where(session())}"
+        "Clicked.\n${after(s, opening)}"
     }
 
     suspend fun type(ref: Int, text: String, submit: Boolean): String = lock.withLock {
@@ -150,8 +149,22 @@ class Browser(
             settle(s, before)
         }
         val value = onNode(s, ref, "function(){return this.type==='password'?'(hidden)':(this.value??this.innerText??'').slice(0,200)}", tolerate = true)
-        opening?.let { follow(s, it) }
-        "Typed." + (value?.let { " The field now holds: $it" } ?: "") + "\n" + where(session())
+        "Typed." + (value?.let { " The field now holds: $it" } ?: "") + "\n" + after(s, opening)
+    }
+
+    /**
+     * Where a click or typing led. That's done by now, so a tab that closes meanwhile mustn't make it look
+     * failed, or Claude does it again.
+     */
+    private suspend fun after(s: CdpSession, opening: Opening?): String {
+        try {
+            opening?.let { follow(s, it) }
+            return where(session())
+        } catch (e: CdpException) {
+            // A closed tab stays in the browser's list for a moment.
+            delay(500)
+            return try { where(session()) } catch (e: CdpException) { "It's done, but where that led can't be read: ${e.message}" }
+        }
     }
 
     /** JPEG, base64, as CDP returns it. */
@@ -364,11 +377,15 @@ class Browser(
 
     private suspend fun where(s: CdpSession): String {
         val url = eval(s, "location.href")?.contentOrNull
-        // Only while Claude's tab is listed, or its own new id could end up among the others.
-        val tabs = runCatching { withContext(Dispatchers.IO) { pages() } }.getOrNull().orEmpty().mapNotNull { it.str("id") }.toSet()
+        // Only while Claude's tab is listed, or its own new id could end up among the others. An earlier tab that
+        // isn't there any more was closed. Looked for again by its address, it could turn out to be the person's.
+        val listed = runCatching { withContext(Dispatchers.IO) { pages() } }.getOrNull().orEmpty().mapNotNull { it.str("id") }.toSet()
         place = place!!.let { was ->
-            val mine = was.tabs.map { it.id }.toSet()
-            Place(was.tabs.dropLast(1) + was.tabs.last().copy(url = url), if (tabs.containsAll(mine)) tabs - mine else was.others)
+            val here = was.tabs.last().copy(url = url)
+            if (here.id !in listed) Place(was.tabs.dropLast(1) + here, was.others) else {
+                val tabs = was.tabs.dropLast(1).filter { it.id in listed } + here
+                Place(tabs, listed - tabs.map { it.id }.toSet())
+            }
         }
         val said = note?.let { "$it\n" }.orEmpty()
         note = null
