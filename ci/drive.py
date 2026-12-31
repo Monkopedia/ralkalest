@@ -17,8 +17,10 @@ def call(tool, **args):
     b = m.group(1)
     ms = re.search(r"\bms=(\d+)", b); text = re.search(r"(?:result|harnessError)=(.*?)(?:, (?:ms|isError|harnessError)=|$)", b, re.S)
     return {"text": text.group(1) if text else b, "error": "isError=true" in b or "harnessError" in b, "ms": int(ms.group(1)) if ms else -1}
-def check(state, tool, want, **args):
-    r = call(tool, **args); ok = not r["error"] and re.search(want, r["text"], re.S) is not None
+def check(state, tool, want, refusal=None, **args):
+    """[refusal]: an error that's as good as an answer here."""
+    r = call(tool, **args); expected = refusal if r["error"] else want
+    ok = expected is not None and re.search(expected, r["text"], re.S) is not None
     rows.append((state, tool, "pass" if ok else "FAIL", r["ms"], r["text"].replace("\n", " | ")[:160]))
     print(*rows[-1], sep=" ; ", flush=True); return r
 def ref(name):
@@ -32,6 +34,8 @@ def pull(name):
 def state_line():
     return sh("dumpsys power | grep mWakefulness= | head -1; dumpsys activity activities 2>/dev/null | grep topResumedActivity | head -1; pidof " + P).replace("\n", " ")
 def battery(state):
+    # With the person's own tab showing, Chromium doesn't always draw Claude's. Then it has to say so.
+    refusal = "another tab may be showing" if state == "other tab" else None
     print(f"\n== {state}: {state_line()}", flush=True)
     check(state, "open", "Title|Test page", url=SITE)
     check(state, "read", r"Press me", )
@@ -43,10 +47,10 @@ def battery(state):
     check(state, "type", "Done page", ref=ref("textbox"), text=f"Ada {state}", submit=True)
     check(state, "read", f"Name was Ada {state}")
     check(state, "open", "Example Domain", url="https://example.com/")
-    r = check(state, "screenshot", r"image/jpeg \d{4,}")
+    r = check(state, "screenshot", r"image/jpeg \d{4,}", refusal)
     if not r["error"]: pull("tool-" + state.replace(" ", "-"))
     check(state, "open", "Lazy page", url=SITE + "lazy.html"); check(state, "read", "Row 5 loaded")
-    r = check(state, "screenshot", r"image/jpeg \d{4,}"); 
+    r = check(state, "screenshot", r"image/jpeg \d{4,}", refusal); 
     if not r["error"]: pull("lazy-" + state.replace(" ", "-"))
     check(state, "read", "Row 5 loaded")
 def hidden(state):
@@ -132,4 +136,7 @@ if "long" in only:
     battery("screen off 150 s, unbound first")
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
-print(f"\n{sum(r[2]=='pass' for r in rows)} of {len(rows)} passed")
+passed = sum(r[2] == "pass" for r in rows)
+print(f"\n{passed} of {len(rows)} passed", flush=True)
+# No rows means the states asked for don't exist, which isn't a pass either.
+sys.exit(0 if rows and passed == len(rows) else 1)

@@ -53,13 +53,16 @@ jobs:
         run: |
           set +e; mkdir -p /tmp/r
           if [ "$SCRIPT" = release ]; then
+            RC=0; [ -n "$CASES" ] || { echo "::error::Name the releases in cases."; exit 1; }
             for TAG in $CASES; do
-              echo "== $TAG"; curl -fsSL -o /tmp/release.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ralkalest-proof-a.apk"
-              adb install -r /tmp/release.apk | tail -1; bash ci/size.sh $P
+              echo "== $TAG"; curl -fsSL -o /tmp/release.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ralkalest-proof-a.apk" || exit 1
+              adb install -r /tmp/release.apk | tail -1 | tee /tmp/install.txt; grep -q Success /tmp/install.txt || { echo "::error::$TAG didn't install."; RC=1; }
+              bash ci/size.sh $P
               adb shell dumpsys package $P | grep -E 'versionCode|firstInstallTime|lastUpdateTime'
-              adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'; sleep 15; echo "running as: $(adb shell pidof $P)"
+              adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'; sleep 15
+              PID=$(adb shell pidof $P); echo "running as: $PID"; [ -n "$PID" ] || { echo "::error::$TAG isn't running."; RC=1; }
             done
-            adb exec-out screencap -p > /tmp/r/release.png; adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit
+            adb exec-out screencap -p > /tmp/r/release.png; adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit $RC
           fi
           adb install -g "$RUNNER_TEMP/in/test.apk" | tail -1; bash ci/size.sh $P
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent $P
@@ -70,8 +73,10 @@ jobs:
           [ "$CASES" = size ] && exit
           [ "$SCRIPT" = offscreen ] && python3 -m pip install -q --break-system-packages websocket-client
           timeout 1800 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
+          RC=$?  # the test script's; what follows only collects results
           bash ci/size.sh $P
           adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|Ralkalest" | tail -120
+          exit $RC
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-results, path: /tmp/r, retention-days: 3 }

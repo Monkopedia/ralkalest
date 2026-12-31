@@ -63,8 +63,10 @@ jobs:
             offscreen*) sudo apt-get install -yq poppler-utils >/dev/null 2>&1; python3 -m pip install -q --break-system-packages websocket-client; timeout 900 python3 ci/offscreen.py $P /tmp/r ;;
             *) case "$STATES" in *trace*) python3 -m pip install -q --break-system-packages websocket-client ;; esac; timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
           esac
+          RC=$?  # the test script's; what follows only collects results
           bash ci/size.sh $P
           adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
+          exit $RC
         shell: bash
         env: { STATES: "${{ matrix.states }}", BASE: "${{ matrix.base }}" }
       - if: always()

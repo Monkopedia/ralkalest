@@ -51,7 +51,7 @@ The second run meets proof A's two tests: going on after the person hands back, 
 | read | yes | yes | yes | yes |
 | click | yes | yes | by script | by script |
 | type, and submit | yes | yes | yes, submit by script | yes, submit by script |
-| screenshot | yes | no in proof-a-8, yes since | no in proof-a-8, yes since | no in proof-a-8, yes since |
+| screenshot | yes | sometimes; otherwise it says why not | no in proof-a-8, yes since | no in proof-a-8, yes since |
 
 The screen-off column was also run with Android's "Don't keep activities" setting on, and after unbinding the service and leaving the screen off for 150 seconds. Same results.
 

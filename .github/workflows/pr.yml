@@ -1,0 +1,23 @@
+name: checks
+# What a pull request has to pass: the unit tests, and our code through R8 and D8. It gets no secrets and
+# can't write. The emulator and arm64 tests take longer and are started by hand.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: gradle --console=plain :core:test :repack:test :agent:dex
+      - run: python3 -m py_compile ci/*.py tools/*.py
