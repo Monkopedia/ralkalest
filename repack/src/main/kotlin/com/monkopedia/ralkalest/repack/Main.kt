@@ -1,5 +1,6 @@
 package com.monkopedia.ralkalest.repack
 
+import com.reandroid.arsc.chunk.TableBlock
 import com.reandroid.arsc.chunk.xml.AndroidManifestBlock
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -24,6 +25,7 @@ fun main(args: Array<String>) {
         val old = editManifest(manifest, newPackage, label, harness)
         target?.let { println("targetSdk ${manifest.targetSdkVersion} -> $it"); manifest.targetSdkVersion = it }
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
+        val icon = newIcon(TableBlock.load(ByteArrayInputStream(apk.bytes("resources.arsc"))), manifest) { apk.bytes(it) }
         val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
         var texts = 0
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
@@ -35,6 +37,7 @@ fun main(args: Array<String>) {
                 val bytes = when (entry.name) {
                     "AndroidManifest.xml" -> manifestBytes
                     "resources.arsc" -> keepEnglish(apk.bytes(entry.name)).also { renameTablePackage(it, old, newPackage) }
+                    in icon -> icon.getValue(entry.name)
                     in unwindable -> cutUnwindTables(apk.bytes(entry.name))
                     else -> apk.bytes(entry.name)
                 }

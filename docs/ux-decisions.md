@@ -10,6 +10,24 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 30, 2026: The app icon
+
+**Decision:** The launcher icon is a brushed aluminium disc in three sections with curved seams, around an off-centre
+hole with a teal rim. Its background is dark brushed metal, and there's a one-colour version for Android's themed icons.
+
+**Approved by:** Jason, in session, on drawings: "1 with the hole is good, go with that for now".
+
+**Context:** The app still had Chromium's own icon. Jason wants to be able to release on F-Droid, and that icon is
+Google's trademark.
+
+**Turned down:** the Chromium logo etched in aluminium, which Jason liked, because of the trademark; a knob, a coin, an
+ingot from four angles, a bar cut in two, an offset bore, an eclipse, and shutters with five blades, with a solid teal
+centre, or with the hole further out.
+
+**Cost:** The seams are faint at home screen size. Chromium's logo is still in a few places inside the app.
+
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
+
 ## December 30, 2026: UX changes need approval
 
 **Decision:** Ralkalest uses UX approvals like Rouse Context's.

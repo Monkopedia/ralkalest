@@ -28,7 +28,8 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 | `agent/` | The service Rouse binds, the "your turn" notification, and the test harness |
 | `agent/…/boot` | An app component factory that loads our code apart from Chromium's shrunk Kotlin and AndroidX |
 | `agent/…/OffScreen.kt` | Has Chromium draw while its window isn't showing |
-| `repack/` | Renames the package, adds our components to the binary manifest, and leaves out what a phone doesn't need |
+| `repack/` | Renames the package, adds our components to the binary manifest, swaps the launcher icon, and leaves out what a phone doesn't need |
+| `tools/icon.py` | Draws the app icon. The build uses the results, in `repack/src/main/resources/icon` |
 | `tools/build.sh` | Puts it together and aligns it; signs test builds with a throwaway key |
 | `ci/drive.py` | Drives an installed test build on an emulator and prints a table. `test.yml` runs it on emulators, `arm.yml` with the phone's own arm64 code in a container |
 
