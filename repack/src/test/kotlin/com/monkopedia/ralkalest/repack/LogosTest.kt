@@ -8,6 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -69,6 +70,15 @@ class LogosTest {
     @Test fun `leaves the web pages' files as they were without a logo`() {
         val pak = pak("one".toByteArray(), ByteArray(0), "three".toByteArray())
         assertContentEquals(pak, logos.replace("assets/resources.pak+4+", pak))
+    }
+
+    @Test fun `puts our picture into an animation and drops the rest of the logo`() {
+        val file = """{"w":9,"layers":[{"nm":"all","ty":0,"refId":"a"}],"assets":[{"id":"old","w":1,"h":1,"p":"x"},{"id":"kept","w":1,"h":1,"p":"y"},
+            {"id":"a","layers":[{"nm":"red","ty":0,"refId":"b"},{"nm":"blue","ty":4},{"nm":"star","ty":2,"refId":"kept"}]},
+            {"id":"b","layers":[{"nm":"blade","ty":2,"refId":"old","ip":0,"op":7}]}]}"""
+        val new = String(animate(file.toByteArray(), Animation("b", 5.0, 5.0, 4.0, "blue")))
+        for (gone in listOf("blade", "\"blue\"", "\"old\"")) assertFalse(gone in new, gone)
+        for (there in listOf("\"red\"", "\"star\"", "\"kept\"", "data:image/png;base64,", "\"op\":7")) assertTrue(there in new, there)
     }
 
     @Test fun `stops a phone build when a logo is missing`() { logos.check(phone = false); assertFails { logos.check(phone = true) } }

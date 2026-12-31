@@ -44,7 +44,7 @@ fun main(args: Array<String>) {
                 }
                 out.add(entry.name, bytes, entry.method)
             }
-            logos.check(phone = apk.getEntry("lib/arm64-v8a/libchrome.so") != null)
+            logos.check(phone = apk.entries().asSequence().any { it.name.startsWith("lib/arm64-v8a/") })
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }

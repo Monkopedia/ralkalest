@@ -2,9 +2,12 @@ package com.monkopedia.ralkalest.repack
 
 import com.reandroid.arsc.chunk.xml.ResXmlElement
 import com.reandroid.arsc.value.ValueType
+import com.reandroid.json.JSONArray
+import com.reandroid.json.JSONObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
+import java.util.Base64
 
 // Chromium's logo inside the app. The build scrambles its names, so it's found by what it looks like: a
 // drawing by its lines, a picture by its fingerprint. Another build of Chromium may draw it anew.
@@ -53,18 +56,36 @@ private val PICTURES = mapOf(
     "62c749f619fed78d" to "name-171-light", "c7ca9560cc2f68e2" to "name-171-dark", "5e0c309f31081c99" to "name-342-light", "06811b84f9b49e06" to "name-342-dark",
 )
 
+/**
+ * A logo that moves: the group of layers [group] in the file holds it, around ([x], [y]), and the layers
+ * named in [parts] are the rest of it.
+ */
+internal class Animation(val group: String, val x: Double, val y: Double, val radius: Double, vararg val parts: String)
+
+/** By fingerprint, like [PICTURES]. */
+private val ANIMATIONS = mapOf(
+    // On the sign-in screens. Ours keeps the turning and shrinking of the red blade.
+    "a22df5c8d137d674" to Animation("comp_1", 47.5, 47.5, 47.5, "blue", "center", "yellow", "green"),
+    // Google Chrome's own logo, in colour.
+    "6bb930ae3979f064" to Animation("comp_3", 37.8, 37.7, 37.6),
+    "a48a55f835055d1f" to Animation("comp_1", 88.0, 88.0, 81.7),
+)
+
 /** How many F-Droid's build has, which is the one for phones. */
 private const val DRAWN = 20
 private const val PICTURED = 35
+private const val ANIMATED = 3
 
 /** [ours] gives our picture for one of theirs, or null. */
 class Logos(private val ours: (ByteArray) -> ByteArray? = ::ourPicture) {
     private var drawn = 0
     private var pictured = 0
+    private var animated = 0
 
     /** The file with our logo in place of Chromium's, or the same file if it has none. */
     fun replace(name: String, bytes: ByteArray): ByteArray = when {
         name.startsWith("res/") && name.endsWith(".xml") -> DRAWINGS.firstOrNull { bytes.has(it.lines[0]) }?.let { drawn++; redraw(name, bytes, it) } ?: bytes
+        name.startsWith("res/") && name.endsWith(".json") -> ANIMATIONS[fingerprint(bytes)]?.let { animated++; animate(bytes, it) } ?: bytes
         name.startsWith("res/") -> picture(bytes) ?: bytes
         // Android adds the version to the name.
         name.startsWith("assets/") && ".pak" in name && "locales" !in name -> repack(name, bytes)
@@ -73,8 +94,10 @@ class Logos(private val ours: (ByteArray) -> ByteArray? = ::ourPicture) {
 
     /** Stops a [phone] build if a known logo is gone: a new Chromium then probably draws it differently. The builds for tests have fewer. */
     fun check(phone: Boolean) {
-        println("logos: replaced $drawn drawings and $pictured pictures")
-        if (phone) check(drawn >= DRAWN && pictured >= PICTURED) { "expected $DRAWN drawings and $PICTURED pictures of Chromium's logo; see Logos.kt" }
+        println("logos: replaced $drawn drawings, $pictured pictures and $animated animations")
+        if (phone) check(drawn >= DRAWN && pictured >= PICTURED && animated >= ANIMATED) {
+            "expected $DRAWN drawings, $PICTURED pictures and $ANIMATED animations of Chromium's logo; see Logos.kt"
+        }
     }
 
     private fun picture(bytes: ByteArray) = ours(bytes)?.also { pictured++ }
@@ -96,8 +119,37 @@ class Logos(private val ours: (ByteArray) -> ByteArray? = ::ourPicture) {
     }
 }
 
-private fun ourPicture(bytes: ByteArray): ByteArray? =
-    PICTURES[MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }]?.let { art("$it.png") }
+private fun ourPicture(bytes: ByteArray): ByteArray? = PICTURES[fingerprint(bytes)]?.let { art("$it.png") }
+
+private fun fingerprint(bytes: ByteArray) =
+    MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
+
+/** A Lottie file with our picture as the only layer in [logo]'s group, so it moves the way the group does. */
+internal fun animate(file: ByteArray, logo: Animation): ByteArray {
+    val all = JSONObject(String(file))
+    val assets = all.getJSONArray("assets")
+    fun objects(list: JSONArray) = (0 until list.length()).map { list.getJSONObject(it) }
+    fun fixed(value: Any) = JSONObject().put("a", 0).put("k", value)
+    fun three(x: Double, y: Double, z: Double) = fixed(JSONArray(listOf(x, y, z)))
+    val groups = objects(assets).filter { it.has("layers") }
+    val group = groups.single { it.getString("id") == logo.group }
+    val old = group.getJSONArray("layers").getJSONObject(0)
+    val scale = logo.radius / (SIZE / 2) * 100
+    val place = JSONObject().put("o", fixed(100)).put("r", fixed(0)).put("p", three(logo.x, logo.y, 0.0))
+        .put("a", three(SIZE / 2, SIZE / 2, 0.0)).put("s", three(scale, scale, 100.0))
+    val ours = JSONObject().put("ddd", 0).put("ind", 1).put("ty", 2).put("nm", "Ralkalest").put("refId", "ralkalest").put("sr", 1)
+        .put("ks", place).put("ao", 0).put("ip", old.get("ip")).put("op", old.get("op")).put("st", 0).put("bm", 0)
+    group.put("layers", JSONArray(listOf(ours)))
+    for (g in groups) g.put("layers", JSONArray(objects(g.getJSONArray("layers")).filter { it.optString("nm") !in logo.parts }))
+    // The pictures it was made of aren't used any more.
+    val used = groups.flatMap { g -> objects(g.getJSONArray("layers")).map { it.optString("refId") } }
+    val picture = "data:image/png;base64," + Base64.getEncoder().encodeToString(art("disc-${SIZE.toInt()}.png"))
+    val kept = objects(assets).filter { it.has("layers") || it.getString("id") in used }
+    all.put("assets", JSONArray(kept + JSONObject().put("id", "ralkalest").put("w", SIZE.toInt()).put("h", SIZE.toInt()).put("u", "").put("p", picture).put("e", 1)))
+    return all.toString().toByteArray()
+}
+
+private const val SIZE = 390.0
 
 /** Texts in a drawing are in one of these two forms. */
 private fun ByteArray.has(text: String) = listOf(Charsets.UTF_8, Charsets.UTF_16LE).any { set ->
