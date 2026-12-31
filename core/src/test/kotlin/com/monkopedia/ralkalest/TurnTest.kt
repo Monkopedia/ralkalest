@@ -27,6 +27,7 @@ class TurnTest {
         turn.give("Sign in")
         turn.handBack(undone = true)
         assertTrue(turn.declined)
+        assertTrue(turn.unheard)
         turn.give("Sign in")
         assertFalse(turn.declined)
         turn.handBack()

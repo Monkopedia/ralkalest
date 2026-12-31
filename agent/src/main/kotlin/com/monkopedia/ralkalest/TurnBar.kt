@@ -19,6 +19,7 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +34,9 @@ import kotlinx.coroutines.launch
  */
 class TurnBar private constructor(private val activity: Activity) : Application.ActivityLifecycleCallbacks {
     private val agent = Agent.get(activity)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate +
+        // Without the bar there's still the notification. Without this, the browser would crash.
+        CoroutineExceptionHandler { _, e -> Log.w(Agent.TAG, "no bar for the person's turn", e); runCatching { hide() } })
 
     /** Looked up late: while the browser starts, it puts another view in this place. */
     private val content: FrameLayout by lazy { activity.findViewById(android.R.id.content) }
@@ -60,7 +63,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
     }
 
     /** Whether the person is looking at a page: not at another app, nor at the list of tabs. */
-    private fun visible() = resumed && content.windowVisibility == View.VISIBLE && LIST_OF_TABS.none { content.named(it)?.isShown == true }
+    private fun visible() = resumed && content.windowVisibility == View.VISIBLE && content.named(LIST_OF_TABS)?.isShown != true
 
     private fun show(turn: Turn.Request) {
         if (bar == null) {
@@ -71,8 +74,8 @@ class TurnBar private constructor(private val activity: Activity) : Application.
                 content.viewTreeObserver.addOnPreDrawListener(follow)
             }
         }
-        // Once per turn, also if Android rebuilds the window meanwhile.
-        if (!turn.told) { turn.told = true; instruct(turn.message) }
+        // Until they've answered it, and then not again this turn, also if Android rebuilds the window meanwhile.
+        if (!turn.told && dialog == null) instruct(turn)
     }
 
     private fun hide() {
@@ -97,7 +100,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
             gravity = Gravity.CENTER_VERTICAL
             addView(look.text("Your turn", 16).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", 0) })
             addView(look.text("Show instructions", 15, look.dim))
-            setOnClickListener { agent.turn.asked?.let(::instruct) }
+            setOnClickListener { agent.turn.current.value?.let(::instruct) }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         addView(look.button("Hand back", 44, 15) { agent.handBack() }.apply { setPadding(look.dp(18), 0, look.dp(18), 0) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = look.dp(10) })
@@ -126,7 +129,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
         }
     }
 
-    private fun instruct(message: String) {
+    private fun instruct(turn: Turn.Request) {
         dialog?.dismiss()
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -139,9 +142,9 @@ class TurnBar private constructor(private val activity: Activity) : Application.
             val full = ViewGroup.LayoutParams.MATCH_PARENT
             val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
             // It scrolls if it's long, and the buttons stay in view.
-            box.addView(ScrollView(activity).apply { addView(look.text("“$message”", 17, look.dim).apply { setLineSpacing(0f, 1.2f) }) },
+            box.addView(ScrollView(activity).apply { addView(look.text("“${turn.message}”", 17, look.dim).apply { setLineSpacing(0f, 1.2f) }) },
                 LinearLayout.LayoutParams(full, wrap, 1f).apply { topMargin = look.dp(12); bottomMargin = look.dp(22) })
-            box.addView(look.button("OK", 54, 17) { dismiss() }, LinearLayout.LayoutParams(full, wrap))
+            box.addView(look.button("OK", 54, 17) { cancel() }, LinearLayout.LayoutParams(full, wrap))
             box.addView(look.link("Hand back without doing it") { agent.handBack(undone = true) }, LinearLayout.LayoutParams(full, wrap).apply { topMargin = look.dp(4) })
             setContentView(box)
             window?.apply {
@@ -151,6 +154,8 @@ class TurnBar private constructor(private val activity: Activity) : Application.
                 val room = Rect().also(content::getWindowVisibleDisplayFrame)
                 setLayout(minOf(room.width() - look.dp(48), look.dp(420)), wrap)
             }
+            // By OK, Back or a tap beside it, but not when we put it away ourselves.
+            setOnCancelListener { turn.told = true; dialog = null }
             show()
         }
     }
@@ -178,7 +183,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
         private const val CORAL = 0xffe8737d.toInt()
 
         /** The browser's list of tabs, which covers the page in the same window. */
-        private val LIST_OF_TABS = listOf("tab_switcher_view_holder", "hub_layout")
+        private const val LIST_OF_TABS = "tab_switcher_view_holder"
 
         /** Called by the boot dex once the browser has made its window. */
         @JvmStatic

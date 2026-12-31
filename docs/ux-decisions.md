@@ -27,7 +27,31 @@ hand-back screens".
 "feels like it won't fit, we should hold it for the dialog".
 
 **Not asked:** The bar hides while the keyboard is up, since it would cover the page's fields. After handing back, the
-person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf.
+person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf. Leaving the app or the tab puts the dialog away, and it comes back on return
+until it has been answered.
+
+**Cost:** Someone already on the tab gets the dialog over the page they're reading.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
+## December 31, 2026: Our icon inside the app too
+
+**Decision:** Ralkalest's icon replaces Chromium's logo in the app's own screens and on the browser's own pages, such as
+`chrome://version`. Small one-colour logos become the icon's one-colour version, and "chromium" next to the logo becomes
+"Ralkalest".
+
+**Approved by:** Jason, in session. The question was "Replace the smaller Chromium logos inside the app with your icon?",
+with a yes suggested before a release on F-Droid. The answer to it and others on the list: "Otherwise yes to anything I
+didn't mention". The question didn't mention the browser's own pages. The lettering of the name (Sora, semi-bold) was
+asked separately, with a picture and "built-in pages like `chrome://version`" named: "Yes".
+
+**Context:** The launcher icon had been replaced, but the logo was still in the app. It's Google's trademark.
+
+**Turned down:** leaving them.
+
+**Cost:** They're found by their shape and by fingerprint, so a new Chromium that draws them anew stops the build until
+they're looked at. Texts still say "Chromium" in places, and the logo is still in the pictures of the
+developer tools and in one of the browser's web page drawings.
 
 **See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
 

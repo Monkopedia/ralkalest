@@ -25,8 +25,11 @@ fun main(args: Array<String>) {
         val old = editManifest(manifest, newPackage, label, harness)
         target?.let { println("targetSdk ${manifest.targetSdkVersion} -> $it"); manifest.targetSdkVersion = it }
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
-        val icon = newIcon(TableBlock.load(ByteArrayInputStream(apk.bytes("resources.arsc"))), manifest) { apk.bytes(it) }
+        val table = TableBlock.load(ByteArrayInputStream(apk.bytes("resources.arsc")))
+        for (name in VIEWS) checkNotNull(table.listPackages().first().getResource("id", name)) { "this Chromium has no view called $name, which TurnBar looks for" }
+        val icon = newIcon(table, manifest) { apk.bytes(it) }
         val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
+        val logos = Logos()
         var texts = 0
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
 
@@ -39,10 +42,11 @@ fun main(args: Array<String>) {
                     "resources.arsc" -> keepEnglish(apk.bytes(entry.name)).also { renameTablePackage(it, old, newPackage) }
                     in icon -> icon.getValue(entry.name)
                     in unwindable -> cutUnwindTables(apk.bytes(entry.name))
-                    else -> apk.bytes(entry.name)
+                    else -> logos.replace(entry.name, apk.bytes(entry.name))
                 }
                 out.add(entry.name, bytes, entry.method)
             }
+            logos.check(phone = apk.entries().asSequence().any { it.name.startsWith("lib/arm64-v8a/") })
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }
@@ -52,6 +56,9 @@ fun main(args: Array<String>) {
         }
     }
 }
+
+/** Views of the browser that our own parts look for by name. */
+private val VIEWS = listOf("bottom_app_bar_container", "coordinator", "tab_switcher_view_holder")
 
 /** The theme's pictures and font, for the screens we add. */
 private val LOOK = listOf("menuq-d.jpg", "menuq-l.jpg", "teal.jpg", "Sora.ttf", "Sora-OFL.txt")

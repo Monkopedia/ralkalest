@@ -128,11 +128,11 @@ public final class AgentComponentFactory extends AppComponentFactory {
             new Handler(Looper.getMainLooper()).post(() -> {
                 try {
                     attach.invoke(null, activity);
-                } catch (ReflectiveOperationException | RuntimeException e) {
+                } catch (Throwable e) {
                     Log.w("Ralkalest", "the browser's window stays as it is", e);
                 }
             });
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (Throwable e) {
             Log.w("Ralkalest", "the browser's window stays as it is", e);
         }
     }

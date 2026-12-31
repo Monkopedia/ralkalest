@@ -10,7 +10,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class Turn {
     /** What the person was asked to do. Each one is a new object, even with the same words. */
     class Request(val message: String) {
-        /** Whether the person has been shown the message in the browser. */
+        /** Whether the person has answered the message in the browser. */
         @Volatile var told = false
     }
 
@@ -26,6 +26,9 @@ class Turn {
     @Volatile var declined = false
         private set
 
+    /** Whether Claude still has to hear that. */
+    @Volatile var unheard = false
+
     fun give(message: String) {
         declined = false
         request.value = Request(message)
@@ -33,6 +36,7 @@ class Turn {
 
     fun handBack(undone: Boolean = false) {
         declined = undone
+        unheard = undone
         request.value = null
     }
 
