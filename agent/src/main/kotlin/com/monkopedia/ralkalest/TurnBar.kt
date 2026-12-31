@@ -56,7 +56,10 @@ class TurnBar private constructor(private val activity: Activity) : Application.
             agent.turn.current.collectLatest { turn ->
                 hide()
                 while (turn != null) {
-                    if (visible() && runCatching { agent.browser.showing() }.getOrDefault(false) && visible()) show(turn) else hide()
+                    // If it goes wrong once, it's tried again, and later turns still get their bar.
+                    runCatching {
+                        if (visible() && runCatching { agent.browser.showing() }.getOrDefault(false) && visible()) show(turn) else hide()
+                    }.onFailure { Log.w(Agent.TAG, "no bar for the person's turn", it); runCatching { hide() } }
                     delay(LOOK_MS)
                 }
             }

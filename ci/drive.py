@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -143,16 +143,24 @@ if "turn" in only:
         if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
         time.sleep(3)
     got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Look at the note"))); th.start(); time.sleep(3)
-    away = ui("Hand back"); rows.append(("your turn", "no bar on a new tab page", "FAIL" if away else "pass", 0, str(away)))
+    # A menu left open would hide the bar as well.
+    away = ui("Hand back"); clear = "ChromeTabbedActivity" in state_line() and "app_menu_list" not in sh("cat /sdcard/u.xml")
+    rows.append(("your turn", "no bar on a new tab page", "pass" if clear and not away else "FAIL", 0, f"{away} clear={clear}"))
     sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Look at the note"); time.sleep(5); tap("OK"); time.sleep(1); sh("cmd uimode night yes"); time.sleep(8)
     import urllib.request
-    print("tabs, in the browser's order:", [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))], flush=True)
+    order = [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
-    bar = ui("Hand back"); shot("turn-5-rebuilt"); rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, str(bar)))
+    # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
+    bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
+    rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
     # The other way too, or everything after this fails for being the person's turn.
     if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
+    # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
+    check("your turn", "your_turn", "Still their turn", message="Never mind this"); showed = tap("Hand back without"); time.sleep(2)
+    r = check("your turn", "your_turn", "without doing it.*wasn't shown", message="The next thing"); print("dialog showed:", showed, flush=True)
+    check("your turn", "read", "Done page|from-a|Name was")
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
@@ -168,6 +176,19 @@ if "links" in only:
     check("links, person's tab", "read", "Links page"); links("other tab"); sh("input keyevent HOME"); time.sleep(4)
     links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("links-home")
+if "app" in only:
+    # The button for Gemini, and its line in the menu, open an app the person chooses. There's no AI app here, so the list has every app.
+    print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    first = tap("Choose an AI app"); time.sleep(3); shot("app-1-picker")
+    listed = ui("Which app should this button open?"); rows.append(("assistant", "first tap asks which app", "pass" if first and listed else "FAIL", 0, str(first)))
+    tap("Settings"); time.sleep(3); now = ui("Open Settings"); shot("app-2-chosen"); rows.append(("assistant", "button carries the app", "pass" if now else "FAIL", 0, str(now)))
+    tap("Open Settings"); time.sleep(4); top = state_line(); rows.append(("assistant", "button opens it", "pass" if ".settings" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    tap("Customize and control"); time.sleep(2); ui("Open Settings"); x = sh("cat /sdcard/u.xml"); shot("app-3-menu")
+    rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Settings" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
+    tap("Open Settings"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if ".settings" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
 if "gone" in only:
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
