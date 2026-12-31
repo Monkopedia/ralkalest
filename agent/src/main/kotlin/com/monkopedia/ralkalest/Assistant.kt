@@ -47,6 +47,9 @@ internal class Choice(private val context: Context) {
 
     fun choose(app: App) = kept.edit().putString("assistant", app.id).apply()
 
+    /** Whether there's anything to open or to offer. Without that the button is off, and settings can still choose any app. */
+    val any: Boolean get() = app != null || known().isNotEmpty()
+
     fun known() = KNOWN.mapNotNull(::installed)
 
     fun every() = packages.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
@@ -143,7 +146,10 @@ class Assistant(private val activity: Activity) {
                 else -> Sized(icon, size, 1f)
             })
             coloured = icon != null && plain == null
-            ours.contentDescription = says(app)
+            val any = choice.any
+            ours.isEnabled = any
+            ours.alpha = if (any) 1f else OFF
+            ours.contentDescription = says(app, any)
             ours.tooltipText = ours.contentDescription
         }
         // The bar's colour follows the page and the theme.
@@ -154,12 +160,14 @@ class Assistant(private val activity: Activity) {
     private var coloured = false
     private var chose: () -> Unit = {}
 
-    private fun says(app: App?) = if (app == null) "Choose an AI app" else "Open ${app.name}"
+    private fun says(app: App?, any: Boolean) = if (app != null) "Open ${app.name}" else if (any) "Choose an AI app" else "No AI app installed"
 
     private fun menu() {
         val menu = WindowInspector.getGlobalWindowViews().firstOrNull { it !== activity.window.decorView && it.named("app_menu_list") != null } ?: return
         val app = choice.app
-        val says = says(app)
+        val any = choice.any
+        val says = says(app, any)
+        var faded: View? = null
         val size = Look(activity).dp(24)
         val icon = app?.let { runCatching { choice.icon(it) }.getOrNull() }
             ?.let { icon -> oneColour(icon)?.let { Sized(it, size, 108f / 60) } ?: Sized(icon, size, 1f, tinted = false) }
@@ -170,12 +178,18 @@ class Assistant(private val activity: Activity) {
         // Each time, since the browser can fill in the same line again. The list also uses its lines for other items,
         // and then only puts back what it set itself. So nothing goes on here that wasn't there.
         fun line() {
-            val line = menu.named("glic_menu_id") ?: return
+            val line = menu.named("glic_menu_id")
+            // The browser never sets this, so it wouldn't put it back for the next item in this line.
+            faded?.takeIf { it !== line }?.let { it.alpha = 1f; faded = null }
+            if (line == null) return
             val text = line.named("menu_item_text") as? TextView ?: return
             if (text.text.toString() != says) text.text = says
             for (view in listOf(line, text)) if (view.contentDescription != null && view.contentDescription != says) view.contentDescription = says
             (line.named("menu_item_icon") as? ImageView)?.let { if (icon != null && it.drawable !== icon) it.setImageDrawable(icon) }
-            line.setOnClickListener(open)
+            line.setOnClickListener(if (any) open else null)
+            // The browser's own click listener on the next item makes the line clickable again.
+            line.isClickable = any
+            if (!any && line.alpha != OFF) { line.alpha = OFF; faded = line }
             // The browser's own takes the clicks of a mouse before the one above.
             line.setOnTouchListener(null)
         }
@@ -321,6 +335,7 @@ class Assistant(private val activity: Activity) {
             .apply { setMargins(look.dp(left), look.dp(top), look.dp(right), look.dp(bottom)) }
 
     private companion object {
+        const val OFF = .38f
         const val BACK = "M20,12H5M11,5l-7,7l7,7"
         const val NEXT = "M9,5l7,7l-7,7"
         const val DOTS = "M12,5h.01M12,12h.01M12,19h.01"

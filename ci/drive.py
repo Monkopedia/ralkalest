@@ -177,18 +177,25 @@ if "links" in only:
     links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("links-home")
 if "app" in only:
-    # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person chooses. There's no AI app here, so the list has every app.
+    # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
+    # chooses. There's no AI app here, so they're off until settings choose another app.
     print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
-    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
-    first = tap("Choose an AI app"); time.sleep(3); shot("app-1-picker")
-    listed = ui("Which app should this button open?"); rows.append(("assistant", "first tap asks which app", "pass" if first and listed else "FAIL", 0, str(first)))
-    tap("Clock"); time.sleep(3); now = ui("Open Clock"); shot("app-2-chosen"); rows.append(("assistant", "button carries the app", "pass" if now else "FAIL", 0, str(now)))
+    front = lambda: (sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"), time.sleep(4))
+    front(); w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+    node = lambda text: next((n for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")) if text in n), "")
+    off = ui("No AI app installed"); n = node("No AI app installed"); shot("app-1-off"); rows.append(("assistant", "button is off without an AI app", "pass" if off and 'enabled="false"' in n else "FAIL", 0, n[:200]))
+    tap("No AI app installed"); time.sleep(3); rows.append(("assistant", "and does nothing", "pass" if ui("Customize and control") and not node("Which app should") else "FAIL", 0, ""))
+    tap("Customize and control"); time.sleep(2); ui("No AI app installed"); x = sh("cat /sdcard/u.xml"); shot("app-2-menu-off")
+    rows.append(("assistant", "menu is off too", "pass" if "app_menu_list" in x and "No AI app installed" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
+    sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); tap("Settings"); time.sleep(4)
+    tap("Assistant button"); time.sleep(3); shot("app-3-picker"); rows.append(("assistant", "settings offer every app", "pass" if ui("Which app should this button open?") else "FAIL", 0, ""))
+    tap("Clock"); time.sleep(3); rows.append(("assistant", "settings show the choice", "pass" if ui("Opens Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(3)
+    now = ui("Open Clock"); shot("app-4-chosen"); rows.append(("assistant", "button carries the app", "pass" if now and 'enabled="true"' in node("Open Clock") else "FAIL", 0, str(now)))
     tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "button opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
-    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
-    tap("Customize and control"); time.sleep(2); ui("Open Clock"); x = sh("cat /sdcard/u.xml"); shot("app-3-menu")
+    front(); tap("Customize and control"); time.sleep(2); ui("Open Clock"); x = sh("cat /sdcard/u.xml"); shot("app-5-menu")
     rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Clock" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
     tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
-    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    front()
 if "settings" in only:
     # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
     print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)

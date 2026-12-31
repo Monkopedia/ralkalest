@@ -44,9 +44,12 @@ press described: "Yes, that selector looks fine".
 "Ask Gemini" in the browser's menu does the same as the button: "should this also change to the AI you picked, like the
 button does?" was answered "Yes probably". The picker is also to be in settings; keeping the long press as well: "I guess".
 
-**Not asked:** If none of the known AI apps is installed, the picker starts with every app. Until an app is chosen, the
-menu says "Choose an AI app". A note in the picker, which was in the drawing, says that this is only the app the button
-opens, and that the AI that can use the tabs is the one linked in Rouse Context.
+**No known AI app installed:** the button is off, and so is its line in the menu. Jason: "if none of the AI apps we know
+are installed, we should just disable the button". Settings can still choose any other app, which turns it on.
+
+**Not asked:** Until an app is chosen, the menu says "Choose an AI app", or "No AI app installed" when it's off. A note in
+the picker, which was in the drawing, says that this is only the app the button opens, and that the AI that can use the
+tabs is the one linked in Rouse Context.
 
 **Cost:** The list of known apps is kept by hand, so a new one is under "Another app" until it's added.
 
