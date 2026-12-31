@@ -151,6 +151,8 @@ class TurnBar private constructor(private val activity: Activity) : Application.
                 setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
                 setDimAmount(.6f)
                 setTitle("Your AI needs you")
+                // The name the system lists the window under, which the tests look for.
+                attributes = attributes.apply { title = "Your AI needs you" }
                 val room = Rect().also(content::getWindowVisibleDisplayFrame)
                 setLayout(minOf(room.width() - look.dp(48), look.dp(420)), wrap)
             }
