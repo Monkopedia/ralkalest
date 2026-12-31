@@ -119,7 +119,7 @@ class Logos(private val ours: (ByteArray) -> ByteArray? = ::ourPicture) {
     }
 }
 
-private fun ourPicture(bytes: ByteArray): ByteArray? = PICTURES[fingerprint(bytes)]?.let { art("$it.png") }
+private fun ourPicture(bytes: ByteArray): ByteArray? = PICTURES[fingerprint(bytes)]?.let { art("icon/$it.png") }
 
 private fun fingerprint(bytes: ByteArray) =
     MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
@@ -143,7 +143,7 @@ internal fun animate(file: ByteArray, logo: Animation): ByteArray {
     for (g in groups) g.put("layers", JSONArray(objects(g.getJSONArray("layers")).filter { it.optString("nm") !in logo.parts }))
     // The pictures it was made of aren't used any more.
     val used = groups.flatMap { g -> objects(g.getJSONArray("layers")).map { it.optString("refId") } }
-    val picture = "data:image/png;base64," + Base64.getEncoder().encodeToString(art("disc-${SIZE.toInt()}.png"))
+    val picture = "data:image/png;base64," + Base64.getEncoder().encodeToString(art("icon/disc-${SIZE.toInt()}.png"))
     val kept = objects(assets).filter { it.has("layers") || it.getString("id") in used }
     all.put("assets", JSONArray(kept + JSONObject().put("id", "ralkalest").put("w", SIZE.toInt()).put("h", SIZE.toInt()).put("u", "").put("p", picture).put("e", 1)))
     return all.toString().toByteArray()
@@ -178,7 +178,7 @@ private fun redraw(name: String, bytes: ByteArray, logo: Drawing): ByteArray {
 
 /** Our outline moved to where [logo] is: the three blades, then the ring. It's drawn around 45, 45 with radius 18. */
 private fun shape(logo: Drawing): Pair<String, String> {
-    val moved = Regex("([\\d.]+),([\\d.]+)").replace(String(art("outline.txt")).trim()) {
+    val moved = Regex("([\\d.]+),([\\d.]+)").replace(String(art("icon/outline.txt")).trim()) {
         val (x, y) = it.destructured
         "%.3f,%.3f".format(java.util.Locale.ROOT, logo.x + (x.toDouble() - 45) / 18 * logo.radius, logo.y + (y.toDouble() - 45) / 18 * logo.radius)
     }

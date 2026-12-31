@@ -14,19 +14,45 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 
 **Decision:** Where Chromium's texts call the browser "Chrome", "Google Chrome" or "Chromium", they say "Ralkalest".
 
-**Approved by:** Jason, in session: "A bunch of places still say chrome".
+**Asked for by:** Jason, in session: "A bunch of places still say chrome". That named the problem; the choices below are
+still to be confirmed.
 
 **Context:** Only the app's label and logos had been changed. Settings, menus, dialogs and the browser's own pages still
 had the old names.
 
 **Not asked:** what keeps its name. That's credits ("The Chromium Authors", "the Chromium open source project"), Google's
 terms, addresses such as `chrome://version`, and other products such as ChromeOS, the Chrome Web Store, Chrome
-Enterprise and DevTools.
+Enterprise and DevTools. Where Google itself recommends Chrome, that stays too. Also not asked: the files the browser
+makes for screenshots and QR codes are named `ralkalest_screenshot_…` and `ralkalest_qrcode_…`.
 
 **Turned down:** nothing.
 
 **Cost:** Some texts describe Google services that this build doesn't have, and now do so under our name. The name is
 swapped word for word, so a new Chromium can bring a sentence that reads oddly.
+
+## December 31, 2026: A bar and a dialog while it's the person's turn
+
+**Decision:** When the person comes to a tab that waits for them, a dialog titled "Your AI needs you" shows the AI's
+message, with "OK" and "Hand back without doing it". While they're on that tab, a bar at the bottom says "Your turn",
+opens the message again, and has a "Hand back" button. It's in the aluminium theme.
+
+**Approved by:** Jason, in session. They asked for it: "For the instructions I think a dialog that shows when the tab is
+opened" and "When a tab is in your queue from ai, we should have a snack bar at the bottom for showing that state and a
+button for hand back control". They then saw it drawn, and answered "Yes to all" to a list with "Can I build the tab and
+hand-back screens".
+
+**Context:** The only way to hand a tab back was a button on the notification.
+
+**Turned down:** showing the message anywhere else in the browser. Of the list of tabs that need the person, Jason said
+"feels like it won't fit, we should hold it for the dialog".
+
+**Not asked:** The bar hides while the keyboard is up, since it would cover the page's fields. After handing back, the
+person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf. Leaving the app or the tab puts the dialog away, and it comes back on return
+until it has been answered.
+
+**Cost:** Someone already on the tab gets the dialog over the page they're reading.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
 
 ## December 31, 2026: Our icon inside the app too
 

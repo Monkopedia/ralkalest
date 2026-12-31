@@ -8,13 +8,13 @@ import java.nio.ByteOrder
 // The browser's own name in its texts. Chromium keeps them in two places: Android's resource table, and
 // one .pak file for each language, for pages of its own and what its library shows.
 
-// Credits, Google's terms and other products keep their names. ChromeOS, Chromebook and Chromecast are
+// Credits, Google's terms, what Google recommends and other products keep their names. ChromeOS, Chromebook and Chromecast are
 // single words, so they never match.
 private val OTHERS = listOf(
     "Authors", "Projects", "(?:</a>)? open source", "OS\\b", "Web ?[Ss]tore", "Enterprise", "DevTools", "Browser Cloud Management",
-    "for iOS", "Terms", "(?:&|and) Chrome ?OS [Aa]dditional Terms", "(?:versions? )?\\d",
+    "for iOS", "for Testing", "Terms", "(?:&|and) Chrome ?OS [Aa]dditional Terms", "(?:versions? )?\\d",
 ).joinToString("|") { if (it.startsWith("(?:</a>)")) it else " $it" }
-private val OWN = Regex("(?<![A-Za-z_])(?:Google )?Chrom(?:e|ium)\\b(?!$OTHERS|['’]s Terms)")
+private val OWN = Regex("(?<![A-Za-z_]|recommends )(?:Google )?Chrom(?:e|ium)\\b(?!$OTHERS|['’]s Terms)")
 private val FILES = Regex("^chrome_(?=screenshot_|qrcode_)")
 
 fun ownName(text: String, name: String): String = text.replace(OWN, Regex.escapeReplacement(name)).replace(FILES, Regex.escapeReplacement(name.lowercase() + "_"))
@@ -30,6 +30,7 @@ fun nameTexts(table: TableBlock, name: String): Int {
         item.set(new)
         changed++
     }
+    check(changed > 0) { "no text in the table names the browser; see Names.kt" }
     return changed
 }
 

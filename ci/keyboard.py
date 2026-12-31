@@ -72,6 +72,10 @@ def shade(text):
 def show(message):
     """What the notification's tap does. Only root may start the activity itself; on a phone it takes the real tap."""
     say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")) if ROOT else shade(message)
+def answer():
+    """Puts away the dialog over the page. By Back, since uiautomator may leave Chromium's accessibility on."""
+    there = "Your AI needs you" in sh("dumpsys window | grep mCurrentFocus"); say("   dialog:", there)
+    if there: sh("input keyevent BACK"); time.sleep(1.5)
 def give_back():
     if ROOT: sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
     else: shade("Give back to Claude"); sh("cmd statusbar collapse")
@@ -81,11 +85,11 @@ def notification():
 def first_turn():
     """A whole turn that was already given back, with the browser left showing."""
     r = threading.Thread(target=lambda: tool("your_turn", message="Look")); r.start(); time.sleep(3)
-    show("Look"); time.sleep(5); shot("first-turn")
+    show("Look"); time.sleep(5); answer(); shot("first-turn")
     give_back(); r.join()
 def turn(case, field=FIELD, real=False):
     r = []; th = threading.Thread(target=lambda: r.append(tool("your_turn", message="Sign in"))); th.start(); time.sleep(3)
-    notification() if real else show("Sign in"); time.sleep(6)
+    notification() if real else show("Sign in"); time.sleep(6); answer()
     if P not in sh("dumpsys window | grep mCurrentFocus"): raise RuntimeError("the browser didn't come to the front, so there's no field to tap")
     tries(case, field); th.join()
     give_back(); time.sleep(1); tool("your_turn")
@@ -150,13 +154,13 @@ def procs(): say("   process:", re.sub(r"\s+", " ", sh(f"dumpsys activity proces
 def _(c):
     # Rouse lets go of the service when it's idle, and Android may freeze the browser until the notification is tapped.
     home(); tool("open", url=url(c, True)); tool("your_turn", message="Sign in"); sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(90); procs()
-    notification(); time.sleep(6); tries(c); give_back()
+    notification(); time.sleep(6); answer(); tries(c); give_back()
 @case("slow-replay")
 def _(c):
     home(); tool("open", url="https://example.com"); tool("read"); first_turn(); time.sleep(20); sh("am start -a android.settings.SETTINGS")
     sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(100); procs()
     tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); tool("your_turn", message="Sign in"); time.sleep(1)
-    notification(); time.sleep(6); tries(c, GOOGLE); give_back()
+    notification(); time.sleep(6); answer(); tries(c, GOOGLE); give_back()
 @case("bg-google")
 def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, GOOGLE)
 @case("person-google")

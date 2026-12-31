@@ -110,6 +110,8 @@ if "turn" in only:
     sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-1-notification")
     tapped = tap("Fill in the note"); time.sleep(5); shot("turn-2-opened")
     top = state_line(); rows.append(("your turn", "notification opens browser", "pass" if tapped and "ChromeTabbedActivity" in top else "FAIL", 0, top[:160]))
+    told = ui("Fill in the note"); rows.append(("your turn", "dialog shows the message", "pass" if told and "Hand back without doing it" in sh("cat /sdcard/u.xml") else "FAIL", 0, ""))
+    tap("OK"); time.sleep(2); bar = ui("Hand back"); shot("turn-2-bar"); rows.append(("your turn", "bar shows", "pass" if bar and ui("Your turn") else "FAIL", 0, str(bar)))
     p = ui("Note")
     x = sh("cat /sdcard/u.xml"); box = [n for n in re.findall(r"<node [^>]*>", x) if "EditText" in n and "url_bar" not in n]
     # uiautomator doesn't always see into the page. The field is in the same place each time; NOTE says where on other screens.
@@ -126,6 +128,31 @@ if "turn" in only:
     sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
+    # And once more with the buttons in the browser itself.
+    sh("input keyevent BACK") if "mInputShown=true" in sh("dumpsys input_method") else None
+    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Once more"))); th.start(); time.sleep(3)
+    tap("OK"); time.sleep(2); tap("Hand back"); th.join()
+    rows.append(("your turn", "hand back on the bar", "pass" if "handed it back. Read" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
+    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="And again"))); th.start(); time.sleep(3)
+    tap("Hand back without"); th.join()
+    rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
+    # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
+    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    for _ in range(2):
+        # Some builds have a button for it, others only the menu.
+        if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
+        time.sleep(3)
+    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Look at the note"))); th.start(); time.sleep(3)
+    away = ui("Hand back"); rows.append(("your turn", "no bar on a new tab page", "FAIL" if away else "pass", 0, str(away)))
+    sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Look at the note"); time.sleep(5); tap("OK"); time.sleep(1); sh("cmd uimode night yes"); time.sleep(8)
+    import urllib.request
+    print("tabs, in the browser's order:", [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))], flush=True)
+    # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
+    if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
+    bar = ui("Hand back"); shot("turn-5-rebuilt"); rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, str(bar)))
+    # The other way too, or everything after this fails for being the person's turn.
+    if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse")
+    th.join(); sh("cmd uimode night no"); time.sleep(3)
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state

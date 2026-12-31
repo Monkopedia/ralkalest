@@ -202,6 +202,18 @@ class Browser(
         look()?.let { http.request("/json/activate/${it.tabs.last().id}") } != null
     }
 
+    /** Whether Claude's tab is the one the person is looking at, given that the browser shows a tab at all. */
+    suspend fun showing(): Boolean = withContext(Dispatchers.IO) {
+        val mine = look()?.tabs?.last()?.id ?: return@withContext false
+        // Chromium lists the tab that was showing last first. But when Android rebuilds the window, it makes new
+        // tab pages anew, and those then come first without being seen. So behind only those, the tab itself is asked.
+        val ahead = pages().takeWhile { it.str("id") != mine }
+        ahead.isEmpty() || ahead.all { it.str("url")?.startsWith("chrome-native:") == true } && attach(mine).use { s ->
+            s.tryCall("Runtime.evaluate", 2_000) { put("expression", "document.visibilityState"); put("returnByValue", true) }
+                ?.obj("result")?.str("value") == "visible"
+        }
+    }
+
     /** Detaches from the tab, so during the person's turn it's an ordinary tab. The next call attaches again. */
     suspend fun letGo() = lock.withLock {
         session?.close()
