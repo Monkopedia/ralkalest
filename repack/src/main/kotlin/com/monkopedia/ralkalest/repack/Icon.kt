@@ -13,6 +13,9 @@ import java.io.ByteArrayOutputStream
 private const val ICON = 0x01010002
 private const val ROUND_ICON = 0x0101052c
 private const val DRAWABLE = 0x01010199
+private const val VIEWPORT_WIDTH = 0x01010402
+private const val VIEWPORT_HEIGHT = 0x01010403
+private const val FILL_COLOR = 0x01010404
 private const val PATH_DATA = 0x01010405
 private val DENSITIES = mapOf(160 to "mdpi", 240 to "hdpi", 320 to "xhdpi", 480 to "xxhdpi", 640 to "xxxhdpi")
 
@@ -49,17 +52,24 @@ fun newIcon(table: TableBlock, manifest: AndroidManifestBlock, file: (String) ->
     return new
 }
 
-/** Keeps the size and colour of the first path in a vector picture, and puts our shape in it. */
+/** Our shape in place of everything in a vector picture. Groups go too, since some builds scale their logo with one. */
 private fun outline(bytes: ByteArray): ByteArray {
-    val vector = xml(bytes)
-    val paths = vector.documentElement.descendants().filter { it.name == "path" }.toList()
-    paths.first().searchAttributeByResourceId(PATH_DATA).setValueAsString(String(art("outline.txt")).trim())
-    paths.drop(1).forEach { it.removeSelf() }
-    return vector.toBytes()
+    val picture = xml(bytes)
+    val vector = picture.documentElement
+    check(vector.name == "vector") { "the one-colour icon isn't a vector picture" }
+    // The size our shape was drawn for.
+    for ((name, id) in listOf("viewportWidth" to VIEWPORT_WIDTH, "viewportHeight" to VIEWPORT_HEIGHT)) {
+        vector.getOrCreateAndroidAttribute(name, id).setTypeAndData(ValueType.FLOAT, 90f.toRawBits())
+    }
+    vector.elements.asSequence().toList().forEach { it.removeSelf() }
+    vector.newElement("path").run {
+        createAndroidAttribute("fillColor", FILL_COLOR).setTypeAndData(ValueType.COLOR_ARGB8, 0xff000000.toInt())
+        createAndroidAttribute("pathData", PATH_DATA).setValueAsString(String(art("outline.txt")).trim())
+    }
+    return picture.toBytes()
 }
 
 private fun art(name: String) = checkNotNull(object {}.javaClass.getResourceAsStream("/icon/$name")) { "no picture $name" }.use { it.readBytes() }
 private fun xml(bytes: ByteArray) = ResXmlDocument().apply { readBytes(ByteArrayInputStream(bytes)) }
 private fun ResXmlDocument.toBytes(): ByteArray { refreshFull(); return ByteArrayOutputStream().also { writeBytes(it) }.toByteArray() }
 private fun ResXmlElement.elements(name: String): List<ResXmlElement> = getElements(name).asSequence().toList()
-private fun ResXmlElement.descendants(): Sequence<ResXmlElement> = elements.asSequence().flatMap { sequenceOf(it) + it.descendants() }

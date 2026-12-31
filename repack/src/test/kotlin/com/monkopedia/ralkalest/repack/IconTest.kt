@@ -22,7 +22,11 @@ class IconTest {
     private fun bytes(doc: ResXmlDocument): ByteArray { doc.refreshFull(); return ByteArrayOutputStream().also { doc.writeBytes(it) }.toByteArray() }
 
     private val flat = bytes(ResXmlDocument().apply {
-        newElement("vector").newElement("group").run {
+        val vector = newElement("vector")
+        for (id in listOf(0x01010402, 0x01010403)) vector.createAndroidAttribute("viewport", id).setTypeAndData(ValueType.FLOAT, 24f.toRawBits())
+        // As Cromite does: big paths, shrunk by the group around them.
+        vector.newElement("group").run {
+            for (id in listOf(0x01010324, 0x01010325)) createAndroidAttribute("scale", id).setTypeAndData(ValueType.FLOAT, .1f.toRawBits())
             for (d in listOf("M0,0h1", "M1,1h1", "M2,2h1")) newElement("path").createAndroidAttribute("pathData", 0x01010405).setValueAsString(d)
         }
     })
@@ -58,8 +62,11 @@ class IconTest {
 
     @Test fun `leaves nothing of the old shape in the one-colour version`() {
         listOf("layered_app_icon", "layered_app_icon_background", "app_icon").forEach(::pictures)
-        val paths = xml(icon().getValue("res/flat.xml")).documentElement.getElement("group").getElements("path").asSequence().toList()
-        assertTrue(paths.single().searchAttributeByResourceId(0x01010405).valueAsString.length > 1_000)
+        val vector = xml(icon().getValue("res/flat.xml")).documentElement
+        val path = vector.elements.asSequence().single()
+        assertEquals("path", path.name, "nothing around it that could move or shrink it")
+        assertTrue(path.searchAttributeByResourceId(0x01010405).valueAsString.length > 1_000)
+        for (id in listOf(0x01010402, 0x01010403)) assertEquals(90f, Float.fromBits(vector.searchAttributeByResourceId(id).data))
     }
 
     @Test fun `stops when Chromium's icon isn't where it was`() {
