@@ -47,14 +47,17 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
 
     private suspend fun yourTurn(message: String?): String {
         if (turn.asked == null) {
-            if (message == null) return "It's already Claude's turn."
+            if (message == null) return if (turn.declined) "It's Claude's turn. The person handed the tab back without doing it." else "It's already Claude's turn."
             if (!browser.hasTab()) throw CdpException("no page is open to hand over; use open first")
             turn.give(message)
             browser.letGo()
             askPerson(message)?.let { turn.handBack(); throw CdpException(it) }
         }
-        return if (turn.awaitHandBack(WAIT_MS)) "They handed it back. Read the page again, since it may have changed."
-        else "Still their turn. Call your_turn again without a message to keep waiting."
+        return when {
+            !turn.awaitHandBack(WAIT_MS) -> "Still their turn. Call your_turn again without a message to keep waiting."
+            turn.declined -> "They handed it back without doing it. Don't ask for the same thing again right away."
+            else -> "They handed it back. Read the page again, since it may have changed."
+        }
     }
 
     private fun Server.tool(

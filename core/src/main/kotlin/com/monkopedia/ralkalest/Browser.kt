@@ -202,6 +202,12 @@ class Browser(
         look()?.let { http.request("/json/activate/${it.tabs.last().id}") } != null
     }
 
+    /** Whether Claude's tab is the one the person is looking at, given that the browser shows a tab at all. */
+    suspend fun showing(): Boolean = withContext(Dispatchers.IO) {
+        // Chromium lists the tab that was showing last first.
+        look()?.tabs?.last()?.id?.let { it == pages().firstOrNull()?.str("id") } == true
+    }
+
     /** Detaches from the tab, so during the person's turn it's an ordinary tab. The next call attaches again. */
     suspend fun letGo() = lock.withLock {
         session?.close()

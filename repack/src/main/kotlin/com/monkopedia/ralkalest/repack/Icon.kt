@@ -30,7 +30,7 @@ fun newIcon(table: TableBlock, manifest: AndroidManifestBlock, file: (String) ->
     fun picture(name: String, ours: String): Int {
         val pkg = table.listPackages().first()
         val id = checkNotNull(pkg.getResource("mipmap", name)) { "this Chromium has no picture $name" }.resourceId
-        files(id).forEach { (density, path) -> new[path] = art("$ours-${checkNotNull(DENSITIES[density]) { "$name has a size for density $density" }}.webp") }
+        files(id).forEach { (density, path) -> new[path] = drawn("$ours-${checkNotNull(DENSITIES[density]) { "$name has a size for density $density" }}.webp") }
         return id
     }
     val front = picture("layered_app_icon", "foreground")
@@ -64,12 +64,14 @@ private fun outline(bytes: ByteArray): ByteArray {
     vector.elements.asSequence().toList().forEach { it.removeSelf() }
     vector.newElement("path").run {
         createAndroidAttribute("fillColor", FILL_COLOR).setTypeAndData(ValueType.COLOR_ARGB8, 0xff000000.toInt())
-        createAndroidAttribute("pathData", PATH_DATA).setValueAsString(String(art("outline.txt")).trim())
+        createAndroidAttribute("pathData", PATH_DATA).setValueAsString(String(drawn("outline.txt")).trim())
     }
     return picture.toBytes()
 }
 
-private fun art(name: String) = checkNotNull(object {}.javaClass.getResourceAsStream("/icon/$name")) { "no picture $name" }.use { it.readBytes() }
+private fun drawn(name: String) = art("icon/$name")
+
+internal fun art(name: String) = checkNotNull(object {}.javaClass.getResourceAsStream("/$name")) { "no picture $name" }.use { it.readBytes() }
 private fun xml(bytes: ByteArray) = ResXmlDocument().apply { readBytes(ByteArrayInputStream(bytes)) }
 private fun ResXmlDocument.toBytes(): ByteArray { refreshFull(); return ByteArrayOutputStream().also { writeBytes(it) }.toByteArray() }
 private fun ResXmlElement.elements(name: String): List<ResXmlElement> = getElements(name).asSequence().toList()

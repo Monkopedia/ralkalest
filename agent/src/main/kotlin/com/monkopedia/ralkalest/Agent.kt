@@ -91,8 +91,8 @@ class Agent private constructor(private val app: Context) {
         return null
     }
 
-    fun handBack() {
-        turn.handBack()
+    fun handBack(undone: Boolean = false) {
+        turn.handBack(undone)
         app.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
     }
 

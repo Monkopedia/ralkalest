@@ -46,11 +46,15 @@ fun main(args: Array<String>) {
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }
+            for (name in LOOK) out.add("assets/ralkalest/look/$name", art("look/$name"), ZipEntry.DEFLATED)
             println("page texts: dropped $texts languages")
             println("boot dex is ${dexName(dexCount + 1)}; agent dex: ${agent.joinToString { "${it.name} ${it.length()}" }}; harness: $harness")
         }
     }
 }
+
+/** The theme's pictures and font, for the screens we add. */
+private val LOOK = listOf("menuq-d.jpg", "menuq-l.jpg", "teal.jpg", "Sora.ttf", "Sora-OFL.txt")
 
 private fun dexName(n: Int) = if (n == 1) "classes.dex" else "classes$n.dex"
 

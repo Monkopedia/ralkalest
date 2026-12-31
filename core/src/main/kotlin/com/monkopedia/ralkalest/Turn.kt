@@ -1,21 +1,38 @@
 package com.monkopedia.ralkalest
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Whose turn it is. Lives as long as the browser process, so it outlasts Rouse unbinding the service. */
 class Turn {
-    private val request = MutableStateFlow<String?>(null)
-
-    /** What the person was asked to do, or null when it's Claude's turn. */
-    val asked: String? get() = request.value
-
-    fun give(message: String) {
-        request.value = message
+    /** What the person was asked to do. Each one is a new object, even with the same words. */
+    class Request(val message: String) {
+        /** Whether the person has been shown the message in the browser. */
+        @Volatile var told = false
     }
 
-    fun handBack() {
+    private val request = MutableStateFlow<Request?>(null)
+
+    /** The person's turn, or null when it's Claude's. */
+    val current: StateFlow<Request?> = request.asStateFlow()
+
+    /** What the person was asked to do, or null when it's Claude's turn. */
+    val asked: String? get() = request.value?.message
+
+    /** Whether the last turn ended with the person saying they didn't do it. */
+    @Volatile var declined = false
+        private set
+
+    fun give(message: String) {
+        declined = false
+        request.value = Request(message)
+    }
+
+    fun handBack(undone: Boolean = false) {
+        declined = undone
         request.value = null
     }
 
