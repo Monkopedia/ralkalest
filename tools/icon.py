@@ -17,8 +17,11 @@ M, ZOOM = N * AA, 1.22                           # the disc has radius 1
 HOLE, RH, CHAMFER = (.24, .20), .22, .10         # the hole: where, how wide, and its sloping rim
 RI, BLADES, TWIST, START = RH + CHAMFER, 3, 1.25, np.radians(20)
 AL, TEAL = np.array([.90, .925, .95]), np.array([.045, .60, .545])
-DISCS, FLATS = (16, 24, 32, 64, 128, 130, 194, 256, 260, 390), (24, 36, 48, 72)  # the sizes Chromium has its logo in
-WORDS = dict(small=((97, 22), "#3C4043"), large=((171, 32), "#5F6368"))         # and those with its name, on light
+# The sizes Chromium has its logo in, and those with its name.
+DISCS, FLATS = (16, 24, 32, 64, 128, 130, 194, 256, 260, 390), dict(flat=("#26A69A", (24, 36, 48, 72)), grey=("#3C4043", (16, 24, 32, 48)))
+WORDS = [(97 * s, 22 * s, *on) for s in (1, 2) for on in (("light", "#3C4043"), ("dark", "#FFFFFF"))] + \
+        [(171 * s, 32 * s, *on) for s in (1, 2) for on in (("light", "#5F6368"), ("dark", "#FFFFFF"))] + \
+        [(w, h, "light", "#5F6368") for w, h in ((103, 21), (155, 32), (206, 42), (309, 63))]
 DENSITIES = dict(mdpi=1, hdpi=1.5, xhdpi=2, xxhdpi=3, xxxhdpi=4)
 
 
@@ -161,19 +164,16 @@ if __name__ == "__main__":
     half = round(N / ZOOM / 2) + 1; bare = bare.crop((N // 2 - half, N // 2 - half, N // 2 + half, N // 2 + half)).convert("RGBa")
     disc_at = lambda size: bare.resize((size, size), Image.LANCZOS).convert("RGBA")
     for size in DISCS: disc_at(size).save(to / f"disc-{size}.png", optimize=True)
-    for size in FLATS:
-        big = Image.new("L", (size * 16, size * 16)); half = size * 8
-        for part in outline(half, half, half * 5 / 6).split("Z")[:-1]:
-            one = Image.new("L", big.size); ImageDraw.Draw(one).polygon([tuple(map(float, p.split(","))) for p in part[1:].split("L")], fill=255)
-            big = ImageChops.difference(big, one)    # the ring's inside is a part of its own
-        flat = Image.new("RGBA", (size, size), "#26A69A"); flat.putalpha(big.resize((size, size), Image.LANCZOS)); flat.save(to / f"flat-{size}.png", optimize=True)
-    if len(sys.argv) > 2:
-        for name, ((w, h), ink) in WORDS.items():
-            for scale in (1, 2):
-                for theme, fill in (("light", ink), ("dark", "#FFFFFF")):
-                    W, H, over = w * scale, h * scale, 4; side = round(H * .92); left = side + round(H * .22)
-                    font = ImageFont.truetype(sys.argv[2], 100); font.set_variation_by_axes([600])
-                    font = font.font_variant(size=100 * (W - left - 1) * over / font.getlength("Ralkalest")); font.set_variation_by_axes([600])
-                    text = Image.new("L", (W * over, H * over)); ImageDraw.Draw(text).text((left * over, H * over * .5), "Ralkalest", 255, font, "lm")
-                    word = Image.new("RGBA", (W, H), fill); word.putalpha(text.resize((W, H), Image.LANCZOS)); word.alpha_composite(disc_at(side), (0, (H - side) // 2))
-                    word.save(to / f"name-{W}-{theme}.png", optimize=True)
+    for name, (ink, sizes) in FLATS.items():
+        for size in sizes:
+            big = Image.new("L", (size * 16, size * 16)); half = size * 8
+            for part in outline(half, half, half * 5 / 6).split("Z")[:-1]:
+                one = Image.new("L", big.size); ImageDraw.Draw(one).polygon([tuple(map(float, p.split(","))) for p in part[1:].split("L")], fill=255)
+                big = ImageChops.difference(big, one)    # the ring's inside is a part of its own
+            flat = Image.new("RGBA", (size, size), ink); flat.putalpha(big.resize((size, size), Image.LANCZOS)); flat.save(to / f"{name}-{size}.png", optimize=True)
+    for W, H, on, ink in WORDS if len(sys.argv) > 2 else ():
+        side, over = round(H * .92), 4; left = side + round(H * .22); font = ImageFont.truetype(sys.argv[2], 100); font.set_variation_by_axes([600])
+        font = font.font_variant(size=100 * (W - left - 1) * over / font.getlength("Ralkalest")); font.set_variation_by_axes([600])
+        text = Image.new("L", (W * over, H * over)); ImageDraw.Draw(text).text((left * over, H * over * .5), "Ralkalest", 255, font, "lm")
+        word = Image.new("RGBA", (W, H), ink); word.putalpha(text.resize((W, H), Image.LANCZOS)); word.alpha_composite(disc_at(side), (0, (H - side) // 2))
+        word.save(to / f"name-{W}-{on}.png", optimize=True)

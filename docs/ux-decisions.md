@@ -18,14 +18,16 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 
 **Approved by:** Jason, in session. The question was "Replace the smaller Chromium logos inside the app with your icon?",
 with a yes suggested before a release on F-Droid. The answer to it and others on the list: "Otherwise yes to anything I
-didn't mention". The question didn't mention the browser's own pages or the name next to the logo.
+didn't mention". The question didn't mention the browser's own pages. The lettering of the name (Sora, semi-bold) wasn't
+part of it, and is waiting for its own yes.
 
 **Context:** The launcher icon had been replaced, but the logo was still in the app. It's Google's trademark.
 
 **Turned down:** leaving them.
 
 **Cost:** They're found by their shape and by fingerprint, so a new Chromium that draws them anew stops the build until
-they're looked at. Texts still say "Chromium" in places.
+they're looked at. Texts still say "Chromium" in places, and
+the logo is still in the pictures of the developer tools and in one of the browser's web page drawings.
 
 **See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
 

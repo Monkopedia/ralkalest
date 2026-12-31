@@ -52,14 +52,24 @@ class LogosTest {
             assertSame(bytes, logos.replace(name, bytes))
     }
 
-    @Test fun `writes the web pages' files back as they were`() {
-        val files = listOf("one", "", "three").map { it.toByteArray() }
-        // Two ids share a file by the table after the main one.
-        val head = ByteBuffer.allocate(12 + 4 * 6 + 4).order(ByteOrder.LITTLE_ENDIAN).putInt(5).putInt(1).putShort(3).putShort(1)
-        files.runningFold(head.capacity()) { at, f -> at + f.size }.forEachIndexed { i, at -> head.putShort((i * 10).toShort()).putInt(at) }
-        val pak = head.putShort(99).putShort(2).array() + files.reduce { a, b -> a + b }
+    /** Files of the web pages, with a table that lets two ids share a file. */
+    private fun pak(vararg files: ByteArray): ByteArray {
+        val head = ByteBuffer.allocate(12 + (files.size + 1) * 6 + 4).order(ByteOrder.LITTLE_ENDIAN).putInt(5).putInt(1).putShort(files.size.toShort()).putShort(1)
+        files.toList().runningFold(head.capacity()) { at, f -> at + f.size }.forEachIndexed { i, at -> head.putShort((i * 10).toShort()).putInt(at) }
+        return head.putShort(99).putShort(2).array() + files.reduce { a, b -> a + b }
+    }
+
+    @Test fun `puts a picture among the web pages' files and moves the ones after it`() {
+        val (one, logo, three) = listOf("one", "Chromium's logo", "three").map { it.toByteArray() }
+        val ours = ByteArray(40) { it.toByte() }
+        val new = Logos { if (it.contentEquals(logo)) ours else null }.replace("assets/resources.pak+4+", pak(one, logo, three))
+        assertContentEquals(pak(one, ours, three), new)
+    }
+
+    @Test fun `leaves the web pages' files as they were without a logo`() {
+        val pak = pak("one".toByteArray(), ByteArray(0), "three".toByteArray())
         assertContentEquals(pak, logos.replace("assets/resources.pak+4+", pak))
     }
 
-    @Test fun `stops when there's no logo to be found`() { assertFails { logos.check() } }
+    @Test fun `stops a phone build when a logo is missing`() { logos.check(phone = false); assertFails { logos.check(phone = true) } }
 }

@@ -19,9 +19,23 @@ private val DRAWINGS = listOf(
     Drawing(480.0, 480.0, 400.0, true, "M367,596Q414,643 480,643"),
     Drawing(12.0, 12.0, 10.0, true, "M12,12m-4,0a4,4 0,1 1,8 0", "M12,18c-2.22,0 -4.16", "M12,6h7.99C18.16,3.58", "M21.16,8h-4.7C17.42"),
     Drawing(12.0, 12.0, 10.0, true, "M9.18,14.9q1.18,1.17 2.82"),
+    Drawing(12.0, 12.0, 9.0, true, "M6.919,10.699C7.207,9.57", "M20.174,8.25H15.671", "M13.416,17.051C12.295", "M12,15.75C14.071,15.75"),
     Drawing(12.0, 12.0, 12.0, false, "M12,17.995C15.314,17.995", "M17.196,15L12.005,23.99", "M6.804,15L1.613,6.01", "M12,16.75C14.623,16.75", "M12,6H22.381C21.33"),
     Drawing(15.97, 15.25, 8.0, false, "M15.9683 19.2531C18.1774", "M12.5044 17.2539L9.04085", "M19.4323 17.2538L15.9687", "M15.9684 18.4206C17.7173", "M15.9682 11.2539H22.8953"),
-    // In the middle of an illustration.
+    // On a tile, and in the middle of illustrations.
+    Drawing(20.0, 20.0, 10.0, true, "M16,20.075C16,21.175 16.392"),
+    Drawing(31.0, 31.0, 14.17, true, "M25.333,31.106C25.333,32.665"),
+    Drawing(36.0, 36.0, 12.0, true, "M29.226,34.265C29.61,32.76", "M46.898,31H40.895C42.007", "M37.889,42.735C36.393", "M36,41C38.761,41 41,38.761"),
+    Drawing(65.0, 65.0, 16.0, true, "M56.798 62.83C57.2813", "M67.1971 73.2332C65.3916", "M71.02 59.03C72.3408", "M65 71.0303C68.3137"),
+    Drawing(
+        100.65, 50.78, 26.38, false, "M77.8086,37.5884L81.4486", "M100.649,77.1598L108.439", "M123.498,37.5881H100.658", "M100.649,63.9698C107.934",
+        "M100.649,61.4903C106.564", "M127.029,50.7795C126.959", "M127.03,50.7802C127.03,39.1502",
+    ),
+    Drawing(81.5, 74.5, 19.6, false, "M81.5,84.3C86.91,84.3", "M81.5,64.7H98.47C96.75", "M81.5,82.26C85.78", "M89.99,79.4L81.5,94.1", "M73.01,79.4L64.53,64.7"),
+    Drawing(200.22, 148.89, 29.9, false, "M200.22,163.83C208.47", "M200.22,160.76C206.77", "M213.16,156.37L200.23", "M187.28,156.37L174.35", "M200.22,133.96H226.07"),
+    Drawing(206.41, 213.36, 22.4, true, "M195.1,219.95L195.1,219.95C196.55"),
+    Drawing(189.0, 66.0, 21.0, false, "M189,76.5C194.8,76.5", "M189,74.31C193.59", "M179.91,71.25L170.82", "M198.09,71.25L189,87", "M189,55.5H207.18"),
+    Drawing(204.32, 132.18, 33.7, false, "M204.32,149.04C213.63", "M204.32,145.57C211.71", "M218.92,140.62L204.33", "M189.71,140.62L175.12", "M204.32,115.32H233.5"),
     Drawing(187.79, 129.8, 33.7, false, "M187.79,146.65C197.1", "M187.79,143.18C195.19", "M202.4,138.23L187.8", "M173.18,138.23L158.59", "M187.79,112.93H216.97"),
 )
 
@@ -29,6 +43,8 @@ private val DRAWINGS = listOf(
 private val PICTURES = mapOf(
     "ef6068737240e2f7" to "flat-24", "f666c8b2fd04a2b1" to "flat-36", "b983b3a0d099e0eb" to "flat-48", "1cd9ed53d7fc992a" to "flat-72",
     "314c4651631bd340" to "disc-130", "313ff7a636fe258a" to "disc-194", "337246b5b7d70102" to "disc-260", "84d45cb4cbf533e7" to "disc-390",
+    "6612f8d42ba1e0f1" to "grey-16", "fd7e92a5048e0b1e" to "grey-24", "f650e3bec7d52c06" to "grey-32", "f1945a88e16709c0" to "grey-48",
+    "82819e289655934c" to "name-103-light", "5b61d7ee951c30bf" to "name-155-light", "d072904f754f0dcb" to "name-206-light", "1d387467467c6eff" to "name-309-light",
     // On pages of the browser's own, such as chrome://version.
     "8a9918695448c559" to "disc-16", "32ea0cf8a4f67b8f" to "disc-16", "a393eac540413ebb" to "disc-16", "7a431699c78af352" to "disc-24",
     "c29f2c754d619246" to "disc-32", "9fef85f58e6e4a2c" to "disc-32", "926700351f770f2a" to "disc-64", "aa7f129dcfe02276" to "disc-64",
@@ -37,11 +53,12 @@ private val PICTURES = mapOf(
     "62c749f619fed78d" to "name-171-light", "c7ca9560cc2f68e2" to "name-171-dark", "5e0c309f31081c99" to "name-342-light", "06811b84f9b49e06" to "name-342-dark",
 )
 
-/** What every build of Chromium we use has. */
-private const val DRAWN = 4
-private const val PICTURED = 8
+/** How many F-Droid's build has, which is the one for phones. */
+private const val DRAWN = 20
+private const val PICTURED = 35
 
-class Logos {
+/** [ours] gives our picture for one of theirs, or null. */
+class Logos(private val ours: (ByteArray) -> ByteArray? = ::ourPicture) {
     private var drawn = 0
     private var pictured = 0
 
@@ -54,16 +71,13 @@ class Logos {
         else -> bytes
     }
 
-    /** Stops the build if a new Chromium draws its logo differently, so it can't slip back in. */
-    fun check() {
+    /** Stops a [phone] build if a known logo is gone: a new Chromium then probably draws it differently. The builds for tests have fewer. */
+    fun check(phone: Boolean) {
         println("logos: replaced $drawn drawings and $pictured pictures")
-        check(drawn >= DRAWN && pictured >= PICTURED) { "Chromium's logo isn't drawn the way it was; see Logos.kt" }
+        if (phone) check(drawn >= DRAWN && pictured >= PICTURED) { "expected $DRAWN drawings and $PICTURED pictures of Chromium's logo; see Logos.kt" }
     }
 
-    private fun picture(bytes: ByteArray): ByteArray? {
-        val print = MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
-        return PICTURES[print]?.let { pictured++; art("$it.png") }
-    }
+    private fun picture(bytes: ByteArray) = ours(bytes)?.also { pictured++ }
 
     /**
      * The web pages' files, version 5: a header, a table of ids and offsets with one more at the end, ids that
@@ -82,6 +96,9 @@ class Logos {
     }
 }
 
+private fun ourPicture(bytes: ByteArray): ByteArray? =
+    PICTURES[MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }]?.let { art("$it.png") }
+
 /** Texts in a drawing are in one of these two forms. */
 private fun ByteArray.has(text: String) = listOf(Charsets.UTF_8, Charsets.UTF_16LE).any { set ->
     val find = text.toByteArray(set)
@@ -94,14 +111,16 @@ private fun redraw(name: String, bytes: ByteArray, logo: Drawing): ByteArray {
     fun ResXmlElement.line() = searchAttributeByResourceId(PATH_DATA).valueAsString
     val old = picture.documentElement.paths().filter { path -> logo.lines.any { path.line().startsWith(it) } }
     for (line in logo.lines) check(old.any { it.line().startsWith(line) }) { "$name has only a part of Chromium's logo" }
+    fun first(start: String) = old.first { it.line().startsWith(start) }
     fun ResXmlElement.draw(line: String, colour: Int?) {
         searchAttributeByResourceId(PATH_DATA).setValueAsString(line)
         colour?.let { getOrCreateAndroidAttribute("fillColor", FILL_COLOR).setTypeAndData(ValueType.COLOR_ARGB8, it) }
     }
     val (blades, ring) = shape(logo)
     // One colour stays the one it had, since it may follow the theme.
-    if (logo.flat) old[0].draw(blades + ring, null) else { old[0].draw(blades, ALUMINIUM); old[1].draw(ring, TEAL) }
-    old.drop(if (logo.flat) 1 else 2).forEach { it.removeSelf() }
+    val kept = if (logo.flat) listOf(first(logo.lines[0]).apply { draw(blades + ring, null) }) else
+        listOf(first(logo.lines[0]).apply { draw(blades, ALUMINIUM) }, first(logo.lines[1]).apply { draw(ring, TEAL) })
+    old.filter { path -> kept.none { it === path } }.forEach { it.removeSelf() }
     return picture.toBytes()
 }
 
