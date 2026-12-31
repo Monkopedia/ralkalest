@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "settings", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -189,6 +189,20 @@ if "app" in only:
     rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Clock" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
     tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+if "settings" in only:
+    # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
+    print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
+    up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
+    tap("Customize and control"); time.sleep(2); up(); tap("Settings"); time.sleep(4); shot("settings-1")
+    row = ui("Assistant button"); below = ui("Search engine"); rows.append(("settings", "our group is on top", "pass" if row and below and row[1] < below[1] else "FAIL", 0, f"{row} {below}"))
+    up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
+    for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)
+    again = ui("Assistant button"); rows.append(("settings", "and comes back to its place", "pass" if row and again == row else "FAIL", 0, str(again)))
+    tap("Assistant button"); time.sleep(3); rows.append(("settings", "opens the picker", "pass" if ui("Which app should this button open?") else "FAIL", 0, "")); shot("settings-3")
+    sh("input keyevent BACK"); time.sleep(1); tap("Privacy and security"); time.sleep(3); shot("settings-4"); rows.append(("settings", "the browser's own still open", "pass" if ui("Delete browsing data") or ui("Clear browsing data") else "FAIL", 0, ""))
+    for _ in range(2): sh("input keyevent BACK"); time.sleep(1)
 if "gone" in only:
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
