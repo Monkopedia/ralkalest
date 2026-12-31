@@ -29,6 +29,24 @@ they're looked at. Texts still say "Chromium" in places.
 
 **See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
 
+## December 31, 2026: Claude follows its links into new tabs
+
+**Decision:** When a link Claude clicked opens a new tab, Claude moves to that tab and can use it.
+
+**Approved by:** Jason, in session. The question was "May Claude follow a link it clicked into the new tab it opens? In
+rare cases it could land in a tab you open from its page at the same moment", with a yes suggested. The answer to it and
+others on the list: "Otherwise yes to anything I didn't mention".
+
+**Context:** The new tab opened, but Claude stayed on the old page and couldn't see it.
+
+**Turned down:** leaving Claude in the tab it was in.
+
+**Cost:** Chromium doesn't say who opened a tab. One that the person opens from Claude's page while Claude's click is
+still being dealt with looks the same, so Claude could end up in it. That's a moment as a rule, and up to some ten
+seconds on a slow page.
+
+**See:** [#3](https://github.com/Monkopedia/ralkalest/issues/3), [#11](https://github.com/Monkopedia/ralkalest/pull/11)
+
 ## December 30, 2026: The app icon
 
 **Decision:** The launcher icon is a brushed aluminium disc in three sections with curved seams, around an off-centre

@@ -104,7 +104,7 @@ After the cuts, all checks passed on the phone's code, Cromite 153 and the Chrom
 ## Known problems
 
 - **The keyboard doesn't come up in Claude's tab during the person's turn** ([#2](https://github.com/Monkopedia/ralkalest/issues/2)). Seen once on a real phone, in proof-a-8, and in a tab the person opened it was fine. It hasn't been reproduced: not on Android 14, 16 or 17 stand-ins, not with the phone's own code in a container, not by replaying the same calls on Google's sign-in page, not after leaving the service unbound and idle for 90 s, and not after a real tap on the notification. From the code, Chromium's Java refuses to show it only if its input connection isn't set up, its AI "actor" mode is on, or a stylus is used. The next idea was a phone build that logs what Android's input method service says at the hand-back. `ci/keyboard.py` holds the tries.
-- **Links that open a new tab aren't followed** ([#3](https://github.com/Monkopedia/ralkalest/issues/3)). The tab does open, on and off screen, for `target=_blank`, named targets and `window.open`, but the tools keep looking at the old one. A likely fix is to compare the tab list before and after a click and move to the new tab. `ci/site/links.html` has the cases.
+- **Links that open a new tab aren't followed in builds up to proof-a-10** ([#3](https://github.com/Monkopedia/ralkalest/issues/3)). Later builds move to the tab that Claude's click or Enter opened, and back when that tab is gone. Chromium names each tab's opener, so only a new tab that names Claude's as its opener counts, and tabs of the person's own never do. It doesn't say who opened it: if the person opens a tab from Claude's page while Claude's click is still being dealt with, which can be some ten seconds on a slow page, and the click opens none that stays, Claude goes to the person's. The tab that Claude opened first is also looked for once more by its address when it's gone, since Android gives tabs new numbers after rebuilding the window. If it was in fact closed, and the person has since opened the same address in a tab that's listed by number, that one is taken for it. That was so before, too. If two open at once it stays put. A ref only works in the tab it was read in. A page that opens its tab more than a moment after the click isn't followed, and after Android rebuilds the window Claude is back in the tab it opened first.
 
 ## Hand-back
 
@@ -119,7 +119,7 @@ After the cuts, all checks passed on the phone's code, Cromite 153 and the Chrom
 - The browser has to have been opened since it was last killed, because the socket starts with its first window. The service says so when it can't connect. Whether Android would let the service open that window itself wasn't tested; its background-launch rules say no.
 - `open` selects Claude's tab, so it changes what's showing if the person is in the browser.
 - Our code can't share a class path with Chromium's shrunk Kotlin and AndroidX, so a component factory loads it separately.
-- Tools act only on the tab Claude opened. That is a rule in this code, not a sandbox: the socket itself reaches every tab and cookie.
+- Tools act only on the tab Claude opened, or one its own click opened from there. That is a rule in this code, not a sandbox: the socket itself reaches every tab and cookie.
 
 ## Left for the phone
 

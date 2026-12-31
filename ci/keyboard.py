@@ -3,12 +3,15 @@
 Coordinates are fixed and the page reports for itself, because uiautomator switches Chromium's
 accessibility on and attaching DevTools emulates focus: either could hide the fault being looked for.
 """
-import json, re, shlex, subprocess, sys, threading, time, urllib.request
+import json, os, re, shlex, subprocess, sys, threading, time, urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 P, OUT = sys.argv[1], sys.argv[2]; only = sys.argv[3:]
 MAIN = f"{P}/org.chromium.chrome.browser.ChromeTabbedActivity"
-FIELD, BLANK = (360, 395), (360, 1000)
+def at(name, default): return tuple(map(int, os.environ.get(name, default).split(",")))
+# For a 720x1600 screen at 280 dpi. On another one, say where the test page's field, an empty spot and Google's email field are.
+FIELD, BLANK, GOOGLE = at("FIELD", "360,395"), at("BLANK", "360,1000"), at("GOOGLE", "360,566")
+PORT = int(os.environ.get("SITE_PORT", 8001))  # on this machine; the device always sees 8001
 t0 = time.time(); rows = []
 def say(*a): print(f"{time.time()-t0:6.1f}", *a, flush=True)
 class Site(SimpleHTTPRequestHandler):
@@ -18,10 +21,10 @@ class Site(SimpleHTTPRequestHandler):
         if self.path.startswith("/say?"):
             say("   page", unquote(self.path[5:])); self.send_response(204); self.end_headers()
         else: super().do_GET()
-threading.Thread(target=ThreadingHTTPServer(("", 8001), Site).serve_forever, daemon=True).start()
+threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", PORT), Site).serve_forever, daemon=True).start()
 def adb(*a, t=60): return (lambda r: (r.stdout + r.stderr).decode(errors="replace").strip())(subprocess.run(["adb", *a], capture_output=True, timeout=t))
 def sh(c, t=60): return adb("shell", c, t=t)
-adb("reverse", "tcp:8001", "tcp:8001"); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+adb("reverse", "tcp:8001", f"tcp:{PORT}"); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
 def tool(name, **args):
     out = sh(f"content call --uri content://{P}.harness --method {name} --arg {shlex.quote(json.dumps(args))}", t=70)
     say("  ", name, args, "->", re.sub(r"\s+", " ", out)[:170]); return out
@@ -53,29 +56,39 @@ def tries(case, field=FIELD):
     if look(case, "2 tap again"): return
     tap(BLANK); time.sleep(1); tap(field)
     if look(case, "3 blank then field"): return
-    sh("input swipe 360 1000 360 700 200"); time.sleep(1); sh("input swipe 360 700 360 1000 200"); time.sleep(1); tap(field)
+    x, y = BLANK; sh(f"input swipe {x} {y} {x} {y * 7 // 10} 200"); time.sleep(1); sh(f"input swipe {x} {y * 7 // 10} {x} {y} 200"); time.sleep(1); tap(field)
     if look(case, "4 scroll then field"): return
     sh("input keyevent HOME"); time.sleep(2); sh(f"am start -n {MAIN}"); time.sleep(3); tap(field)
     look(case, "5 leave and return")
 def home(): sh("input keyevent HOME"); time.sleep(2.5)
 def reads(): tool("read")
+ROOT = "uid=0" in sh("id")
+def shade(text):
+    """Taps something in the notification shade."""
+    sh("cmd statusbar expand-notifications"); time.sleep(2); sh("uiautomator dump /sdcard/u.xml")
+    m = re.search(r'text="%s[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, sh("cat /sdcard/u.xml"))
+    say("  ", text, "at", m and m.groups())
+    if m: a, b, c, d = map(int, m.groups()); tap(((a + c) // 2, (b + d) // 2))
+def show(message):
+    """What the notification's tap does. Only root may start the activity itself; on a phone it takes the real tap."""
+    say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")) if ROOT else shade(message)
+def give_back():
+    if ROOT: sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
+    else: shade("Give back to Claude"); sh("cmd statusbar collapse")
 def notification():
     """Taps the real notification. uiautomator only runs over the shade here, but may leave Chromium's accessibility on."""
-    sh("cmd statusbar expand-notifications"); time.sleep(2); sh("uiautomator dump /sdcard/u.xml")
-    m = re.search(r'text="Sign in[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/u.xml"))
-    say("   notification at", m and m.groups())
-    if m: a, b, c, d = map(int, m.groups()); tap(((a + c) // 2, (b + d) // 2))
+    shade("Sign in")
 def first_turn():
     """A whole turn that was already given back, with the browser left showing."""
     r = threading.Thread(target=lambda: tool("your_turn", message="Look")); r.start(); time.sleep(3)
-    sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity"); time.sleep(5); shot("first-turn")
-    sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver"); r.join()
+    show("Look"); time.sleep(5); shot("first-turn")
+    give_back(); r.join()
 def turn(case, field=FIELD, real=False):
     r = []; th = threading.Thread(target=lambda: r.append(tool("your_turn", message="Sign in"))); th.start(); time.sleep(3)
-    # What the notification's tap does.
-    notification() if real else say("  ", sh(f"am start -n {P}/com.monkopedia.ralkalest.ShowTabActivity")); time.sleep(6)
+    notification() if real else show("Sign in"); time.sleep(6)
+    if P not in sh("dumpsys window | grep mCurrentFocus"): raise RuntimeError("the browser didn't come to the front, so there's no field to tap")
     tries(case, field); th.join()
-    sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver"); time.sleep(1); tool("your_turn")
+    give_back(); time.sleep(1); tool("your_turn")
 def url(case, auto=False, host="localhost"): return f"http://{host}:8001/signin.html?n={case}" + ("&auto=1" if auto else "")
 def ref(name):
     m = re.search(re.escape(name) + r'[^\n]*\[ref=(\d+)\]', tool("read")); return int(m.group(1)) if m else 0
@@ -131,23 +144,23 @@ def _(c):
     # The calls made on the phone, in order.
     home(); tool("open", url="https://example.com"); tool("read"); tool("screenshot"); tool("click", ref=ref("Learn more") or ref("More information")); tool("read")
     first_turn(); tool("screenshot"); home()
-    tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); turn(c, (360, 566), real=True)
+    tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); turn(c, GOOGLE, real=True)
 def procs(): say("   process:", re.sub(r"\s+", " ", sh(f"dumpsys activity processes {P} | grep -E 'curAdj=|isFrozen|frozen=|mCurProcState' | head -6"))[:300])
 @case("slow")
 def _(c):
     # Rouse lets go of the service when it's idle, and Android may freeze the browser until the notification is tapped.
     home(); tool("open", url=url(c, True)); tool("your_turn", message="Sign in"); sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(90); procs()
-    notification(); time.sleep(6); tries(c); sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
+    notification(); time.sleep(6); tries(c); give_back()
 @case("slow-replay")
 def _(c):
     home(); tool("open", url="https://example.com"); tool("read"); first_turn(); time.sleep(20); sh("am start -a android.settings.SETTINGS")
     sh("content call --uri content://%s.harness --method unbind" % P); time.sleep(100); procs()
     tool("open", url="https://play.google.com/console"); tool("read"); tool("open", url="https://accounts.google.com/"); tool("your_turn", message="Sign in"); time.sleep(1)
-    notification(); time.sleep(6); tries(c, (360, 566)); sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
+    notification(); time.sleep(6); tries(c, GOOGLE); give_back()
 @case("bg-google")
-def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, (360, 566))
+def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, GOOGLE)
 @case("person-google")
-def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, (360, 566))
+def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, GOOGLE)
 print("\n| Case | Step | Keyboard | IME window visible |\n|---|---|---|---|")
 for r in rows: print("|", " | ".join(map(str, r)), "|")
 # The keyboard has to come up on the first tap, and the case has to finish. Later steps only look for what brings it back.

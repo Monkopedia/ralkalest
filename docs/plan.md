@@ -24,7 +24,7 @@ Read in source at that tag, not run:
 4. **CDP client**: HTTP and WebSocket over `LocalSocket`, written by hand. It tries `chrome_devtools_remote_<own pid>` first, then the plain name, and checks the peer's uid is ours before speaking.
 5. **Tools**: `open`, `read` (accessibility tree with refs), `click`, `type`, `screenshot` (JPEG, under Rouse's 4 MiB), `your_turn`. Every tool returns inside 25 s, since Rouse cancels at 30 s. A slow page load returns "still loading", not an error.
 6. **Hand-back**: `your_turn` posts a notification. Tapping it opens the browser on that tab. While it is the person's turn every other tool refuses. A "Give back to Claude" action ends the turn. The call returns within 25 s with "still their turn", and calling again keeps waiting.
-7. **Scope guard**: tools act only on tabs Claude opened. CDP itself can reach every tab and cookie in the app, so this is a rule in our code and not a sandbox.
+7. **Scope guard**: tools act only on tabs Claude opened, itself or by a click. CDP itself can reach every tab and cookie in the app, so this is a rule in our code and not a sandbox.
 8. **Cold start**: the socket exists only after an activity has started. With the browser not running, a background activity launch is blocked by Android unless the user grants "display over other apps". Proof A reports this rather than solving it.
 
 ## Testing
