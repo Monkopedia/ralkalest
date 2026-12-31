@@ -17,6 +17,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -305,6 +306,37 @@ class FollowTest {
         close("closer.html")
         numbers["7"] = personOpens("closer.html")
         assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
+    @Test fun `still doesn't after looking for it to take a picture`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        assertContains(browser.click(ref("\"Opens a closer\"")), "Page: Closer page")
+        browser.screenshot()
+        close("links.html")
+        close("closer.html")
+        numbers["7"] = personOpens("closer.html")
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
+    @Test fun `says that it moved even when the new page hangs`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        val ref = ref("\"Blank link\"")
+        val first = list().map { it.str("id") }
+        var hung = false
+        onRequest = { path ->
+            val id = path.substringAfterLast('/')
+            if (path.startsWith("/devtools/page/") && id !in first && !hung) {
+                hung = true
+                thread(isDaemon = true) {
+                    runCatching { runBlocking { CdpSession(connect(), "/devtools/page/$id").call("Runtime.evaluate") { put("expression", "while (true);") } } }
+                }
+                Thread.sleep(500)
+            }
+        }
+        val said = browser.click(ref)
+        assertTrue(hung)
+        assertContains(said, "It's done, but where that led can't be read")
+        assertContains(said, "It opened a new tab, and this is that one.")
     }
 
     @Test fun `forgets its first tab once that was seen to be closed`() = runBlocking<Unit> {

@@ -162,7 +162,7 @@ class Browser(
             opening?.let { follow(s, it) }
             return where(session())
         } catch (e: CdpException) {
-            val unread = { why: CdpException -> "It's done, but where that led can't be read: ${why.message}" }
+            val unread = { why: CdpException -> "It's done, but where that led can't be read: ${why.message}" + noted()?.let { "\n$it" }.orEmpty() }
             // The page hangs. Asking again would only wait as long again, and Rouse gives up at 30 s.
             if (session?.closed == false) return unread(e)
             // A closed tab stays in the browser's list for a moment.
@@ -321,12 +321,13 @@ class Browser(
         place = place!!.let { Place(it.tabs + Tab(id, null, followed = true), it.others - id) }
         session?.close()
         session = to
+        // Said even if the new page hangs from here on.
+        note = "It opened a new tab, and this is that one."
         ready(to)
         drawn(to)
         // It starts out empty, and an empty page counts as loaded.
         withTimeoutOrNull(OPEN_MS) { while (runCatching { eval(to, "location.href")?.contentOrNull }.getOrNull() == "about:blank") delay(200) }
         settle(to, null)
-        note = "It opened a new tab, and this is that one."
     }
 
     /** Null once the page gets frames, on screen or off, and otherwise why it doesn't. */
@@ -391,10 +392,12 @@ class Browser(
                 Place(tabs, listed - tabs.map { it.id }.toSet())
             }
         }
-        val said = note?.let { "$it\n" }.orEmpty()
-        note = null
-        return "${said}Page: ${eval(s, "document.title")?.contentOrNull}\nURL: $url"
+        val title = eval(s, "document.title")?.contentOrNull
+        return "${noted()?.let { "$it\n" }.orEmpty()}Page: $title\nURL: $url"
     }
+
+    /** What Claude should know about its tab, once. */
+    private fun noted() = note.also { note = null }
 
     /** Gives a click or Enter a moment to start a navigation, then waits for that one to finish loading. */
     private suspend fun settle(s: CdpSession, before: String?) {
