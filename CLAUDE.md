@@ -66,7 +66,7 @@ in the same workflow file first: that is a tier 2 change.
   Actions secrets `RELEASE_KEYSTORE` and `RELEASE_KEYSTORE_PASSWORD`. Never put either in the repo, logs, artifacts or
   caches. Never give the signing job checked-out code, third-party actions or a pull request trigger.
 - **What the control service can reach.** The debug socket reaches every tab and cookie. Keeping to the
-  tab Claude opened is a rule in our code, so widening it, or the hand-back boundary, is a decision.
+  tabs Claude opened, itself or by a click, is a rule in our code, so widening it, or the hand-back boundary, is a decision.
 - **The Chromium base**, where it comes from, and how `tools/fetch_fdroid.py` verifies it.
 
 ## Easy to break
