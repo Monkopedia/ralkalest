@@ -2,7 +2,6 @@ package com.monkopedia.ralkalest
 
 import android.app.Activity
 import android.app.Dialog
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,6 +16,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -79,13 +79,28 @@ private class Choice(private val context: Context) {
  */
 class Assistant(private val activity: Activity) {
     private val choice = Choice(activity)
-    private val watch = ViewTreeObserver.OnPreDrawListener { cover(); true }
+    private val watch = ViewTreeObserver.OnPreDrawListener { careful { cover() }; true }
     private var button: ImageView? = null
     private var showing: String? = null
     private var sheet: Dialog? = null
 
+    private var failed = false
+
+    /** These run while the browser draws, where an exception would take it down. After one, it gets its own button back. */
+    private fun careful(work: () -> Unit) {
+        if (failed) return
+        runCatching(work).onFailure {
+            failed = true
+            Log.w(Agent.TAG, "no button for the person's AI app", it)
+            runCatching {
+                button?.let { ours -> (ours.parent as? ViewGroup)?.removeView(ours) }
+                theirs()?.visibility = View.VISIBLE
+            }
+        }
+    }
+
     /** The menu is a window of its own, which takes the focus when it opens. */
-    private val away = ViewTreeObserver.OnWindowFocusChangeListener { here -> if (!here) menu() }
+    private val away = ViewTreeObserver.OnWindowFocusChangeListener { here -> if (!here) careful { menu() } }
 
     fun start() = activity.window.decorView.viewTreeObserver.run {
         addOnPreDrawListener(watch)
@@ -147,21 +162,24 @@ class Assistant(private val activity: Activity) {
         val size = Look(activity).dp(24)
         val icon = app?.let { runCatching { choice.icon(it) }.getOrNull() }
             ?.let { icon -> oneColour(icon)?.let { Sized(it, size, 108f / 60) } ?: Sized(icon, size, 1f, tinted = false) }
+        val open = View.OnClickListener {
+            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) menu.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK))
+            press()
+        }
+        // Each time, since the browser can fill in the same line again. The list also uses its lines for other items,
+        // and then only puts back what it set itself. So nothing goes on here that wasn't there.
         fun line() {
             val line = menu.named("glic_menu_id") ?: return
             val text = line.named("menu_item_text") as? TextView ?: return
-            // The list uses its lines again for other items, and then puts everything back itself.
-            if (text.text.toString() == says) return
-            text.text = says
-            line.contentDescription = says
-            if (icon != null) (line.named("menu_item_icon") as? ImageView)?.setImageDrawable(icon)
-            line.setOnClickListener {
-                for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) menu.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK))
-                press()
-            }
+            if (text.text.toString() != says) text.text = says
+            for (view in listOf(line, text)) if (view.contentDescription != null && view.contentDescription != says) view.contentDescription = says
+            (line.named("menu_item_icon") as? ImageView)?.let { if (icon != null && it.drawable !== icon) it.setImageDrawable(icon) }
+            line.setOnClickListener(open)
+            // The browser's own takes the clicks of a mouse before the one above.
+            line.setOnTouchListener(null)
         }
         line()
-        menu.viewTreeObserver.addOnPreDrawListener { line(); true }
+        menu.viewTreeObserver.addOnPreDrawListener { careful { line() }; true }
     }
 
     /** Only the one for Gemini: Chromium can put other things in this place. */
@@ -174,7 +192,7 @@ class Assistant(private val activity: Activity) {
         val intent = choice.app?.let(choice::open) ?: return pick()
         try {
             activity.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
+        } catch (e: RuntimeException) { // it's gone, or doesn't let others open it
             pick()
         }
     }

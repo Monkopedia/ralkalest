@@ -209,9 +209,9 @@ class Browser(
         // tab pages anew, and list them first without their being seen. So behind only those, the tab itself is asked.
         val ahead = pages().takeWhile { it.str("id") != mine }
         ahead.isEmpty() || ahead.all { it.str("url")?.startsWith("chrome-native:") == true } && attach(mine).use { s ->
-            // In a world of its own, since the page can put anything it likes in its own document.visibilityState.
+            // In a world of its own (with a name, or each time would leave another one behind), since the page can put anything it likes in its own document.visibilityState.
             val frame = s.tryCall("Page.getFrameTree", 2_000)?.obj("frameTree")?.obj("frame")?.str("id")
-            val world = frame?.let { s.tryCall("Page.createIsolatedWorld", 2_000) { put("frameId", it) } }?.str("executionContextId")?.toIntOrNull()
+            val world = frame?.let { s.tryCall("Page.createIsolatedWorld", 2_000) { put("frameId", it); put("worldName", "ralkalest") } }?.str("executionContextId")?.toIntOrNull()
             world != null && s.tryCall("Runtime.evaluate", 2_000) {
                 put("expression", "document.visibilityState"); put("contextId", world); put("returnByValue", true)
             }?.obj("result")?.str("value") == "visible"
