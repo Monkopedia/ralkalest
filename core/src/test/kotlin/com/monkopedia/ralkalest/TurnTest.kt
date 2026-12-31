@@ -20,4 +20,26 @@ class TurnTest {
         assertTrue(turn.awaitHandBack(5_000))
         assertNull(turn.asked)
     }
+
+    @Test
+    fun `remembers that the person didn't do it, until the next turn`() {
+        val turn = Turn()
+        turn.give("Sign in")
+        turn.handBack(undone = true)
+        assertTrue(turn.declined)
+        assertTrue(turn.unheard)
+        turn.give("Sign in")
+        assertFalse(turn.declined)
+        turn.handBack()
+        assertFalse(turn.declined)
+    }
+
+    @Test
+    fun `asking the same thing again is a new turn`() {
+        val turn = Turn()
+        turn.give("Sign in")
+        val first = turn.current.value
+        turn.give("Sign in")
+        assertTrue(first !== turn.current.value)
+    }
 }

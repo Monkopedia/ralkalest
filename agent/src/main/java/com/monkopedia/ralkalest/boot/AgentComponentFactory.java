@@ -9,10 +9,14 @@ import android.content.ContentProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import dalvik.system.InMemoryDexClassLoader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +32,7 @@ import java.util.zip.ZipFile;
 public final class AgentComponentFactory extends AppComponentFactory {
     private static final String CHROMIUM =
             "org.chromium.chrome.browser.base.SplitCompatAppComponentFactory";
+    private static final String BROWSER = "org.chromium.chrome.browser.ChromeTabbedActivity";
     private static final String OURS = "com.monkopedia.ralkalest.";
 
     private static String sApk;
@@ -109,8 +114,27 @@ public final class AgentComponentFactory extends AppComponentFactory {
     @Override
     public Activity instantiateActivity(ClassLoader cl, String name, Intent intent)
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
-        return ours(name) ? super.instantiateActivity(agent(), name, intent)
-                : remember(chromium(cl).instantiateActivity(cl, name, intent));
+        if (ours(name)) return super.instantiateActivity(agent(), name, intent);
+        Activity activity = remember(chromium(cl).instantiateActivity(cl, name, intent));
+        if (name.equals(BROWSER)) new Thread(() -> dress(activity), "ralkalest").start();
+        return activity;
+    }
+
+    /** Adds our own parts to the browser's window. Loading them takes a moment, so not on the main thread. */
+    private static void dress(Activity activity) {
+        try {
+            Method attach = agent().loadClass(OURS + "TurnBar").getMethod("attach", Activity.class);
+            // By the time the main thread gets to this, the window has been made.
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    attach.invoke(null, activity);
+                } catch (Throwable e) {
+                    Log.w("Ralkalest", "the browser's window stays as it is", e);
+                }
+            });
+        } catch (Throwable e) {
+            Log.w("Ralkalest", "the browser's window stays as it is", e);
+        }
     }
 
     @Override

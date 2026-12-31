@@ -10,6 +10,30 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: A bar and a dialog while it's the person's turn
+
+**Decision:** When the person comes to a tab that waits for them, a dialog titled "Your AI needs you" shows the AI's
+message, with "OK" and "Hand back without doing it". While they're on that tab, a bar at the bottom says "Your turn",
+opens the message again, and has a "Hand back" button. It's in the aluminium theme.
+
+**Approved by:** Jason, in session. They asked for it: "For the instructions I think a dialog that shows when the tab is
+opened" and "When a tab is in your queue from ai, we should have a snack bar at the bottom for showing that state and a
+button for hand back control". They then saw it drawn, and answered "Yes to all" to a list with "Can I build the tab and
+hand-back screens".
+
+**Context:** The only way to hand a tab back was a button on the notification.
+
+**Turned down:** showing the message anywhere else in the browser. Of the list of tabs that need the person, Jason said
+"feels like it won't fit, we should hold it for the dialog".
+
+**Not asked:** The bar hides while the keyboard is up, since it would cover the page's fields. After handing back, the
+person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf. Leaving the app or the tab puts the dialog away, and it comes back on return
+until it has been answered.
+
+**Cost:** Someone already on the tab gets the dialog over the page they're reading.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
 ## December 31, 2026: Our icon inside the app too
 
 **Decision:** Ralkalest's icon replaces Chromium's logo in the app's own screens and on the browser's own pages, such as
