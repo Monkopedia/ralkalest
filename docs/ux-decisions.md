@@ -22,8 +22,9 @@ others on the list: "Otherwise yes to anything I didn't mention".
 
 **Turned down:** leaving Claude in the tab it was in.
 
-**Cost:** Chromium doesn't say who opened a tab. One that the person opens from Claude's page at that same moment looks
-the same, so Claude could end up in it.
+**Cost:** Chromium doesn't say who opened a tab. One that the person opens from Claude's page while Claude's click is
+still being dealt with looks the same, so Claude could end up in it. That's a moment as a rule, and up to some ten
+seconds on a slow page.
 
 **See:** [#3](https://github.com/Monkopedia/ralkalest/issues/3), [#11](https://github.com/Monkopedia/ralkalest/pull/11)
 
