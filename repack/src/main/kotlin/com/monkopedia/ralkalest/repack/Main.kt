@@ -37,10 +37,10 @@ fun main(args: Array<String>) {
                 if (isForeignText(entry.name)) { texts++; continue }
                 val bytes = when (entry.name) {
                     "AndroidManifest.xml" -> manifestBytes
-                    "resources.arsc" -> keepEnglish(apk.bytes(entry.name)).also { renameTablePackage(it, old, newPackage) }
+                    "resources.arsc" -> keepEnglish(apk.bytes(entry.name), label).also { renameTablePackage(it, old, newPackage) }
                     in icon -> icon.getValue(entry.name)
                     in unwindable -> cutUnwindTables(apk.bytes(entry.name))
-                    else -> logos.replace(entry.name, apk.bytes(entry.name))
+                    else -> if (isEnglishText(entry.name)) namePak(apk.bytes(entry.name), label) else logos.replace(entry.name, apk.bytes(entry.name))
                 }
                 out.add(entry.name, bytes, entry.method)
             }

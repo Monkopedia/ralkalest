@@ -10,6 +10,24 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: Our name in the browser's texts
+
+**Decision:** Where Chromium's texts call the browser "Chrome", "Google Chrome" or "Chromium", they say "Ralkalest".
+
+**Approved by:** Jason, in session: "A bunch of places still say chrome".
+
+**Context:** Only the app's label and logos had been changed. Settings, menus, dialogs and the browser's own pages still
+had the old names.
+
+**Not asked:** what keeps its name. That's credits ("The Chromium Authors", "the Chromium open source project"), Google's
+terms, addresses such as `chrome://version`, and other products such as ChromeOS, the Chrome Web Store, Chrome
+Enterprise and DevTools.
+
+**Turned down:** nothing.
+
+**Cost:** Some texts describe Google services that this build doesn't have, and now do so under our name. The name is
+swapped word for word, so a new Chromium can bring a sentence that reads oddly.
+
 ## December 31, 2026: Our icon inside the app too
 
 **Decision:** Ralkalest's icon replaces Chromium's logo in the app's own screens and on the browser's own pages, such as

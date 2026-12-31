@@ -15,8 +15,11 @@ private val PAGE_TEXTS = Regex("assets/(?:\\w+-)?locales(?:#lang_\\w+)?/([\\w-]+
 fun isForeignText(entry: String): Boolean =
     PAGE_TEXTS.matchEntire(entry)?.groupValues?.get(1)?.let { it == "en-XA" || !(it == "en" || it.startsWith("en-")) } ?: false
 
-/** Drops every language but English from the resource table. The ids stay, since the code uses them. */
-fun keepEnglish(bytes: ByteArray): ByteArray {
+/** Chromium's own texts in a language we keep. */
+fun isEnglishText(entry: String): Boolean = PAGE_TEXTS.matches(entry) && !isForeignText(entry)
+
+/** Drops every language but English from the resource table, and puts [name] in its texts. The ids stay, since the code uses them. */
+fun keepEnglish(bytes: ByteArray, name: String): ByteArray {
     val table = TableBlock.load(ByteArrayInputStream(bytes))
     var dropped = 0
     for (pkg in table.listPackages()) {
@@ -32,8 +35,9 @@ fun keepEnglish(bytes: ByteArray): ByteArray {
     // Which texts are still used is only worked out on loading.
     val rest = TableBlock.load(ByteArrayInputStream(table.bytes()))
     rest.stringPool.removeUnusedStrings()
+    val named = nameTexts(rest, name)
     val out = rest.bytes()
-    println("resources: dropped $dropped foreign blocks, ${bytes.size} -> ${out.size} bytes")
+    println("resources: dropped $dropped foreign blocks, put our name in $named texts, ${bytes.size} -> ${out.size} bytes")
     return out
 }
 
