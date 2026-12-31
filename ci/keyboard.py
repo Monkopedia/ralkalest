@@ -150,7 +150,7 @@ def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read")
 def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, (360, 566))
 print("\n| Case | Step | Keyboard | IME window visible |\n|---|---|---|---|")
 for r in rows: print("|", " | ".join(map(str, r)), "|")
-# The keyboard has to come up on the first tap. Later steps only look for what brings it back.
-cases = {r[0] for r in rows}; good = {r[0] for r in rows if r[1] == "1 tap field" and r[2] == "KEYBOARD"}
+# The keyboard has to come up on the first tap, and the case has to finish. Later steps only look for what brings it back.
+cases = {r[0] for r in rows}; good = {r[0] for r in rows if r[1] == "1 tap field" and r[2] == "KEYBOARD"} - {r[0] for r in rows if r[1] == "error"}
 print(f"\n{len(good)} of {len(cases)} passed", flush=True)
 sys.exit(0 if cases and good == cases else 1)

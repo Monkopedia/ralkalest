@@ -29,7 +29,7 @@ Gradle output above that is the real error.
 
 ## Workflows
 
-`pr.yml` runs on every pull request: unit tests and the dex build, no secrets. The rest are started by
+`pr.yml` runs on every pull request and push to `main`: unit tests and the dex build, no secrets. The rest are started by
 hand, except that pushing to `test` also runs the emulator tests. For a change to what the app does, run
 `test.yml` or `arm.yml` on the branch as well and link the run in the PR.
 
