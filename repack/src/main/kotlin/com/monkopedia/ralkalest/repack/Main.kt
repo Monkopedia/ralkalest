@@ -26,7 +26,7 @@ fun main(args: Array<String>) {
         target?.let { println("targetSdk ${manifest.targetSdkVersion} -> $it"); manifest.targetSdkVersion = it }
         val manifestBytes = ByteArrayOutputStream().also { manifest.writeBytes(it) }.toByteArray()
         val table = TableBlock.load(ByteArrayInputStream(apk.bytes("resources.arsc")))
-        for (name in VIEWS) checkNotNull(table.listPackages().first().getResource("id", name)) { "this Chromium has no view called $name, which TurnBar looks for" }
+        for (name in VIEWS) checkNotNull(table.listPackages().first().getResource("id", name)) { "this Chromium has no view called $name, which our own parts look for" }
         val icon = newIcon(table, manifest) { apk.bytes(it) }
         val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
         val logos = Logos()
@@ -58,7 +58,7 @@ fun main(args: Array<String>) {
 }
 
 /** Views of the browser that our own parts look for by name. */
-private val VIEWS = listOf("bottom_app_bar_container", "coordinator", "tab_switcher_view_holder")
+private val VIEWS = listOf("bottom_app_bar_container", "coordinator", "extra_button", "tab_switcher_view_holder")
 
 /** The theme's pictures and font, for the screens we add. */
 private val LOOK = listOf("menuq-d.jpg", "menuq-l.jpg", "teal.jpg", "Sora.ttf", "Sora-OFL.txt")
