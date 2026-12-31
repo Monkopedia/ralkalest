@@ -22,6 +22,9 @@ press described: "Yes, that selector looks fine".
 
 **Context:** The button opened Gemini, whatever AI the person uses.
 
+"Ask Gemini" in the browser's menu does the same as the button: "should this also change to the AI you picked, like the
+button does?" was answered "Yes probably". The picker is also to be in settings; keeping the long press as well: "I guess".
+
 **Not asked:** If none of the known AI apps is installed, the picker starts with every app.
 
 **Cost:** The list of known apps is kept by hand, so a new one is under "Another app" until it's added.
@@ -44,9 +47,9 @@ hand-back screens".
 **Turned down:** showing the message anywhere else in the browser. Of the list of tabs that need the person, Jason said
 "feels like it won't fit, we should hold it for the dialog".
 
-**Not asked:** The bar hides while the keyboard is up, since it would cover the page's fields. After handing back, the
-person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf. Leaving the app or the tab puts the dialog away, and it comes back on return
-until it has been answered.
+**Asked after it was built:** The bar hides while the person types. After handing back, they stay on the page until the
+tab shelves are built, though the drawing goes to the AI's shelf. The dialog comes back until it's answered. Jason, on
+those three: "I think so".
 
 **Cost:** Someone already on the tab gets the dialog over the page they're reading.
 

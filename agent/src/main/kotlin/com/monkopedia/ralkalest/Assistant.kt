@@ -18,18 +18,21 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
 import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ScrollView
+import android.widget.TextView
 
 /** An app the button can open. */
 private class App(val id: String, val name: String)
@@ -71,7 +74,8 @@ private class Choice(private val context: Context) {
 
 /**
  * The button in the browser's bottom bar that asks Gemini. Ours lies in its place, and opens the app the person
- * chose. Chromium's own stays underneath, out of sight, so it can go on changing that one as it likes.
+ * chose. Chromium's own stays underneath, out of sight, so it can go on changing that one as it likes. The line
+ * for Gemini in the browser's menu does the same.
  */
 class Assistant(private val activity: Activity) {
     private val choice = Choice(activity)
@@ -80,11 +84,20 @@ class Assistant(private val activity: Activity) {
     private var showing: String? = null
     private var sheet: Dialog? = null
 
-    fun start() = activity.window.decorView.viewTreeObserver.addOnPreDrawListener(watch)
+    /** The menu is a window of its own, which takes the focus when it opens. */
+    private val away = ViewTreeObserver.OnWindowFocusChangeListener { here -> if (!here) menu() }
+
+    fun start() = activity.window.decorView.viewTreeObserver.run {
+        addOnPreDrawListener(watch)
+        addOnWindowFocusChangeListener(away)
+    }
 
     fun stop() {
         sheet?.dismiss()
-        activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(watch)
+        activity.window.decorView.viewTreeObserver.run {
+            removeOnPreDrawListener(watch)
+            removeOnWindowFocusChangeListener(away)
+        }
     }
 
     /** The app may have been removed or updated while the browser was away. */
@@ -115,7 +128,7 @@ class Assistant(private val activity: Activity) {
                 else -> Sized(icon, size, 1f)
             })
             coloured = icon != null && plain == null
-            ours.contentDescription = if (app == null) "Choose an AI app" else "Open ${app.name}"
+            ours.contentDescription = says(app)
             ours.tooltipText = ours.contentDescription
         }
         // The bar's colour follows the page and the theme.
@@ -124,6 +137,32 @@ class Assistant(private val activity: Activity) {
     }
 
     private var coloured = false
+
+    private fun says(app: App?) = if (app == null) "Choose an AI app" else "Open ${app.name}"
+
+    private fun menu() {
+        val menu = WindowInspector.getGlobalWindowViews().firstOrNull { it !== activity.window.decorView && it.named("app_menu_list") != null } ?: return
+        val app = choice.app
+        val says = says(app)
+        val size = Look(activity).dp(24)
+        val icon = app?.let { runCatching { choice.icon(it) }.getOrNull() }
+            ?.let { icon -> oneColour(icon)?.let { Sized(it, size, 108f / 60) } ?: Sized(icon, size, 1f, tinted = false) }
+        fun line() {
+            val line = menu.named("glic_menu_id") ?: return
+            val text = line.named("menu_item_text") as? TextView ?: return
+            // The list uses its lines again for other items, and then puts everything back itself.
+            if (text.text.toString() == says) return
+            text.text = says
+            line.contentDescription = says
+            if (icon != null) (line.named("menu_item_icon") as? ImageView)?.setImageDrawable(icon)
+            line.setOnClickListener {
+                for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) menu.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK))
+                press()
+            }
+        }
+        line()
+        menu.viewTreeObserver.addOnPreDrawListener { line(); true }
+    }
 
     /** Only the one for Gemini: Chromium can put other things in this place. */
     private fun theirs(): ImageView? = (activity.window.decorView.named("extra_button") as? ImageView)
@@ -266,8 +305,8 @@ class Assistant(private val activity: Activity) {
     }
 }
 
-/** [inner] at a fixed size. [zoom] cuts off the empty rim of an icon's layer. */
-private class Sized(private val inner: Drawable, private val size: Int, private val zoom: Float) : Drawable() {
+/** [inner] at a fixed size. [zoom] cuts off the empty rim of an icon's layer. One that isn't [tinted] keeps its own colours. */
+private class Sized(private val inner: Drawable, private val size: Int, private val zoom: Float, private val tinted: Boolean = true) : Drawable() {
     override fun getIntrinsicWidth() = size
     override fun getIntrinsicHeight() = size
     override fun draw(canvas: Canvas) {
@@ -276,8 +315,8 @@ private class Sized(private val inner: Drawable, private val size: Int, private 
         inner.setBounds(b.centerX() - half, b.centerY() - half, b.centerX() + half, b.centerY() + half)
         inner.draw(canvas)
     }
-    override fun setTintList(tint: ColorStateList?) = inner.setTintList(tint)
+    override fun setTintList(tint: ColorStateList?) { if (tinted) inner.setTintList(tint) }
     override fun setAlpha(alpha: Int) { inner.alpha = alpha }
-    override fun setColorFilter(filter: ColorFilter?) { inner.colorFilter = filter }
+    override fun setColorFilter(filter: ColorFilter?) { if (tinted) inner.colorFilter = filter }
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }

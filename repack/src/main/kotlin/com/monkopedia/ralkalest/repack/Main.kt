@@ -58,7 +58,9 @@ fun main(args: Array<String>) {
 }
 
 /** Views of the browser that our own parts look for by name. */
-private val VIEWS = listOf("bottom_app_bar_container", "coordinator", "extra_button", "tab_switcher_view_holder")
+private val VIEWS = listOf(
+    "app_menu_list", "bottom_app_bar_container", "coordinator", "extra_button", "glic_menu_id", "menu_item_icon", "menu_item_text", "tab_switcher_view_holder",
+)
 
 /** The theme's pictures and font, for the screens we add. */
 private val LOOK = listOf("menuq-d.jpg", "menuq-l.jpg", "teal.jpg", "Sora.ttf", "Sora-OFL.txt")
