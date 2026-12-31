@@ -177,17 +177,17 @@ if "links" in only:
     links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("links-home")
 if "app" in only:
-    # The button for Gemini, and its line in the menu, open an app the person chooses. There's no AI app here, so the list has every app.
+    # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person chooses. There's no AI app here, so the list has every app.
     print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
     first = tap("Choose an AI app"); time.sleep(3); shot("app-1-picker")
     listed = ui("Which app should this button open?"); rows.append(("assistant", "first tap asks which app", "pass" if first and listed else "FAIL", 0, str(first)))
-    tap("Settings"); time.sleep(3); now = ui("Open Settings"); shot("app-2-chosen"); rows.append(("assistant", "button carries the app", "pass" if now else "FAIL", 0, str(now)))
-    tap("Open Settings"); time.sleep(4); top = state_line(); rows.append(("assistant", "button opens it", "pass" if ".settings" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    tap("Clock"); time.sleep(3); now = ui("Open Clock"); shot("app-2-chosen"); rows.append(("assistant", "button carries the app", "pass" if now else "FAIL", 0, str(now)))
+    tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "button opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
-    tap("Customize and control"); time.sleep(2); ui("Open Settings"); x = sh("cat /sdcard/u.xml"); shot("app-3-menu")
-    rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Settings" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
-    tap("Open Settings"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if ".settings" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    tap("Customize and control"); time.sleep(2); ui("Open Clock"); x = sh("cat /sdcard/u.xml"); shot("app-3-menu")
+    rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Clock" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
+    tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
 if "gone" in only:
     # Android destroys the window as soon as it's left.
