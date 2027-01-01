@@ -233,8 +233,10 @@ internal class BeforeFrame(private val root: View, private val work: () -> Unit)
     }
 }
 
-/** The view with this id's name. Its number changes with every Chromium. */
+private val ids = HashMap<String, Int>()
+
+/** The view with this id's name. Its number changes with every Chromium, and looking it up is slow, so that's done once. */
 internal fun View.named(name: String): View? {
-    val id = resources.getIdentifier(name, "id", context.packageName)
+    val id = ids.getOrPut(name) { resources.getIdentifier(name, "id", context.packageName) }
     return if (id == 0) null else findViewById(id)
 }
