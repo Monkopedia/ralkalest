@@ -1,5 +1,6 @@
 package com.monkopedia.ralkalest
 
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -65,6 +66,9 @@ class Browser(
 
     /** Changed only under [lock]. */
     @Volatile private var place: Place? = null
+
+    /** The browser's name for the profile Claude's tabs are in. Incognito tabs are in another. */
+    @Volatile private var profile: String? = null
 
     /** The page the last read's refs belong to. A ref is only a number, and means something else in another tab. */
     private var readIn: String? = null
@@ -241,7 +245,18 @@ class Browser(
         }
     }
 
-    private suspend fun attach(id: String) = withContext(Dispatchers.IO) { CdpSession(connect(), "/devtools/page/$id") }
+    /** The one way to a page, so this is where Incognito tabs are kept out. The tab list doesn't say which they are, but the tab does. */
+    private suspend fun attach(id: String) = withContext(Dispatchers.IO) {
+        val s = CdpSession(connect(), "/devtools/page/$id")
+        try {
+            val its = s.tryCall("Target.getTargetInfo", 2_000)?.obj("targetInfo")?.str("browserContextId")
+            if (its == null || its != profile) throw CdpException("that isn't a tab Claude can use")
+            s
+        } catch (e: Throwable) {
+            s.close()
+            throw e
+        }
+    }
 
     private suspend fun ready(s: CdpSession) {
         s.call("Page.enable")
@@ -255,22 +270,25 @@ class Browser(
      * Where Claude is now, or null if its tabs are gone. When Android rebuilds the window, Chromium restores
      * tabs under new, purely numeric ids, so the tab Claude opened is looked for once more by its address.
      * One that a link opened isn't: those close themselves, as sign-in windows do, and then a tab at the same
-     * address would be the person's. Then it's back to the tab it came from.
+     * address would be the person's. Then it's back to the tab it came from. An Incognito tab never counts.
      */
-    private fun look(): Place? {
+    private suspend fun look(): Place? {
         val was = place ?: return null
         val tabs = pages()
         for (i in was.tabs.indices.reversed()) {
             val tab = was.tabs[i]
             val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (tab.followed) null else
-                tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }?.str("id")
+                tabs.filter { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }
+                    .map { it.str("id")!! }.filter { usable(it) }.singleOrNull()
             if (id != null) return Place(was.tabs.take(i) + tab.copy(id = id), was.others)
         }
         return null
     }
 
+    private suspend fun usable(id: String) = try { attach(id).close(); true } catch (e: IOException) { false }
+
     /** The id of Claude's tab now. If the newest is gone, this goes back to the one before. */
-    private fun findTab(): String? {
+    private suspend fun findTab(): String? {
         val now = look() ?: return null
         if (now.tabs.size < place!!.tabs.size) note = "That tab is gone, so this is the one it was opened from."
         place = now
@@ -381,8 +399,11 @@ class Browser(
 
     private suspend fun newTab(): String = withContext(Dispatchers.IO) {
         // PUT /json/new answers "Could not create new page" on Android; the browser target can do it.
-        browser { it.call("Target.createTarget") { put("url", "about:blank") } }.str("targetId")
-            ?: throw CdpException("the browser opened no tab")
+        browser {
+            val id = it.call("Target.createTarget") { put("url", "about:blank") }.str("targetId") ?: throw CdpException("the browser opened no tab")
+            profile = it.call("Target.getTargetInfo") { put("targetId", id) }.obj("targetInfo")?.str("browserContextId")
+            id
+        }
     }
 
     /** Asks the browser itself rather than a tab. */

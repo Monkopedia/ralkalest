@@ -262,6 +262,35 @@ class FollowTest {
         assertFails { browser.read(0) }
     }
 
+    /** A profile of its own is what an Incognito tab has. */
+    private fun personOpensIncognito(address: String): String = runBlocking {
+        val path = CdpHttp(::connect).json("/json/version").jsonObject.str("webSocketDebuggerUrl")!!.substringAfter("://").substringAfter('/')
+        val s = CdpSession(connect(), "/$path")
+        // It goes away with the connection, so that stays open.
+        val profile = s.call("Target.createBrowserContext").str("browserContextId")!!
+        s.call("Target.createTarget") { put("url", url + address); put("browserContextId", profile) }.str("targetId")!!
+    }.also { Thread.sleep(500) }
+
+    @Test fun `never takes an Incognito tab for its own`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        close("links.html")
+        val theirs = personOpensIncognito("links.html")
+        numbers["7"] = theirs
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertFalse(browser.showTab())
+        // Opening a page makes a new tab, and leaves theirs where it was.
+        assertContains(browser.open(url + "done.html"), "Page: Done page")
+        assertEquals(url + "links.html", list().single { it.str("id") == theirs }.str("url"))
+    }
+
+    @Test fun `finds its first tab again next to an Incognito one at the same address`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        close("links.html")
+        numbers["8"] = personOpensIncognito("links.html")
+        numbers["7"] = personOpens("links.html")
+        assertContains(browser.read(0), "Page: Links page")
+    }
+
     @Test fun `finds its first tab again under a number`() = runBlocking<Unit> {
         browser.open(url + "links.html")
         browser.read(0)
