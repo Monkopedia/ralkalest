@@ -141,7 +141,8 @@ def handed_back(state):
     rows.append((state, "starts with the tab handed back", "FAIL", 0, f"still their turn ({turn.group(1)}), ended {how}" if not held() else f"still their turn ({turn.group(1)}), and nothing ended it")); print(*rows[-1], sep=" ; ", flush=True)
 def ui(text):
     for _ in range(4):
-        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        sh("rm -f /sdcard/u.xml"); began = time.time(); said = sh("uiautomator dump /sdcard/u.xml 2>&1"); x = sh("cat /sdcard/u.xml 2>/dev/null")
+        if "<node" not in x: print(f"uiautomator: {said.strip()[-300:]} after {time.time() - began:.0f} s;", sh("ps -A | grep -c uiautomator; logcat -d -t 400 | grep -iE 'uiautomat|accessib' | tail -4; uptime").strip()[-900:], flush=True)
         for n in re.findall(r"<node [^>]*>", x):
             if re.search(r'(?:text|content-desc)="[^"]*' + re.escape(text), n):
                 a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (a + c) // 2, (b + d) // 2
