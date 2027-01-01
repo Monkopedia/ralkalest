@@ -12,6 +12,7 @@ def at(name, default): return tuple(map(int, os.environ.get(name, default).split
 # For a 720x1600 screen at 280 dpi. On another one, say where the test page's field, an empty spot and Google's email field are.
 FIELD, BLANK, GOOGLE = at("FIELD", "360,395"), at("BLANK", "360,1000"), at("GOOGLE", "360,566")
 PORT = int(os.environ.get("SITE_PORT", 8001))  # on this machine; the device always sees 8001
+DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")  # on this machine too
 t0 = time.time(); rows = []
 def say(*a): print(f"{time.time()-t0:6.1f}", *a, flush=True)
 class Site(SimpleHTTPRequestHandler):
@@ -24,16 +25,16 @@ class Site(SimpleHTTPRequestHandler):
 threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", PORT), Site).serve_forever, daemon=True).start()
 def adb(*a, t=60): return (lambda r: (r.stdout + r.stderr).decode(errors="replace").strip())(subprocess.run(["adb", *a], capture_output=True, timeout=t))
 def sh(c, t=60): return adb("shell", c, t=t)
-adb("reverse", "tcp:8001", f"tcp:{PORT}"); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+adb("reverse", "tcp:8001", f"tcp:{PORT}"); adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
 def tool(name, **args):
     out = sh(f"content call --uri content://{P}.harness --method {name} --arg {shlex.quote(json.dumps(args))}", t=70)
     say("  ", name, args, "->", re.sub(r"\s+", " ", out)[:170]); return out
 def close_tabs(all=False):
     """Closes Claude's tab (and the person's test tabs), so each case starts with a tab of its own."""
     try:
-        for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=5)):
+        for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=5)):
             if t.get("type") == "page" and re.search(r"8001|google|example|iana|blank", t["url"]):
-                urllib.request.urlopen(f"http://localhost:9222/json/close/{t['id']}", timeout=5).read()
+                urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/close/{t['id']}", timeout=5).read()
     except Exception as e: say("   close:", e)
 def tap(p): sh(f"input tap {p[0]} {p[1]}")
 def shown():
