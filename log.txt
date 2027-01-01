@@ -1,0 +1,127 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5245352; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: aa8d8d20cb504b940b4bfd212b32019f58bad8bad6539b35fd99c57524420d3c
+V3.0 Signer: certificate SHA-1 digest: cde381e4018ea8c14ddc376f9c31fb35d25de457
+V3.0 Signer: certificate MD5 digest: 6e1bf51eb5562617d60cd967846df06f
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284859288 Jan  1 20:15 /home/runner/x64/test.apk
+64bd56d74f74c7db079edd38b003de9a8b2034f40fcad627863889e9e78c892b  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 4778 ms
+Android was done with the install after about 6 s
+installed size, KB:
+197570	/data/app/~~7VrYjqobep6DuQeh2HwDZQ==/com.monkopedia.ralkalest-zmtY1Djep1g8uo_TM4fjsQ==
+197568	/data/app/~~7VrYjqobep6DuQeh2HwDZQ==/com.monkopedia.ralkalest-zmtY1Djep1g8uo_TM4fjsQ==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 5296
+socket after about 4 s
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== incognito: mWakefulness=Awake     topResumedActivity=ActivityRecord{4525139 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t11} 5726
+incognito ; open ; pass ; 4566 ; Page: Links page | URL: http://localhost:8000/links.html?incognito
+incognito ; setup: a tab of Claude's own ; pass ; 0 ; ['804103E4C71108A6634C1C05D8AE5B80']
+tap Customize and control (678, 91)
+tap New Incognito tab (474, 291)
+tap or type URL (304, 91)
+address bar, attempt 1: 'localhost:8000/links.html?incogn'
+incognito ; setup: the address bar holds the address ; pass ; 0 ; localhost:8000/links.html?incognito
+incognito ; setup: an Incognito tab is there ; pass ; 0 ; ['804103E4C71108A6634C1C05D8AE5B80'] ['2'] ['http://localhost:8000/links.html?incognito', 'http://localhost:8000/links.html?incognito', 'chrome-native://newtab/
+incognito ; setup: only theirs is left ; pass ; 0 ; ['2']
+incognito ; read stays out ; pass ; 0 ; the tab was closed; use open again
+incognito ; screenshot stays out ; pass ; 0 ; the tab was closed; use open again
+incognito ; open ; pass ; 2339 ; Page: Done page | URL: http://localhost:8000/done.html?name=claude
+incognito ; open leaves theirs alone ; pass ; 0 ; ['2']
+incognito ; open ; pass ; 176 ; Page: Links page | URL: http://localhost:8000/links.html
+incognito ; click ; pass ; 1792 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=blank
+incognito ; read ; pass ; 21 ; Page: Done page | URL: http://localhost:8000/done.html?name=blank |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was blank |   Note | 
+incognito ; open ; pass ; 264 ; Page: Pink page | URL: http://localhost:8000/pink.html
+incognito ; screenshot ; pass ; 237 ; image/jpeg 6768 bytes
+incognito ; stays behind ; pass ; 0 ; mWakefulness=Awake       topResumedActivity=ActivityRecord{4379dd2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 5726
+incognito ; theirs is selected again ; pass ; 0 ; 2
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| incognito | open | pass | 4566 | Page: Links page / URL: http://localhost:8000/links.html?incognito |
+| incognito | setup: a tab of Claude's own | pass | 0 | ['804103E4C71108A6634C1C05D8AE5B80'] |
+| incognito | setup: the address bar holds the address | pass | 0 | localhost:8000/links.html?incognito |
+| incognito | setup: an Incognito tab is there | pass | 0 | ['804103E4C71108A6634C1C05D8AE5B80'] ['2'] ['http://localhost:8000/links.html?incognito', 'http://localhost:8000/links.html?incognito', 'chrome-native://newtab/ |
+| incognito | setup: only theirs is left | pass | 0 | ['2'] |
+| incognito | read stays out | pass | 0 | the tab was closed; use open again |
+| incognito | screenshot stays out | pass | 0 | the tab was closed; use open again |
+| incognito | open | pass | 2339 | Page: Done page / URL: http://localhost:8000/done.html?name=claude |
+| incognito | open leaves theirs alone | pass | 0 | ['2'] |
+| incognito | open | pass | 176 | Page: Links page / URL: http://localhost:8000/links.html |
+| incognito | click | pass | 1792 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=blank |
+| incognito | read | pass | 21 | Page: Done page / URL: http://localhost:8000/done.html?name=blank /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was blank /   Note /  |
+| incognito | open | pass | 264 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| incognito | screenshot | pass | 237 | image/jpeg 6768 bytes |
+| incognito | stays behind | pass | 0 | mWakefulness=Awake       topResumedActivity=ActivityRecord{4379dd2 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 5726 |
+| incognito | theirs is selected again | pass | 0 | 2 |
+
+16 of 16 passed
+installed size, KB:
+197570	/data/app/~~7VrYjqobep6DuQeh2HwDZQ==/com.monkopedia.ralkalest-zmtY1Djep1g8uo_TM4fjsQ==
+197568	/data/app/~~7VrYjqobep6DuQeh2HwDZQ==/com.monkopedia.ralkalest-zmtY1Djep1g8uo_TM4fjsQ==/base.apk
+app data, KB:
+88	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+280	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+296	/data/user/0/com.monkopedia.ralkalest/cache
+1596	/data/user/0/com.monkopedia.ralkalest/app_textures
+23876	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171100	/data/user/0/com.monkopedia.ralkalest/app_chrome
+173348	/data/user/0/com.monkopedia.ralkalest
