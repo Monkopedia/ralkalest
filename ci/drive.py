@@ -304,7 +304,8 @@ def incognito(state="incognito"):
     select(); sh("input keyevent HOME"); time.sleep(4)
     check(state, "open", "Pink", url=SITE + "pink.html"); r = check(state, "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("incognito-home")
-    hidden(state); first = pages()[0]["id"]; note(state, "theirs is selected again", [first] == theirs, first)
+    hidden(state); front(); sh("uiautomator dump /sdcard/u.xml"); shown = re.findall(r'text="([^"]*)', sh("cat /sdcard/u.xml"))
+    note(state, "theirs is still the one in the window", any("links.html?incognito" in x for x in shown), shown[:6])
 def give_back():
     at = notice("Your turn", "Give back to"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(1); sh("cmd statusbar collapse"); time.sleep(2)
 def swipe(state, page):
@@ -707,7 +708,7 @@ if "answers" in only:
                 front()
             name = "off-" + which.split()[0]; theirs(name); check(state, "your_turn", "off for Ralkalest on their phone.*tell them yourself", message="Look at the dot")
             n = dot(); note(state, f"the dot alone, with {which} off", n > 20 and not posted(), n); shot("answers-off-" + which.split()[0])
-            devtools("activate/" + tabs_at("done.html?name=" + name)[0]); time.sleep(3); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
+            come(tabs_at("done.html?name=" + name)[0]); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
     adb("uninstall", "org.example.browser")
     note(state, "no crash", not crashed(), crashed())
 if "you" in only:
