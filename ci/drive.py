@@ -335,6 +335,11 @@ if "onboarding" in only:
         return "other" not in order and order[0] == "splash" and order.count("splash") == 1, f"{len(kinds)} frames: {order}"
     top = lambda: state_line().split("topResumedActivity")[-1]
     press = lambda text: (tap(text), time.sleep(1.5))
+    def refuse():
+        """By the button's name, since its words differ: some builds of Android write them in capitals."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*permission_deny[^>]*button"[^>]*>', sh("cat /sdcard/u.xml"))
+        if n: a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}")
+        return n
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     # The state before this one may have left the screen off, and this takes longer than a phone keeps it on.
     sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000"); time.sleep(2); say("the screen is on", "mWakefulness=Awake" in state_line(), state_line())
@@ -368,7 +373,7 @@ if "onboarding" in only:
     press("Send a notification"); shot("onboarding-3-dark"); sh("cmd uimode night no"); time.sleep(4); shot("onboarding-3-light"); press("Continue"); time.sleep(2); shot("onboarding-4-android")
     # Android 12 and older has no such question.
     if int(sh("getprop ro.build.version.sdk")) >= 33:
-        say("Android asks about notifications", "permission" in top().lower(), top()); say("and is refused", tap("Don\u2019t allow") or tap("Don't allow")); time.sleep(2)
+        say("Android asks about notifications", "permission" in top().lower(), top()); say("and is refused", refuse()); time.sleep(2)
         say("says that they're off", ui("Notifications are off")); shot("onboarding-5-denied"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-5-denied-dark"); sh("cmd uimode night no"); time.sleep(4)
         press("Open Android settings"); time.sleep(2); say("opens Android's settings", "settings" in top().lower(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); sh("input keyevent BACK"); time.sleep(2)
         say("goes on once they're on", not ui("Notifications are off") and (ui("You also need Rouse Context") or ui("Connect your AI")), top())

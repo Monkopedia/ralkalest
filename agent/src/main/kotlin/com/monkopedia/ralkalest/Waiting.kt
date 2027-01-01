@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 
 /**
@@ -27,7 +28,7 @@ internal class Waiting(private val activity: Activity, private val turn: Turn) :
     fun refresh() = activity.window.decorView.invalidate()
 
     override fun onPreDraw(): Boolean {
-        val now = if (turn.asked != null && answers.tell == Tell.SHOW) activity.window.decorView.named("tab_switcher_button") else null
+        val now = if (turn.asked != null && answers.tell == Tell.SHOW) shown(activity.window.decorView) else null
         if (now !== button) {
             dot?.let { button?.overlay?.remove(it) }
             if (Build.VERSION.SDK_INT >= 30) { button?.stateDescription = null; now?.stateDescription = "One tab is waiting for you" }
@@ -43,6 +44,15 @@ internal class Waiting(private val activity: Activity, private val turn: Turn) :
         }
         return true
     }
+
+    /** The button that can be seen. With its bar at the bottom, the browser has a hidden one at the top as well. */
+    private fun shown(view: View): View? {
+        if (view.visibility != View.VISIBLE) return null
+        if (id != 0 && view.id == id) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount) shown(view.getChildAt(i))?.let { return it }
+        return null
+    }
+    private val id = activity.resources.getIdentifier("tab_switcher_button", "id", activity.packageName)
 
     private class Dot(private val look: Look) : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
