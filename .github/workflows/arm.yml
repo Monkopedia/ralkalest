@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cases: ${{ fromJSON(inputs.cases || '["near tilt","moves rst","win inc grp show","crsh dlg perm4 ans","pix","drive foreground tab home off links incognito swiped","drive turn app settings gone long","drive onboarding","drive answers you"]') }}
+        cases: ${{ fromJSON(inputs.cases || '["near tilt","moves rst","win inc grp show","crsh dlg perm4 ans","pix","six","drive foreground tab home off links incognito swiped","drive turn app settings gone long","drive onboarding","drive answers you"]') }}
     timeout-minutes: 60
     permissions: { contents: read, actions: read }
     steps:
