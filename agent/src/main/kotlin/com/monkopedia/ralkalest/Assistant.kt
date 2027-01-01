@@ -21,11 +21,9 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.inspector.WindowInspector
 import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -92,7 +90,7 @@ internal class Choice(private val context: Context) {
  */
 class Assistant(private val activity: Activity) {
     private val choice = Choice(activity)
-    private val watch = ViewTreeObserver.OnPreDrawListener { careful { cover() }; true }
+    private val watch = BeforeFrame(activity.window.decorView) { careful { cover() } }
     private var button: ImageView? = null
     private var showing: String? = null
     private var hidden: View? = null
@@ -114,20 +112,11 @@ class Assistant(private val activity: Activity) {
         }
     }
 
-    /** The menu is a window of its own, which takes the focus when it opens. */
-    private val away = ViewTreeObserver.OnWindowFocusChangeListener { here -> if (!here) careful { menu() } }
-
-    fun start() = activity.window.decorView.viewTreeObserver.run {
-        addOnPreDrawListener(watch)
-        addOnWindowFocusChangeListener(away)
-    }
+    fun start() = activity.window.decorView.viewTreeObserver.addOnPreDrawListener(watch)
 
     fun stop() {
         sheet?.dismiss()
-        activity.window.decorView.viewTreeObserver.run {
-            removeOnPreDrawListener(watch)
-            removeOnWindowFocusChangeListener(away)
-        }
+        activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(watch)
     }
 
     /** The app may have been removed or updated while the browser was away. */
@@ -191,8 +180,8 @@ class Assistant(private val activity: Activity) {
 
     private fun says(app: App?) = if (app == null) "Choose an AI app" else "Open ${app.name}"
 
-    private fun menu() {
-        val menu = WindowInspector.getGlobalWindowViews().firstOrNull { it !== activity.window.decorView && it.named("app_menu_list") != null } ?: return
+    /** [menu] is the window of the browser's menu, which hasn't been drawn yet. */
+    fun menu(menu: View) = careful {
         val app = choice.app
         val any = choice.any
         val says = says(app)
@@ -236,8 +225,7 @@ class Assistant(private val activity: Activity) {
             // The browser's own takes the clicks of a mouse before the one above.
             line.setOnTouchListener(null)
         }
-        line()
-        menu.viewTreeObserver.addOnPreDrawListener { careful { line() }; true }
+        menu.viewTreeObserver.addOnPreDrawListener(BeforeFrame(menu) { careful { line() } })
     }
 
     /** Only the one for Gemini: Chromium can put other things in this place. */
