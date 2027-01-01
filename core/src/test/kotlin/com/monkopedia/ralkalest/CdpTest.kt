@@ -44,4 +44,18 @@ class CdpTest {
         }
         assertEquals("[]", CdpHttp(::connect, 2_000).request("/json/list"))
     }
+
+    /** The person's other tabs are in the list, so what Claude hears when it's broken mustn't quote it. */
+    @Test
+    fun `an error never quotes the tab list`() {
+        val list = """[{"id":"1","title":"Private title","url":"https://private.example/"}, oops"""
+        thread(isDaemon = true) {
+            server.accept().use {
+                it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${list.length}\r\n\r\n$list".toByteArray())
+                it.getInputStream().read()
+            }
+        }
+        val e = assertFailsWith<CdpException> { CdpHttp(::connect, 2_000).json("/json/list") }
+        assertEquals("the browser's answer to /json/list can't be read", e.message)
+    }
 }
