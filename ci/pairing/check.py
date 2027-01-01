@@ -70,7 +70,10 @@ bad = crashes(); check("no crash or native error so far", not bad, bad[:5])
 # A fresh start: with asserts on, Chromium itself fails if Back is pressed in the grid after closing Incognito.
 sh("am", "force-stop", P); time.sleep(2); sh("am", "start", "-W", "-n", MAIN); time.sleep(12)
 tap("^Got it$")  # Chromium announcing its bottom bar, over whatever is there
-switcher(); tap("menu_button", "resource-id"); ok = tap("^Settings$"); t = texts(); check("settings open", ok and "Settings" in t, t[:8]); shot("settings")
+switcher(); tap("menu_button", "resource-id"); shot("menu"); ok = tap("^Settings$")
+if not ok:  # not in every size of this menu. Only root may start it like this.
+    sh("input", "keyevent", "4"); print(sh("am", "start", "-W", "-n", P + "/org.chromium.chrome.browser.settings.SettingsActivity").strip()); time.sleep(4); ok = True
+t = texts(); check("settings open", ok and "Settings" in t, t[:8]); shot("settings")
 tap("Privacy and security"); t = texts(); check("a settings page opens", "Privacy Guide" in t, t[:5]); shot("privacy")
 bad = crashes(); check("no crash or native error", not bad, bad[:5]); check("still running", sh("pidof", P).strip())
 print(sum(results), "of", len(results), "passed"); sys.exit(0 if all(results) else 1)
