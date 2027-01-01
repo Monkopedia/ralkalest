@@ -52,6 +52,7 @@ def battery(state):
     refusal = "another tab may be showing" if state == "other tab" else None
     print(f"\n== {state}: {state_line()}", flush=True)
     check(state, "open", "Title|Test page", url=SITE)
+    if state == "foreground": come()
     check(state, "read", r"Press me", )
     check(state, "click", "Test page", ref=ref('"Press me"'))
     check(state, "read", r"Pressed 1 trusted=" + ("true" if state == "foreground" else "(true|false)"))
@@ -70,10 +71,14 @@ def battery(state):
 def hidden(state):
     s = state_line(); ok = P not in s.split("topResumedActivity")[-1].split("}")[0]; rows.append((state, "stays behind", "pass" if ok else "FAIL", 0, s[:150])); print(*rows[-1], sep=" ; ", flush=True)
 def memory(when): print("   memory", when, sh(f"dumpsys meminfo {P} | grep -E 'TOTAL PSS|Graphics:' | head -2").replace("\n", " "), flush=True)
+def come(tab=None):
+    """The person goes to Claude's tab, which comes from its shelf into the window. Only there can a page tell a click of Claude's from theirs no more."""
+    if not tab: tab = next(t["id"] for t in pages() if t["url"] == SITE)
+    sh(f"am broadcast -a com.monkopedia.ralkalest.HARNESS --es do show --es n 0 --ei id {tab}"); time.sleep(3)
 def back(state):
     """The person comes back: does the window draw and take touches as before?"""
     sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
-    call("open", url=SITE); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
+    call("open", url=SITE); come(); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
 def notice(says, button):
     """Opens the notifications and finds [button] on ours, which [says] this. Android folds a notification when others are above it, and then its buttons are gone.
     Some Androids write the button in capitals, and have it as it was only in its description."""
@@ -150,7 +155,7 @@ if "return" in only:
     # The person comes back while it's still drawing off screen.
     sh("input keyevent HOME"); time.sleep(4); call("open", url=SITE + "lazy.html"); call("screenshot")
     sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(2); shot("return-early"); time.sleep(7); sh("input swipe 360 1200 360 500 300"); time.sleep(2); shot("return-late")
-    print("frames after return:", re.search("frames \\w+", call("read")["text"]), flush=True); check("back while drawing", "open", "Test page", url=SITE); check("back while drawing", "click", "Test page", ref=ref('"Press me"')); check("back while drawing", "read", "trusted=true")
+    print("frames after return:", re.search("frames \\w+", call("read")["text"]), flush=True); check("back while drawing", "open", "Test page", url=SITE); come(); check("back while drawing", "click", "Test page", ref=ref('"Press me"')); check("back while drawing", "read", "trusted=true")
 if "off" in only: handed_back("screen off"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); back("screen off")
 if "turn" in only:
     handed_back("your turn"); print(f"\n== your turn: {state_line()}", flush=True)
@@ -178,20 +183,22 @@ if "turn" in only:
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
     # And once more with the buttons in the browser itself.
     sh("input keyevent BACK") if "mInputShown=true" in sh("dumpsys input_method") else None
-    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Once more"))); th.start(); time.sleep(3)
+    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Once more"))); th.start(); time.sleep(2); come(tabs_at("done.html?name=handoff")[0])
     tap("OK"); time.sleep(2); tap("Hand back"); th.join()
     rows.append(("your turn", "hand back on the bar", "pass" if "handed it back. Read" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
-    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="And again"))); th.start(); time.sleep(3)
+    got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="And again"))); th.start(); time.sleep(2); come(tabs_at("done.html?name=handoff")[0])
     tap("Hand back without"); th.join()
     rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     # An AI that gives its name, and then a name made to mislead: right to left, on two lines, and far too long.
     for name, shown in (("claude-ai", "Claude"), ("\u202eEvil\nname " + "x" * 300, "Evil name " + "x" * 19 + "…")):
-        call("name", name=name); check("your turn", "your_turn", "Still their turn", message="By name"); short = shown.split()[0].lower()
+        call("name", name=name); check("your turn", "your_turn", "Still their turn", message="By name"); short = shown.split()[0].lower(); come(tabs_at("done.html?name=handoff")[0])
         note("your turn", "the dialog names the AI: " + short, ui(shown + " needs you")); shot("turn-4-named-" + short)
         at = notice("By name", "Give back to"); note("your turn", "and so does the notification", ("Give back to " + shown).lower() in sh("cat /sdcard/u.xml").lower()); shot("turn-4-button-" + short); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(1); sh("cmd statusbar collapse"); time.sleep(2)
     call("name")
     # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
     adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
+    # Handing back led to the tab screen.
+    view("done.html?name=person")
     for _ in range(2):
         # Some builds have a button for it, others only the menu.
         if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
@@ -215,7 +222,7 @@ if "turn" in only:
         at = notice("Look at the note", "Give back to"); at and sh(f"input tap {at[0]} {at[1]}"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
     # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
-    check("your turn", "your_turn", "Still their turn", message="Never mind this"); showed = tap("Hand back without"); time.sleep(2)
+    check("your turn", "your_turn", "Still their turn", message="Never mind this"); come(tabs_at("done.html?name=handoff")[0]); showed = tap("Hand back without"); time.sleep(2)
     r = check("your turn", "your_turn", "without doing it.*wasn't shown", message="The next thing"); print("dialog showed:", showed, flush=True)
     check("your turn", "read", "Done page|from-a|Name was")
 if "handback" in only:
@@ -295,14 +302,14 @@ def fresh(state, page):
     for t in pages():
         if t["url"].startswith(SITE): devtools("close/" + t["id"])
     # Without any tab left the browser closes its window.
-    time.sleep(2); front(); return not check(state, "open", "Links page", url=SITE + page)["error"] and note(state, "setup: a tab of Claude's own", [i.isdigit() for i in tabs_at(page)] == [False], tabs_at(page))
+    time.sleep(2); front(); return not check(state, "open", "Links page", url=SITE + page)["error"] and note(state, "setup: a tab of Claude's own", len(tabs_at(page)) == 1, tabs_at(page))
 def swiped(state="swiped away"):
     page = "links.html?swiped"; handed_back(state); print(f"\n== {state}: {state_line()}", flush=True); front()
     if not fresh(state, page): return
-    view(page)
-    theirs = [i for i in tabs_at(page) if i.isdigit()]
+    mine = tabs_at(page); view(page)
+    theirs = [i for i in tabs_at(page) if i not in mine]
     swept = swipe(state, page); give_back()
-    # Chromium 160 restores only one of two tabs at the same address, and then it's theirs.
+    check(state, "read", "Links page"); note(state, "Claude still has its own", sorted(mine + theirs) == tabs_at(page), f"{mine} {theirs} {tabs_at(page)}"); devtools("close/" + mine[0]); time.sleep(2)
     if swept and note(state, "setup: their tab is back", len(theirs) == 1 and theirs[0] in tabs_at(page), f"{theirs} {tabs_at(page)}"):
         stays_out(state, page, tabs_at(page))
 def swiped_turn(state="swiped away, your turn"):
@@ -322,7 +329,7 @@ if "swiped" in only: swiped(); swiped_turn()
 if "app" in only:
     # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
     # chooses. There's no AI app here, so they're hidden until settings choose another app.
-    handed_back("assistant"); print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
+    handed_back("assistant"); print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE); come()
     front = lambda: (sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"), time.sleep(4))
     front(); w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
     node = lambda text: next((n for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")) if text in n), "")
@@ -578,7 +585,7 @@ if "onboarding" in only:
     # Claude's tab has the bar to hand it back. Back at the person's own, the dot is gone.
     call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
     import urllib.request
-    tab = next(t["id"] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/activate/{tab}", timeout=10)
+    tab = next(t["id"] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10)) if "name=dot" in t["url"]); come(tab)
     time.sleep(3); tap("OK"); time.sleep(1); got_it(); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", not crashed(), crashed())
 if "onboarding" in only:
@@ -680,7 +687,7 @@ if "answers" in only:
                 front()
             name = "off-" + which.split()[0]; theirs(name); check(state, "your_turn", "Still their turn.*off for Ralkalest on their phone.*tell them yourself", message="Look at the dot")
             n = dot(); note(state, f"the dot alone, with {which} off", n > 20 and not posted(), n); shot("answers-off-" + which.split()[0])
-            devtools("activate/" + tabs_at("done.html?name=" + name)[0]); time.sleep(3); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
+            come(tabs_at("done.html?name=" + name)[0]); time.sleep(3); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
     note(state, "no crash", not crashed(), crashed())
 if "you" in only:
     # "You and your AI" in settings. It starts as on a new phone, so nothing else can come after this.
