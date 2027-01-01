@@ -27,7 +27,7 @@ def names(l): return sorted(x[1] for x in l)
 def idof(name,l): return next((re.match(r"\d+",i)[0] for i,u in l if u==name),None)
 def T(id,m,t=10,**k):
     pages()
-    ws=websocket.create_connection("ws://127.0.0.1:19582/devtools/page/"+str(id),timeout=t)
+    ws=websocket.create_connection("ws://127.0.0.1:19582/devtools/page/"+str(id),timeout=t,suppress_origin=True)
     try:
         ws.send(json.dumps({"id":1,"method":m,"params":k}))
         while 1:

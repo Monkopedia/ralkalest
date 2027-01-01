@@ -13,7 +13,7 @@ def quiet(what):
 def handle(ok):
     pages()
     import threading
-    ws=websocket.create_connection("ws://127.0.0.1:19582/devtools/page/"+a,timeout=8); out=[]
+    ws=websocket.create_connection("ws://127.0.0.1:19582/devtools/page/"+a,timeout=8,suppress_origin=True); out=[]
     try:
         ws.send(json.dumps({"id":1,"method":"Page.enable"})); ws.send(json.dumps({"id":2,"method":"Runtime.evaluate","params":{"expression":ok[0],"userGesture":True}}))
         t=time.time()
