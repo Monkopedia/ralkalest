@@ -408,6 +408,9 @@ if "onboarding" in only:
         a, b, c, d = (int(v * scale) for v in place); at = lambda x, y: rgb[(y * wide + x) * step:][:3]
         return sum(near(at(x, y), (0xe8, 0x73, 0x7d)) or (at(x, y)[0] - at(x, y)[1] > 70 and abs(at(x, y)[1] - at(x, y)[2]) < 40) for x in range(a, c) for y in range(b, d))
     def dot():
+        global place
+        # The bar at the bottom can move when the window is made anew.
+        place = button()
         raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); return coral(raw[len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4:], wide, 4, 1)
     say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification", message="Look at the dot")
     say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
@@ -417,7 +420,7 @@ if "onboarding" in only:
     n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
     # The window made anew, after Android destroyed it: the dot is there from the first frame that isn't the splash, which is one colour.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(4); frames = leave(film("dot", lambda: sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"))); sh("settings put global always_finish_activities 0")
-    counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
+    place = button(); counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
     say("there from the first frame", counts and min(counts) > 0, f"{len(frames)} frames, dot in those of the browser: {counts}")
     # Claude's tab has the bar to hand it back. Back at the person's own, the dot is gone.
     call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
