@@ -1,12 +1,13 @@
 """What does CDP allow on the unmodified F-Droid build? Runs from adb's shell user."""
-import base64, json, subprocess, sys, time, urllib.request
+import base64, json, os, subprocess, sys, time, urllib.request
 import websocket
 OUT = sys.argv[1]
+DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")
 def sh(c, t=60):
     r = subprocess.run(["adb", "shell", c], capture_output=True, text=True, timeout=t); return (r.stdout + r.stderr).strip()
 def http(p, m="GET"):
     try:
-        return json.load(urllib.request.urlopen(urllib.request.Request("http://localhost:9222" + p, method=m), timeout=10))
+        return json.load(urllib.request.urlopen(urllib.request.Request(f"http://localhost:{DEVTOOLS}" + p, method=m), timeout=10))
     except Exception as e:
         return f"ERR {e} {getattr(e, 'read', lambda: b'')()[:200]}"
 class WS:

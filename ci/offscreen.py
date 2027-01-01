@@ -1,15 +1,16 @@
 """What works while the browser isn't showing: links that open a new tab, and ways to get a picture. Drives CDP directly."""
-import base64, json, subprocess, sys, time, urllib.request, websocket
+import base64, json, os, subprocess, sys, time, urllib.request, websocket
 P, OUT = sys.argv[1], sys.argv[2]
+DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")
 MAIN = f"{P}/org.chromium.chrome.browser.ChromeTabbedActivity"; SITE = "http://localhost:8000/"
 t0 = time.time()
 def say(*a): print(f"{time.time()-t0:6.1f}", *a, flush=True)
 def sh(c): r = subprocess.run(["adb", "shell", c], capture_output=True, timeout=60); return (r.stdout + r.stderr).decode(errors="replace").strip()
-subprocess.run(["adb", "forward", "tcp:9222", "localabstract:chrome_devtools_remote"])
-def get(p): return urllib.request.urlopen("http://localhost:9222" + p, timeout=10).read()
+subprocess.run(["adb", "forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote"])
+def get(p): return urllib.request.urlopen(f"http://localhost:{DEVTOOLS}" + p, timeout=10).read()
 def pages(): return {t["id"]: t["url"] for t in json.loads(get("/json/list")) if t["type"] == "page"}
 class S:
-    def __init__(s, path): s.ws = websocket.create_connection("ws://localhost:9222" + path, suppress_origin=True, timeout=5); s.n = 0
+    def __init__(s, path): s.ws = websocket.create_connection(f"ws://localhost:{DEVTOOLS}" + path, suppress_origin=True, timeout=5); s.n = 0
     def __call__(s, m, t=12, **p):
         s.n += 1; s.ws.send(json.dumps({"id": s.n, "method": m, "params": p})); end = time.time() + t
         while time.time() < end:
