@@ -71,6 +71,34 @@ they're elsewhere.
 
 **See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on Chromium's own first run
 
+## December 31, 2026: The light on the metal follows the phone's tilt
+
+**Decision:** Where the metal theme is, its light moves as the phone tilts: in onboarding, the tab switcher and settings, and
+not while browsing. At most 60 frames a second, off with battery saver or Android's "remove animations". It stops after 2
+minutes without a touch, and the next touch starts it again.
+
+**Approved by:** Jason, in session. First: "I'm worried about power/performance if tilting, but try it". After the
+numbers from a trial on a Pixel: "yes we should have something where there is a "full experience" like onboarding, tabs,
+and settings, and then browsing or long open pages we don't do it, also wondering if we should have a timeout just in case
+where we stop after like 2 mins". That the 2 minutes count from the last touch, and that a touch starts it again: "Yes to
+all". The 60 frames, battery saver and "remove animations" were part of the question, and they didn't object.
+
+**Context:** An idea from the theme's drawings. In the trial it took about 0.3 W more than a still screen while it moved.
+
+**Built so far:** onboarding and settings. The tab switcher of our own gets it once there is one.
+
+**Not asked**, and for Jason to judge on the phone:
+
+- Leaning 30 degrees to the side moves the light a whole width of the screen.
+- It starts where the drawings have it, however the phone is held.
+- Only leaning left or right moves it, not forward or back.
+- When it stops, it stays where it is.
+- Coming back to the screen counts as a touch.
+
+**Cost:** The gravity sensor is on while such a screen is used, even if the phone is still.
+
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
+
 ## December 31, 2026: Settings in our theme, with the person's AI on top
 
 **Decision:** The browser's own settings get the aluminium theme: metal behind them, each group a plate, and our lettering

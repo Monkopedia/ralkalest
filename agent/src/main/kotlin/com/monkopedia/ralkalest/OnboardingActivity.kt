@@ -106,7 +106,12 @@ class OnboardingActivity : Activity() {
         setContentView(root)
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { back() }
         paint()
+        light = TiltLight(window.decorView) { look.light(it) }.also { it.start() }
     }
+
+    private var light: TiltLight? = null
+    override fun onUserInteraction() { super.onUserInteraction(); light?.touched() }
+    override fun onDestroy() { super.onDestroy(); light?.stop() }
 
     /** Turning, dark and light: the manifest says that we deal with these ourselves. */
     override fun onConfigurationChanged(new: Configuration) {
@@ -116,6 +121,7 @@ class OnboardingActivity : Activity() {
 
     private fun paint() {
         look = Look(this)
+        light?.let { look.light(it.at) }
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         @Suppress("DEPRECATION")
         window.apply { statusBarColor = Color.TRANSPARENT; navigationBarColor = Color.TRANSPARENT }
@@ -256,7 +262,7 @@ class OnboardingActivity : Activity() {
             Step.FINISH -> end()
         }
         // Metal only on the first screen, as in the drawings.
-        root.background = if (now.step == Step.WELCOME) Hero(look.hero, look.ground) else android.graphics.drawable.ColorDrawable(look.ground)
+        root.background = if (now.step == Step.WELCOME) look.lit(Hero(look.hero, look.ground)) else android.graphics.drawable.ColorDrawable(look.ground)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(look.ground))
         root.removeAllViews()
         root.addView(ScrollView(this).apply {

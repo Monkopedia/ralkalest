@@ -6,6 +6,7 @@ the socket -> tool -> the browser's own debug socket.
 import collections, json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
+DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")  # on this machine; another emulator here needs another one
 rows = []
 def adb(*a, t=60):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
@@ -83,8 +84,8 @@ if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); b
 if "trace" in only:
     # What Chromium's compositor does while it draws off screen.
     import gzip, urllib.request, websocket
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
-    ws = websocket.create_connection(json.loads(urllib.request.urlopen("http://localhost:9222/json/version").read())["webSocketDebuggerUrl"], suppress_origin=True, timeout=60)
+    adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
+    ws = websocket.create_connection(json.loads(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/version").read())["webSocketDebuggerUrl"], suppress_origin=True, timeout=60)
     ws.send(json.dumps({"id": 1, "method": "Tracing.start", "params": {"transferMode": "ReturnAsStream", "traceConfig": {"includedCategories": ["viz", "cc", "gpu", "ui", "android", "latencyInfo", "input", "content"]}}})); print(ws.recv()[:200])
     sh("input keyevent HOME"); time.sleep(4); battery("trace")
     ws.send(json.dumps({"id": 2, "method": "Tracing.end"})); m = {}
@@ -137,7 +138,7 @@ if "turn" in only:
     tap("Hand back without"); th.join()
     rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
     for _ in range(2):
         # Some builds have a button for it, others only the menu.
         if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
@@ -148,7 +149,7 @@ if "turn" in only:
     rows.append(("your turn", "no bar on a new tab page", "pass" if clear and not away else "FAIL", 0, f"{away} clear={clear}"))
     sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Look at the note"); time.sleep(5); tap("OK"); time.sleep(1); sh("cmd uimode night yes"); time.sleep(8)
     import urllib.request
-    order = [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
+    order = [t["url"][:50] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
     # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
@@ -178,8 +179,8 @@ if "links" in only:
     if not r["error"]: pull("links-home")
 def devtools(path):
     import urllib.request
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
-    return urllib.request.urlopen("http://localhost:9222/json/" + path, timeout=10).read().decode()
+    adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
+    return urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/" + path, timeout=10).read().decode()
 def pages(): return [t for t in json.loads(devtools("list")) if t["type"] == "page"]
 def tabs_at(page): return sorted(t["id"] for t in pages() if t["url"] == SITE + page)
 def note(state, what, ok, detail=""):
@@ -505,9 +506,9 @@ if "onboarding" in only:
     place = button(); counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
     say("there from the first frame", counts and min(counts) > 0, f"{len(frames)} frames, dot in those of the browser: {counts}")
     # Claude's tab has the bar to hand it back. Back at the person's own, the dot is gone.
-    call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
     import urllib.request
-    tab = next(t["id"] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:9222/json/activate/{tab}", timeout=10)
+    tab = next(t["id"] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/activate/{tab}", timeout=10)
     time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
 if "onboarding" in only:
