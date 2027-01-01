@@ -16,7 +16,7 @@ import android.view.ViewGroup
  * Only a start from the home screen brings it up. A link, a notification or a shortcut goes where it leads, and the
  * onboarding waits for the next normal start, also if it was already open.
  *
- * If the onboarding doesn't get to show anything, the person gets the browser without it. See [Tries].
+ * If the app ends twice while the onboarding is in front, the browser opens without it. See [Tries].
  */
 internal class FirstStart(private val activity: Activity) : Application.ActivityLifecycleCallbacks {
     private val answers = Answers(activity)
@@ -32,21 +32,10 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
     override fun onActivityResumed(a: Activity) {
         resumed = true
         runCatching {
-            val again = a.intent !== seen
-            if (again) { seen = a.intent; wanted = a.intent.normal() }
-            if (answers.complete) return uncover()
-            if (!wanted) {
-                // A link came before it could show. That's no failure either.
-                if (last != null && answers.tries == last && !OnboardingActivity.failed) answers.tries = Tries(0, 0)
-                return uncover()
-            }
-            val now = System.currentTimeMillis()
-            val updated = a.packageManager.getPackageInfo(a.packageName, 0).lastUpdateTime
-            val tries = answers.tries
-            // Someone who's quick with the icon starts it twice before it shows. That's no failure yet.
-            if (again && tries == last && !OnboardingActivity.failed) Unit
-            else if (tries.due(now, updated)) { answers.tries = tries.next(now, updated); last = answers.tries }
-            else return uncover()
+            if (a.intent !== seen) { seen = a.intent; wanted = a.intent.normal() }
+            wanted = wanted && answers.due()
+            if (answers.complete || !wanted) return uncover()
+            answers.begin()
             hush()
             cover()
             if (OnboardingActivity.fault != "drop") a.startActivity(Intent(a, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION))
@@ -56,7 +45,7 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
         }.onFailure { Log.w(Agent.TAG, "no onboarding", it); uncover() }
     }
 
-    private val late = Runnable { if (resumed && !OnboardingActivity.showing) { Log.w(Agent.TAG, "the onboarding didn't come up"); uncover() } }
+    private val late = Runnable { if (resumed && !OnboardingActivity.showing) { Log.w(Agent.TAG, "the onboarding didn't come up"); answers.dropped(); wanted = false; uncover() } }
 
     private fun Intent?.normal() = this != null && action == Intent.ACTION_MAIN && hasCategory(Intent.CATEGORY_LAUNCHER)
 
@@ -92,8 +81,5 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
 
     private companion object {
         const val LATE_MS = 3_000L
-
-        /** The last try, if it was in this process. */
-        var last: Tries? = null
     }
 }

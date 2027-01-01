@@ -63,15 +63,15 @@ data class Onboarding(
 }
 
 /**
- * Starts of the onboarding in a row that never showed anything, [missed], and when the last one was, [at]. The browser
- * opens without it after such a start. One can be bad luck, such as Android stopping the app, so it's tried again a day
- * later. After three, only an update of the app is a reason to.
+ * How often the app ended while the onboarding was in front, [missed], when the last of those began, [at], and the
+ * [version] it was. One can be bad luck, such as an empty battery. After two the browser opens without it, and then it's
+ * tried again once a day, twice at most, and after an update.
  */
-data class Tries(val missed: Int, val at: Long) {
-    fun due(now: Long, updated: Long) = missed == 0 || updated > at || (missed < 3 && now - at !in 0 until DAY)
+data class Tries(val missed: Int = 0, val at: Long = 0, val version: Long = 0) {
+    fun due(now: Long, version: Long) = missed < 2 || version != this.version || (missed < 4 && now - at !in 0 until DAY)
 
-    /** It counts as missed until it shows. */
-    fun next(now: Long, updated: Long) = Tries(if (updated > at) 1 else missed + 1, now)
+    /** It counts as missed until the person leaves it. */
+    fun next(now: Long, version: Long) = Tries(if (version == this.version) missed + 1 else 1, now, version)
 
     private companion object { const val DAY = 24 * 60 * 60 * 1000L }
 }

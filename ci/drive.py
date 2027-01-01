@@ -372,7 +372,9 @@ if "onboarding" in only:
     sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
     press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
     say("turning dark keeps the place", 'checked="true"' in line("Just show it in Ralkalest")); shot("onboarding-3-dark-show")
-    for _ in range(3): sh("am force-stop " + P); start()
+    # Once while it's in front, as an empty battery does, and then from the home screen.
+    sh("am force-stop " + P); start()
+    for _ in range(2): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P); start()
     say("so does being stopped halfway", 'checked="true"' in line("Just show it in Ralkalest"), top())
     # From the third start on, the browser would ask to be the default one.
     time.sleep(10); say("the browser asks nothing meanwhile", "Onboarding" in top(), top())
@@ -431,23 +433,34 @@ if "onboarding" in only:
     time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
 if "onboarding" in only:
-    # When it goes wrong, the person still gets the browser: as it's made, as it's drawn, by a crash, or when Android drops the start.
+    # When it goes wrong, the person still gets the browser, after two crashes at most: as it's made, on a later screen, or by a button.
     def browser():
         """Whether the browser is in front and can be seen. Our cover has the one colour all over."""
         raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; pixels = raw[len(raw) - w * h * 4:]
         ground = sum(near(pixels[n:n + 3], (0xdd, 0xe0, 0xe3)) for n in range(0, len(pixels), 4 * 997)) / (len(pixels) / 4 / 997)
         return "Onboarding" not in top() and P in top() and ground < .5, f"{ground:.2f} of it is our ground, {top()}"
-    for fault in ("create", "draw", "crash", "drop"):
-        sh("am force-stop " + P); sh("pm clear " + P); sh(f"content call --uri content://{P}.harness --method fault --arg {fault}"); sh("logcat -b crash -c"); ends = []
-        for n in range(3):
-            # The first two in the same process, if it's still there, and the last in a new one.
-            if n == 2: sh("am force-stop " + P)
-            sh("input keyevent HOME"); time.sleep(2); start(); time.sleep(3); ends.append(browser())
-            if n == 0: shot("fault-" + fault)
-        # A crash that can't be caught takes the browser along, once. The starts after it have to work.
-        say(f"starts end in the browser: {fault}", all(e[0] for e in ends[fault == "crash":]), ends)
-        crashes = sh("logcat -b crash -d").count("FATAL EXCEPTION"); say(f"crashes: {fault}", crashes == (1 if fault == "crash" else 0), crashes)
+    def again(fault=None):
+        sh("am force-stop " + P); sh("pm clear " + P); sh("logcat -b crash -c"); sh("input keyevent HOME"); time.sleep(2)
+        if fault: sh(f"content call --uri content://{P}.harness --method fault --arg {fault}")
+    crashes = lambda: sh("logcat -b crash -d").count("FATAL EXCEPTION")
+    # Android may start the app again by itself after a crash, so both can come in one start. Going home in between changes nothing.
+    for fault in ("create", "later", "button"):
+        again(fault); ends = []
+        for _ in range(4):
+            start()
+            for text in ("Get started", "All my browsing", "Continue"):
+                if "Onboarding" in top(): press(text)
+            time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
+        say(f"the browser after two crashes: {fault}", all(e[0] for e in ends[2:]) and crashes() == 2, (crashes(), ends))
         check("onboarding", "open", "Test page", url=SITE)
+    # Android can drop a start without a word. Then nothing crashes, and the plain cover has to go.
+    again("drop"); ends = []
+    for _ in range(3): start(); time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
+    say("the browser when Android drops it", all(e[0] for e in ends) and crashes() == 0, (crashes(), ends))
+    # Being stopped is no fault of its own. Once doesn't count, and twice can't be told from one.
+    again(); sh(f"{launch}; sleep 1; am force-stop {P}"); start(); say("comes back after a stop in the first second", ui("Get started"), top())
+    again(); start(); press("Get started"); sh("am force-stop " + P); start(); say("and after one on a later screen", ui("What will you use Ralkalest for?"), top())
+    sh("am force-stop " + P); start(); time.sleep(2); say("but not after two", *browser())
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)

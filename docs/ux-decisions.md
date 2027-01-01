@@ -37,9 +37,6 @@ phone build. So that part is Jason's question and the agent's announcement, not 
 **Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end.
 
 - It comes up at a start from the home screen, before anything of the browser shows, until someone gets to the end of it.
-- If the onboarding can't be shown, the person gets the browser without it, and no message. It's tried again at a start a day
-  later, three times at most, and after an update of the app. After a crash that takes the whole app along, they have to open it
-  once more.
 - "Just show it in Ralkalest" sends no notification. A coral dot sits on the tabs button while a tab waits. The same goes for
   someone who turned Android's question down.
 - The AI's tools work meanwhile. It hears that the person doesn't get a notification, so that it can tell them itself.
@@ -57,6 +54,12 @@ and "Get Rouse Context" opens its latest release on GitHub.
 refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle. Chromium asks by itself to
 be the default browser, from the third start from the home screen on. It starts counting again when the onboarding comes up, so
 that question comes later than it did, and not on top of ours.
+
+Also not asked: what happens when the onboarding itself is broken. If the app crashed or was stopped twice while the onboarding
+was in front, the next start opens the browser without it, and without a message. So a fault costs the person two crashes at most
+before they're in. After that it's tried again once a day, twice at most, and after an update, and each of those can crash once.
+Going home from the onboarding doesn't count, and doesn't clear the count either. If Android doesn't show it at all, the browser
+opens after three seconds.
 
 **Cost:** With "Just show it in Ralkalest" the AI's message only shows in the browser, so the person doesn't hear of it while
 they're elsewhere.

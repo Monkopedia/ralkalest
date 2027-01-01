@@ -38,7 +38,7 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 `f-droid.org` and an Android SDK are needed.
 
 ```
-python3 tools/fetch_fdroid.py ~/fdroid 819506004
+python3 tools/fetch_fdroid.py ~/fdroid $(cat tools/fdroid-version)
 tools/build.sh ~/fdroid/base.apk ~/out/ralkalest.apk ~/signing/test.p12
 ```
 

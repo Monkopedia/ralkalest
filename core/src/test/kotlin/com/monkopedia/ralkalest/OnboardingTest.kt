@@ -52,21 +52,20 @@ class OnboardingTest {
     }
 
     @Test
-    fun `a start that showed nothing is tried again a day later, three times, and after an update`() {
-        val hour = 60 * 60 * 1000L
-        var tries = Tries(0, 0)
-        var now = 1000 * hour
-        assertEquals(true, tries.due(now, hour))
+    fun `after two misses it waits a day, twice, and then for an update`() {
+        val day = 24 * 60 * 60 * 1000L
+        var tries = Tries()
+        var now = 1000 * day
+        repeat(2) { assertEquals(true, tries.due(now, 7)); tries = tries.next(now, 7) }
         repeat(2) {
-            tries = tries.next(now, hour)
-            assertEquals(false, tries.due(now, hour))
-            assertEquals(false, tries.due(now + 23 * hour, hour))
-            now += 24 * hour
-            assertEquals(true, tries.due(now, hour))
+            assertEquals(false, tries.due(now + day - 1, 7))
+            now += day
+            assertEquals(true, tries.due(now, 7))
+            tries = tries.next(now, 7)
         }
-        tries = tries.next(now, hour)
-        assertEquals(false, tries.due(now + 1000 * hour, hour))
-        assertEquals(true, tries.due(now + 2 * hour, now + hour))
-        assertEquals(Tries(1, now + 2 * hour), tries.next(now + 2 * hour, now + hour))
+        assertEquals(false, tries.due(now + 100 * day, 7))
+        // Any other version, since the phone's clock may have been wrong for one of them.
+        assertEquals(true, tries.due(now, 6))
+        assertEquals(Tries(1, now, 6), tries.next(now, 6))
     }
 }

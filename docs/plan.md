@@ -53,9 +53,9 @@ home screen. Cromite's own first run would come after it, without `--disable-fre
 Chromium asks to be the default browser from the third start from the home screen on, and that came on top of ours. So its
 count, `Chrome.DefaultBrowserPromo.SessionCount`, goes back to 0 each time ours comes up.
 
-**If ours goes wrong** the browser opens without it. Each try is noted on disk before it starts (`Tries`) and crossed out once the first
-frame is drawn. What's thrown while it's made, drawn or used is caught and closes it, and the cover comes off. The cover also comes off when
-nothing has come up after three seconds. A test build's harness can cause each of these, with its `fault` method.
+**If ours goes wrong** the browser opens without it. A miss is noted on disk before ours starts, and crossed out when the person leaves it
+(`Tries`), so anything that ends the app in between counts, whatever it was. After two the browser opens alone. The cover also comes
+off when nothing has come up after three seconds. A test build's harness can make it go wrong, with its `fault` method.
 
 ## Testing
 
