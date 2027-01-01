@@ -62,13 +62,14 @@ def back(state):
     sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     call("open", url=SITE); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
 def notice(says, button):
-    """Opens the notifications and finds [button] on ours, which [says] this. Android folds a notification when others are above it, and then its buttons are gone."""
+    """Opens the notifications and finds [button] on ours, which [says] this. Android folds a notification when others are above it, and then its buttons are gone.
+    Some Androids write the button in capitals, and have it as it was only in its description."""
     sh("cmd statusbar expand-notifications"); time.sleep(2)
     for _ in range(5):
         sh("uiautomator dump /sdcard/u.xml"); spots = {}
         for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")):
             a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); at = (a + c) // 2, (b + d) // 2
-            for what, rx in (("button", r'text="[^"]*' + re.escape(button)), ("ours", r'text="[^"]*' + re.escape(says)), ("fold", 'resource-id="android:id/expand_button')):
+            for what, rx in (("button", r'(?:text|content-desc)="[^"]*' + re.escape(button)), ("ours", r'text="[^"]*' + re.escape(says)), ("fold", r'(?=.*content-desc="Expand").*resource-id="android:id/expand_button')):
                 if re.search(rx, n): spots.setdefault(what, []).append(at)
         if "button" in spots: print("notification:", button, spots["button"][0], flush=True); return spots["button"][0]
         if "ours" in spots and "fold" in spots:
@@ -80,6 +81,16 @@ def wait_and_give_back(says):
     at = notice(says, "Give back to Claude"); got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(2)
     if at: sh(f"input tap {at[0]} {at[1]}")
     th.join(); sh("cmd statusbar collapse"); return got
+def handed_back(state):
+    """Every state starts with the tab handed back. If an earlier one left it with the person, that's a failure of its own, and this one goes on."""
+    held = lambda: (lambda r: re.search(r"it's the person's turn \((.*)\)\. Call", r["text"]) if r["error"] else None)(call("read"))
+    turn = held()
+    if not turn: return
+    sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); how = "on the notification"
+    at = notice(turn.group(1)[:30], "Give back to Claude"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(1); sh("cmd statusbar collapse"); time.sleep(2)
+    if held():
+        how = "by stopping the app"; sh(f"am force-stop {P}"); sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(10)
+    rows.append((state, "starts with the tab handed back", "FAIL", 0, f"still their turn ({turn.group(1)}), ended {how}" if not held() else f"still their turn ({turn.group(1)}), and nothing ended it")); print(*rows[-1], sep=" ; ", flush=True)
 def ui(text):
     for _ in range(4):
         sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
@@ -94,12 +105,13 @@ def tap(text):
 only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
-if "foreground" in only: battery("foreground"); shot("screen-foreground")
+if "foreground" in only: handed_back("foreground"); battery("foreground"); shot("screen-foreground")
 if "tab" in only:
+    handed_back("other tab")
     # The person opens another tab over Claude's.
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     battery("other tab"); shot("screen-other-tab")
-if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); hidden("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
+if "home" in only: handed_back("home screen"); sh("input keyevent HOME"); time.sleep(4); memory("before"); battery("home screen"); hidden("home screen"); memory("drawing"); time.sleep(8); memory("after"); back("home screen")
 if "trace" in only:
     # What Chromium's compositor does while it draws off screen.
     import gzip, urllib.request, websocket
@@ -113,17 +125,19 @@ if "trace" in only:
         n, d = 3, {}
         while not d.get("eof"): ws.send(json.dumps({"id": n, "method": "IO.read", "params": {"handle": m["params"]["stream"], "size": 1 << 20}})); d = json.loads(ws.recv())["result"]; f.write(d["data"]); n += 1
 if "covered" in only:
+    handed_back("home, other tab")
     # The person left another tab selected, then went to the home screen.
     call("open", url=SITE); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5); sh("input keyevent HOME"); time.sleep(4)
     battery("home, other tab"); hidden("home, other tab"); shot("covered-still-home"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); shot("covered-back")
 if "return" in only:
+    handed_back("back while drawing")
     # The person comes back while it's still drawing off screen.
     sh("input keyevent HOME"); time.sleep(4); call("open", url=SITE + "lazy.html"); call("screenshot")
     sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(2); shot("return-early"); time.sleep(7); sh("input swipe 360 1200 360 500 300"); time.sleep(2); shot("return-late")
     print("frames after return:", re.search("frames \\w+", call("read")["text"]), flush=True); check("back while drawing", "open", "Test page", url=SITE); check("back while drawing", "click", "Test page", ref=ref('"Press me"')); check("back while drawing", "read", "trusted=true")
-if "off" in only: sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); back("screen off")
+if "off" in only: handed_back("screen off"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(6); battery("screen off"); back("screen off")
 if "turn" in only:
-    print(f"\n== your turn: {state_line()}", flush=True)
+    handed_back("your turn"); print(f"\n== your turn: {state_line()}", flush=True)
     call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
     check("your turn", "your_turn", "Still their turn", message="Fill in the note")
     r = call("read"); rows.append(("your turn", "read refused", "pass" if r["error"] and "person's turn" in r["text"] else "FAIL", r["ms"], r["text"][:120]))
@@ -181,13 +195,17 @@ if "turn" in only:
     r = check("your turn", "your_turn", "without doing it.*wasn't shown", message="The next thing"); print("dialog showed:", showed, flush=True)
     check("your turn", "read", "Done page|from-a|Name was")
 if "handback" in only:
+    handed_back("hand back")
     # Ten times over, since it once failed now and then.
     call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
     for n in range(1, 11):
         call("your_turn", message=f"Round {n} of ten"); got = wait_and_give_back(f"Round {n} of ten"); rows.append(("hand back", f"on the notification, {n}", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160])); print(*rows[-1], sep=" ; ", flush=True)
+if "stuck" in only:
+    # A turn nobody ends. What comes after it has to end it, and say so.
+    call("open", url=SITE); call("your_turn", message="Left behind")
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
-    print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
+    print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state; handed_back(state)
     for name, page in (("Blank link", "blank"), ("Named link", "named"), ("Script opens", "js")):
         check(state, "open", "Links page", url=SITE + "links.html")
         check(state, "click", "new tab.*Done page", ref=ref(f'"{name}"')); check(state, "read", f"Name was {page}")
@@ -217,7 +235,7 @@ def stays_out(state, page, theirs):
     check(state, "open", "Done page", url=SITE + "done.html?name=claude"); note(state, "open leaves theirs alone", tabs_at(page) == theirs, tabs_at(page))
 def incognito(state="incognito"):
     """An Incognito tab at the same address as Claude's, in front. No tool may take it for Claude's, also when Claude's is gone."""
-    page = "links.html?incognito"; print(f"\n== {state}: {state_line()}", flush=True); front()
+    page = "links.html?incognito"; handed_back(state); print(f"\n== {state}: {state_line()}", flush=True); front()
     if not fresh(state, page): return
     mine = tabs_at(page)
     tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
@@ -257,7 +275,7 @@ def fresh(state, page):
     # Without any tab left the browser closes its window.
     time.sleep(2); front(); return not check(state, "open", "Links page", url=SITE + page)["error"] and note(state, "setup: a tab of Claude's own", [i.isdigit() for i in tabs_at(page)] == [False], tabs_at(page))
 def swiped(state="swiped away"):
-    page = "links.html?swiped"; print(f"\n== {state}: {state_line()}", flush=True); front()
+    page = "links.html?swiped"; handed_back(state); print(f"\n== {state}: {state_line()}", flush=True); front()
     if not fresh(state, page): return
     view(page)
     theirs = [i for i in tabs_at(page) if i.isdigit()]
@@ -267,7 +285,7 @@ def swiped(state="swiped away"):
         stays_out(state, page, tabs_at(page))
 def swiped_turn(state="swiped away, your turn"):
     """With only Claude's own there, the notification still brings that one forward, though it can't answer until it's shown."""
-    page = "links.html?shown"; front()
+    page = "links.html?shown"; handed_back(state); front()
     if not fresh(state, page): return
     view("done.html?name=person")
     if swipe(state, page):
@@ -282,7 +300,7 @@ if "swiped" in only: swiped(); swiped_turn()
 if "app" in only:
     # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
     # chooses. There's no AI app here, so they're hidden until settings choose another app.
-    print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
+    handed_back("assistant"); print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
     front = lambda: (sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"), time.sleep(4))
     front(); w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
     node = lambda text: next((n for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")) if text in n), "")
@@ -332,7 +350,7 @@ if "app" in only:
     adb("uninstall", "com.anthropic.claude")
 if "settings" in only:
     # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
-    print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)
+    handed_back("settings"); print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
@@ -379,10 +397,12 @@ if "settings" in only:
     sh("input keyevent BACK"); time.sleep(1); tap("Privacy and security"); time.sleep(3); shot("settings-4"); rows.append(("settings", "the browser's own still open", "pass" if ui("Delete browsing data") or ui("Clear browsing data") else "FAIL", 0, ""))
     for _ in range(2): sh("input keyevent BACK"); time.sleep(1)
 if "gone" in only:
+    handed_back("window destroyed")
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
     battery("window destroyed"); sh("settings put global always_finish_activities 0")
 if "long" in only:
+    handed_back("screen off 150 s")
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); call("open", url=SITE)
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
