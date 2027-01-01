@@ -203,6 +203,10 @@ if "app" in only:
     tap("Customize and control"); time.sleep(2); rows.append(("assistant", "menu keeps its line", "pass" if ui("Open Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(1)
     settings(); sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); tap("Appearance"); time.sleep(3); ui("Theme"); x = sh("cat /sdcard/u.xml"); shot("app-9-appearance")
     rows.append(("assistant", "the browser's own switch is gone", "pass" if "Theme" in x and "Homepage" in x and "Gemini" not in x else "FAIL", 0, ""))
+    # The list makes its lines anew and uses old ones again when the bar goes off and on. The browser's switch may not turn up under another name.
+    for _ in range(2): tap("Toolbar"); time.sleep(3)
+    ui("Theme"); x = sh("cat /sdcard/u.xml"); shot("app-9b-appearance"); n = x.count('text="Toolbar"')
+    rows.append(("assistant", "and stays gone when the bar was off", "pass" if n == 1 and "Theme" in x and "Gemini" not in x else "FAIL", 0, f"{n} lines say Toolbar"))
     sh("input keyevent BACK"); time.sleep(2); tap("Search settings"); time.sleep(2); sh("input text toolbar"); time.sleep(3); ui("Toolbar"); x = sh("cat /sdcard/u.xml"); shot("app-10-search")
     rows.append(("assistant", "search doesn't find it", "pass" if "SettingsActivity" in state_line() and "Display navigation" in x and "Gemini" not in x else "FAIL", 0, ""))
     settings(); tap("Show in the toolbar"); time.sleep(2); front(); back = ui("Open Clock"); shot("app-11-back"); rows.append(("assistant", "switch brings the button back", "pass" if back else "FAIL", 0, str(back)))
@@ -217,8 +221,8 @@ if "settings" in only:
         # Chromium itself can crash when this changes with settings open: unmodified Cromite did in 7 of 50 changes. Only that crash gets another go.
         for _ in range(4):
             sh("logcat -b crash -c"); sh("cmd uimode night " + night); time.sleep(8)
-            if "SettingsActivity" in state_line() or "MultiColumnSettings" not in sh("logcat -b crash -d"): return
-            print("Chromium's own crash in settings, once more", flush=True); sh("cmd uimode night " + {"yes": "no", "no": "yes"}[night])
+            if "SettingsActivity" in state_line() or not re.search("MultiColumnSettings.* did not return a View from onCreateView", sh("logcat -b crash -d")): return
+            rows.append(("settings", "Chromium's own crash, once more", "pass", 0, "theme to " + night)); sh("cmd uimode night " + {"yes": "no", "no": "yes"}[night])
             sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(6); enter()
     enter(); shot("settings-1")
     # Ours works before each frame, so a change made every time would keep it drawing for as long as it's open.

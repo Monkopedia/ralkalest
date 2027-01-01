@@ -107,13 +107,13 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     }
 
     /**
-     * The browser's own switch for the button has no texts, since ours replaces it (see Settings.kt in repack). The list would leave
-     * room for a line that's gone, so it's a pixel high. It uses its lines again for others, which get their height back.
+     * The browser's own switch for the button has only a mark for a title, since ours replaces it (see Settings.kt in repack). The
+     * list would leave room for a line that's gone, so it's a pixel high. It uses its lines again for others, which get their
+     * height back. For one without a title it hides the old title but doesn't clear it.
      */
     private fun fold(line: View): Boolean {
         val title = line.findViewById<TextView>(android.R.id.title)
-        val summary = line.findViewById<TextView>(android.R.id.summary)
-        if (title == null || summary == null || title.text.isNotEmpty() || summary.text.isNotEmpty() || !switches(line)) {
+        if (title == null || title.visibility != View.VISIBLE || title.text.toString() != MARK) {
             folded.remove(line)?.let {
                 line.layoutParams = line.layoutParams.apply { height = it }
                 line.alpha = 1f
@@ -127,8 +127,6 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         line.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         return true
     }
-
-    private fun switches(view: View): Boolean = view is android.widget.Checkable || view is ViewGroup && view.children().any(::switches)
 
     /** A title over a group is only a text. */
     private fun card(line: View) = line.background != null && line !is TextView
@@ -284,6 +282,9 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     override fun onActivitySaveInstanceState(a: Activity, out: Bundle) = Unit
 
     companion object {
+        /** As in Settings.kt in repack. */
+        private const val MARK = "\u2060"
+
         /** Called by the boot dex once the window has been made. */
         @JvmStatic
         fun attach(activity: Activity) {
