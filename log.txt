@@ -1,0 +1,180 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5267696; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 2d5330b243221bceecba3ab17fd47b1577241e46ce9f07509e9bcca8c088b6ef
+V3.0 Signer: certificate SHA-1 digest: f15884710951ed1c434595a38f58c0a3560111b9
+V3.0 Signer: certificate MD5 digest: b9f0dcc5fce512ef2abd46991ad4db9c
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284867480 Jan  1 21:15 /home/runner/x64/test.apk
+6d2f03606f6d27da1e2f184ea97ffbd8e7b36814c3a5b27167a3bdf34d448beb  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 1636 ms
+Android was done with the install after about 0 s
+installed size, KB:
+197578	/data/app/~~guFMse14KbS0jMVo9XoFag==/com.monkopedia.ralkalest-bY1v44MTmqNrJIc8vxOH2w==
+197576	/data/app/~~guFMse14KbS0jMVo9XoFag==/com.monkopedia.ralkalest-bY1v44MTmqNrJIc8vxOH2w==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 5583
+socket after about 4 s
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== settings: mWakefulness=Awake     topResumedActivity=ActivityRecord{789a6a9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5118
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 8 >= 8
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12 >= 12
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 16 >= 16
+    Last message repeated 2 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 17 >= 17
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 18 >= 18
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 19 >= 19
+    Last message repeated 1 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 24 >= 24
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 25 >= 25
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 26 >= 26
+    Last message repeated 1 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 27 >= 27
+    Last message repeated 1 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 28 >= 28
+    Last message repeated 3 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 29 >= 29
+    Last message repeated 3 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 30 >= 30
+    Last message repeated 3 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 31 >= 31
+    Last message repeated 1 times
+[rawvideo @ 0x559d47603b40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 34 >= 34
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 5 >= 5
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 7 >= 7
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 8 >= 8
+    Last message repeated 1 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 9 >= 9
+    Last message repeated 6 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 10 >= 10
+    Last message repeated 7 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 13 >= 13
+    Last message repeated 1 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 16 >= 16
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 18 >= 18
+    Last message repeated 1 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 19 >= 19
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 20 >= 20
+    Last message repeated 7 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 21 >= 21
+    Last message repeated 4 times
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 22 >= 22
+[rawvideo @ 0x55c4cb1fb240] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 24 >= 24
+tap Privacy and security (180, 892)
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 13 >= 13
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 19 >= 19
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 25 >= 25
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 26 >= 26
+    Last message repeated 2 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 27 >= 27
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 28 >= 28
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 30 >= 30
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 31 >= 31
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 37 >= 37
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 38 >= 38
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 39 >= 39
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 40 >= 40
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 41 >= 41
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 42 >= 42
+    Last message repeated 2 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 43 >= 43
+    Last message repeated 1 times
+[rawvideo @ 0x55fdb596a280] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 44 >= 44
+    Last message repeated 1 times
+tap Assistant button (377, 367)
+tap Privacy and security (180, 892)
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| settings | only our look: opening | pass | 0 | 0 of 26 frames aren't ours [], after 24 of the page |
+| settings | comes to rest | pass | 0 | Total frames rendered: 0 |
+| settings | comes to rest after turning dark | pass | 0 | Total frames rendered: 0 |
+| settings | only our look: turning dark and back | pass | 0 | 0 of 61 frames aren't ours [] |
+| settings | still open after ten changes | pass | 0 |  |
+| settings | only our look: a page and back | pass | 0 | 0 of 67 frames aren't ours [] |
+| settings | our group is on top | pass | 0 | (377, 367) (360, 739) |
+| settings | it scrolls away | pass | 0 |  |
+| settings | and comes back to its place | pass | 0 | (377, 367) |
+| settings | a large title isn't cut off | pass | 0 | (183, 73) (274, 108) |
+| settings | opens the picker | pass | 0 |  |
+| settings | the browser's own still open | pass | 0 |  |
+
+12 of 12 passed
+installed size, KB:
+197578	/data/app/~~guFMse14KbS0jMVo9XoFag==/com.monkopedia.ralkalest-bY1v44MTmqNrJIc8vxOH2w==
+197576	/data/app/~~guFMse14KbS0jMVo9XoFag==/com.monkopedia.ralkalest-bY1v44MTmqNrJIc8vxOH2w==/base.apk
+app data, KB:
+72	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+188	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+252	/data/user/0/com.monkopedia.ralkalest/cache
+788	/data/user/0/com.monkopedia.ralkalest/app_textures
+23736	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59320	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+170872	/data/user/0/com.monkopedia.ralkalest/app_chrome
+172260	/data/user/0/com.monkopedia.ralkalest
