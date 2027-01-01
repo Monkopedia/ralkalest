@@ -183,6 +183,8 @@ if "turn" in only:
     adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote"); order = [t["url"][:50] for t in json.load(urllib.request.urlopen(f"http://localhost:{PORT}/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
+    # Or tell about its bottom toolbar, in front of the bar as well.
+    if ui("Got it"): tap("Got it"); time.sleep(2)
     # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
     bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
     rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
