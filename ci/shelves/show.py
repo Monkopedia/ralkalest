@@ -3,7 +3,7 @@ M="http://127.0.0.1:8000/more.html?"
 def top(): return re.findall(r"topResumedActivity=.*?(\S+/\S+)",sh("dumpsys","activity","activities"))[0]
 def texts(): return [n["text"] for n in nodes() if n["text"]]
 for x in ("CAMERA","RECORD_AUDIO"): sh("pm","grant",P,"android.permission."+x)
-sh("mkdir","-p","/sdcard/Download"); S.run(["adb","shell","echo hi > /sdcard/Download/ralk.txt"])
+sh("mkdir","-p","/sdcard/Download")
 hub=lambda: bool(bar_())
 open_(U+"One"); a=do("open",url=M+"File"); time.sleep(3); do("turn",a,"Pick a file")
 for shelf in ("Yours","Needs you","Your AI"):
@@ -17,12 +17,12 @@ for k in range(6):
     if o: sh("input","keyevent","4"); time.sleep(2)
     else: tap("(?i)^allow this time$","text") if find("(?i)^allow this time$","text",1) else 0
 check("file chooser 3 of 3, also after the microphone",opened==3,opened)
-print(S.run(["adb","install","-r",os.environ["RUNNER_TEMP"]+"/in/picker.apk"],capture_output=True,text=True).stdout); 
-# Android's own picker for media has a higher priority than an installed app may have, and then the chooser leaves ours out.
-q=lambda: re.findall(r"^\s*(?:\S+ )?([\w.]+/[\w.$]+)\s*$",sh("cmd","package","query-activities","--brief","-a","android.intent.action.GET_CONTENT","-c","android.intent.category.OPENABLE","-t","'*/*'"),re.M); print("  pick files:",q())
-for c in q():
-    if not c.startswith("test.picker"): print("  ",sh("pm","disable","'"+c+"'").strip())
-print("  left:",q()); tp(a,"fi"); picked=tap("^Test picker$","text"); shot("s-chooser"); time.sleep(4)
+# Android's own: the chooser's "Media" goes on to its file browser for a page that takes any file.
+S.run(["adb","shell","printf 'picked by hand' > /sdcard/Download/ralk.txt"]); sh("content","call","--uri","content://media/external/file","--method","scan_volume","--arg","external_primary"); time.sleep(2)
+tp(a,"fi"); shot("s-chooser"); print("  Media:",tap("^Media$","text")); time.sleep(3); print("  ",top(),texts()[:14]); shot("s-files")
+if not find("^ralk.txt$","text",2):
+    print("  roots:",tap("(?i)^show roots$")); time.sleep(1); print("  ",texts()[:14]); print("  Downloads:",tap("^Downloads?$","text")); time.sleep(2); print("  ",texts()[:14])
+picked=tap("^ralk.txt$","text"); time.sleep(4)
 r=js(a,"(async()=>{var f=document.querySelector('#fi').files;return f.length+' '+(f[0]?f[0].name+' '+await f[0].text():'')})()")
 check("picked: the page has the file, and can read it",picked and r=="1 ralk.txt picked by hand",(picked,r,js(a,"said"),top())); check("  still waiting, in front",do("whose",a)=="WAITING" and where("File")=="yours")
 done()

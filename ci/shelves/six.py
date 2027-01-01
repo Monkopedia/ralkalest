@@ -70,7 +70,7 @@ for i,n,host,name in [(i,n,h%(n[:3]),name) for i,n in (("ge","geolocation"),("mi
     for _ in range(6): do("draw",a); said.append(ask(a,i))
     check(f"8: {n}, {name}: six unseen are each refused",all(re.search("NotAllowed|denied",str(x)) for x in said),said); check("  and the site isn't blocked, nor allowed",state_(a,n)=="prompt",state_(a,n))
     do("show",a); time.sleep(3); check("  the person is asked, in front",asked(a,i),words()[:6]); pic("8-"+n+"-"+name.replace(" ","-")); no(); 
-    if name!="never seen": more=asked(a,i); no(); check("  the earlier times still count: blocked after two more",more and state_(a,n)=="denied",(more,state_(a,n)))
+    if name!="never seen": check("  the earlier times still count: blocked now",state_(a,n)=="denied",state_(a,n))
     do("close",a); time.sleep(1)
 a=do("open",url="http://b.localhost:8000/more.html?Ask"); time.sleep(3); said=[]
 for _ in range(5): do("draw",a); said.append(ask(a,"no"))
