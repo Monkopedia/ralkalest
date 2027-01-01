@@ -59,10 +59,12 @@ jobs:
               adb install -r /tmp/release.apk | tail -1 | tee /tmp/install.txt; grep -q Success /tmp/install.txt || { echo "::error::$TAG didn't install."; RC=1; }
               bash ci/size.sh $P
               adb shell dumpsys package $P | grep -E 'versionCode|firstInstallTime|lastUpdateTime'
-              adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'; sleep 15
+              # As the home screen does it. The introduction only comes up after such a start.
+              adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'; sleep 15
+              adb exec-out screencap -p > "/tmp/r/$TAG.png"; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'
               PID=$(adb shell pidof $P); echo "running as: $PID"; [ -n "$PID" ] || { echo "::error::$TAG isn't running."; RC=1; }
             done
-            adb exec-out screencap -p > /tmp/r/release.png; adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit $RC
+            adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit $RC
           fi
           adb logcat -G 8M; adb install -g "$RUNNER_TEMP/in/test.apk" | tail -1; bash ci/settle.sh $P; bash ci/size.sh $P
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent $P
