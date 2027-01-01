@@ -56,7 +56,8 @@ Neither test workflow proves anything about a real phone. Say in the PR what was
 
 The agent may start `phone.yml` itself (Jason, 2026-12-30), from `main`, after the emulator and arm64 tests
 passed on that commit. It publishes a public prerelease signed with the real key. Update its release notes
-in the same workflow file first: that is a tier 2 change.
+in the same workflow file first. For the early `proof-a` builds, a change to the notes' text alone doesn't need
+Jason's OK (Jason, 2027-01-01), only the usual review. Anything else in that file is still tier 2.
 
 ## Hands off without Jason
 
