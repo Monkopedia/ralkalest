@@ -62,6 +62,26 @@ tabs is the one linked in Rouse Context.
 
 **See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
 
+## December 31, 2026: Our name in the browser's texts
+
+**Decision:** Where Chromium's texts call the browser "Chrome", "Google Chrome" or "Chromium", they say "Ralkalest".
+
+**Approved by:** Jason, in session. They asked for it: "A bunch of places still say chrome". What keeps its name, and the
+names of the files, were then put to them as below, and answered "Yes".
+
+**Context:** Only the app's label and logos had been changed. Settings, menus, dialogs and the browser's own pages still
+had the old names.
+
+**What keeps its name:** credits ("The Chromium Authors", "the Chromium open source project"), Google's
+terms, addresses such as `chrome://version`, and other products such as ChromeOS, the Chrome Web Store, Chrome
+Enterprise and DevTools. Where Google itself recommends Chrome, that stays too. The files the browser makes for
+screenshots and QR codes are named `ralkalest_screenshot_…` and `ralkalest_qrcode_…`.
+
+**Turned down:** nothing.
+
+**Cost:** Some texts describe Google services that this build doesn't have, and now do so under our name. The name is
+swapped word for word, so a new Chromium can bring a sentence that reads oddly.
+
 ## December 31, 2026: A bar and a dialog while it's the person's turn
 
 **Decision:** When the person comes to a tab that waits for them, a dialog titled "Your AI needs you" shows the AI's
