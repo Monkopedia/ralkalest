@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -69,7 +70,10 @@ class CdpHttp(private val connect: () -> Pipe, private val limitMs: Long = ANSWE
         return body
     }
 
-    fun json(path: String, method: String = "GET"): JsonElement = Json.parseToJsonElement(request(path, method))
+    fun json(path: String, method: String = "GET"): JsonElement = request(path, method).let {
+        // The parser's own message quotes what it read, and the tab list has the person's tabs in it.
+        try { Json.parseToJsonElement(it) } catch (e: SerializationException) { throw CdpException("the browser's answer to $path can't be read") }
+    }
 }
 
 /** A CDP session with one target, over a hand-written WebSocket client. */

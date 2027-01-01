@@ -28,7 +28,7 @@ jobs:
           ${{ fromJSON(inputs.include || '[
           {"base":"cromite","states":"foreground tab home"},
           {"base":"cromite","states":"off turn"},
-          {"base":"cromite","states":"gone long"},
+          {"base":"cromite","states":"gone long incognito swiped"},
           {"base":"cromite","states":"keyboard"},
           {"base":"cromite","states":"links settings"},
           {"base":"snapshot","states":"foreground off"}]') }}
