@@ -3,7 +3,7 @@
 Everything goes: adb shell -> harness provider -> bind -> McpProviderService.connect() -> MCP over
 the socket -> tool -> the browser's own debug socket.
 """
-import collections, json, os, re, shlex, subprocess, sys, threading, time
+import collections, html, json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
 DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")  # on this machine; another emulator here needs another one
@@ -192,6 +192,18 @@ def stays_out(state, page, theirs):
     for tool in ("read", "screenshot"):
         r = call(tool); note(state, tool + " stays out", r["error"] and "use open again" in r["text"], r["text"])
     check(state, "open", "Done page", url=SITE + "done.html?name=claude"); note(state, "open leaves theirs alone", tabs_at(page) == theirs, tabs_at(page))
+def type_address(address):
+    """Types into the address bar, which has to have the focus, and returns what it holds then. An emulator can lose keys, so it's typed again if that differs."""
+    for i in range(4):
+        # A space in front, since the first key gets lost most often.
+        sh(f"input text '%s{address}'"); time.sleep(2)
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        bar = [n for n in re.findall(r"<node [^>]*>", x) if "id/url_bar" in n]
+        holds = html.unescape(re.search(r' text="([^"]*)"', bar[0]).group(1)).strip() if bar else "no address bar seen"
+        if holds == address: break
+        print(f"address bar, attempt {i + 1}: {holds!r}", flush=True)
+        if i < 3: sh("input keyevent KEYCODE_MOVE_END" + " KEYCODE_DEL" * 80); time.sleep(1)
+    return holds
 def incognito(state="incognito"):
     """An Incognito tab at the same address as Claude's, in front. No tool may take it for Claude's, also when Claude's is gone."""
     page = "links.html?incognito"; print(f"\n== {state}: {state_line()}", flush=True); front()
@@ -199,8 +211,10 @@ def incognito(state="incognito"):
     mine = tabs_at(page)
     tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
     tap("or type URL") or tap("or type web address"); time.sleep(3)
-    # A space in front, since the first key can get lost. Android allows no pictures of Incognito, so there are none of the screen here.
-    sh(f"input text '%slocalhost:8000/{page}'"); time.sleep(1); sh("input keyevent ENTER"); time.sleep(5)
+    # Android allows no pictures of Incognito, so there are none of the screen here.
+    typed = type_address("localhost:8000/" + page)
+    if not note(state, "setup: the address bar holds the address", typed == "localhost:8000/" + page, typed): return
+    sh("input keyevent ENTER"); time.sleep(5)
     theirs = [i for i in tabs_at(page) if i not in mine]
     if not note(state, "setup: an Incognito tab is there", len(mine) == 1 and len(theirs) == 1, f"{mine} {theirs} {[t['url'] for t in pages()][:3]} {state_line()}"): return
     # Before any other tool: each one notes which tabs are there, and those are never taken.
