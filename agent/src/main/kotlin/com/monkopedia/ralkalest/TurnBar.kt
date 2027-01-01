@@ -140,7 +140,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     private fun instruct(turn: Turn.Request) {
         dialog?.dismiss()
-        val title = "${turn.from ?: "Your AI"} needs you"
+        val title = turn.title
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(look.dp(22), look.dp(26), look.dp(22), look.dp(14))

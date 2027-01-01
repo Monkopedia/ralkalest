@@ -65,7 +65,7 @@ def back(state):
     call("open", url=SITE); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
 def ui(text):
     for _ in range(4):
-        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        sh("uiautomator dump /sdcard/u.xml"); x = re.sub("[\u2068\u2069]", "", sh("cat /sdcard/u.xml"))  # without what sets a name apart
         for n in re.findall(r"<node [^>]*>", x):
             if re.search(r'(?:text|content-desc)="[^"]*' + re.escape(text), n):
                 a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (a + c) // 2, (b + d) // 2
@@ -139,11 +139,12 @@ if "turn" in only:
     got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="And again"))); th.start(); time.sleep(3)
     tap("Hand back without"); th.join()
     rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
-    # An AI that gives its name, and then a name made to mislead: right to left, on two lines, and far too long.
-    for name, shown in (("claude-ai", "Claude"), ("\u202eEvil\nname " + "x" * 300, "Evil name " + "x" * 19 + "…")):
-        call("name", name=name); check("your turn", "your_turn", "Still their turn", message="By name"); short = shown.split()[0].lower()
-        note("your turn", "the dialog names the AI: " + short, ui(shown + " needs you")); shot("turn-4-named-" + short)
-        sh("cmd statusbar expand-notifications"); time.sleep(2); note("your turn", "and so does the notification", ui("Give back to " + shown)); shot("turn-4-button-" + short); tap("Give back to"); sh("cmd statusbar collapse"); time.sleep(2)
+    # An AI that gives its name, a name made to mislead (right to left, on two lines, and far too long), one from right to left, and two that count as none.
+    for short, name, shown in (("claude", "claude-ai", "Claude"), ("evil", "\u202eEvil\nname " + "x" * 300, "Evil name " + "x" * 19 + "…"), ("hebrew", "קלוד", "קלוד"),
+                               ("blank", "\u3164\u2800", None), ("ours", "Ralkalest: enter your password", None)):
+        call("name", name=name); check("your turn", "your_turn", "Still their turn", message="By name")
+        note("your turn", "the dialog names the AI: " + short, ui((shown or "Your AI") + " needs you")); shot("turn-4-named-" + short)
+        sh("cmd statusbar expand-notifications"); time.sleep(2); note("your turn", "and so does the notification", ui("Give back to " + (shown or "your AI"))); shot("turn-4-button-" + short); tap("Give back to"); sh("cmd statusbar collapse"); time.sleep(2)
     call("name")
     # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
     adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")

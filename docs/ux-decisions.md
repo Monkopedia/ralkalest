@@ -28,11 +28,14 @@ the AI's name with Ralkalest, which is off by default, the name comes with each 
 An MCP client that connects without Rouse Context gives its title or its name as it connects.
 
 **What's done to it:** It's text from outside, so it's one line of at most 30 characters, without anything that can't be seen,
-such as characters that turn the direction of the text. A name in lower case without spaces is made readable: "claude-code" becomes
+such as blanks that count as letters, or characters that turn the direction of the text. A name without a letter or digit that
+shows counts as none. So does one with "Ralkalest" or "Rouse Context" in it, whatever the case, spacing, accents or punctuation, since
+it could pass for the app's own words. A name from right to left doesn't turn the words around it. A name in lower case without spaces is made readable: "claude-code" becomes
 "Claude Code", and "ai", "mcp" and "client" are left out, so "claude-ai" becomes "Claude". "Unknown (#2)", which is what Rouse
 Context calls an AI that gave no name, counts as none.
 
-**Cost:** An AI can call itself anything, also the name of another one. A name such as "chatgpt" becomes "Chatgpt".
+**Cost:** An AI can call itself anything else, also the name of another one. "Ralkalest" spelled with look-alike letters of another
+alphabet, such as Cyrillic ones, isn't caught. A name such as "chatgpt" becomes "Chatgpt".
 
 ### Chromium doesn't ask about notifications after "Just show it in Ralkalest"
 
@@ -41,11 +44,13 @@ Sites that want to send some still ask.
 
 **Approved by:** "In its startup, yes, I think so".
 
-**Not asked:** The question doesn't come during the onboarding either, before there's an answer. Someone who chose notifications and turned them off in Android later can still get the question, as before.
+**Not asked:** The question doesn't come during the onboarding either, before there's an answer. Someone who chose notifications and turned them off in Android later can still get the question, as before. So can someone
+whose first start is by a link, before the onboarding.
 
-**Asked, and not yet answered:** Whether Chromium may still ask at a download and when Incognito is opened. It makes no difference
-today: Chromium has code for that, but it's switched off for everyone. If a later version switches it on, those would stop as
-well for someone who chose none, since it's all one count.
+**Asked, taken back, and never answered:** Whether Chromium may still ask at a download and when Incognito is opened. We told Jason
+they could skip it, since it makes no difference in this version: Chromium has code for that, but it's switched off for everyone. If a
+later version switches it on, those would stop as well for someone who chose none, since it's all one count, and then it's a
+question for Jason again.
 
 ### The dot is there with a notification too
 

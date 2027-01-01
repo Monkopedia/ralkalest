@@ -10,8 +10,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 class Turn {
     /** What the person was asked to do, and the name of the AI that asks, if it gave one. Each one is a new object, even with the same words. */
     class Request(val message: String, val from: String? = null) {
-        /** The AI that asks. */
-        val ai get() = from ?: "your AI"
+        /** The AI that asks, to put into a sentence. */
+        val ai get() = named ?: "your AI"
+
+        /** The same at the start of one. */
+        val title get() = "${named ?: "Your AI"} needs you"
+
+        /** A name that's written from right to left would turn the words around it too, so it's set apart (U+2068 and U+2069). */
+        private val named get() = from?.let { "\u2068$it\u2069" }
 
         /** Whether Android showed them a notification about it. */
         @Volatile var notified = false
