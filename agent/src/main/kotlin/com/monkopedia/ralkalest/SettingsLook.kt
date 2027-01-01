@@ -4,11 +4,14 @@ import android.app.Activity
 import android.app.Application
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
@@ -16,9 +19,12 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.Gravity
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -43,6 +49,8 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         if (!failed) runCatching { dress() }.onFailure { failed = true; Log.w(Agent.TAG, "settings stay as they are", it) }
     }
 
+    private val light = TiltLight(decor, look::light)
+
     private val draw = View::class.java.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }
     private val nowhere = Canvas()
 
@@ -60,9 +68,9 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     private fun dress() {
         val base = decor.named("edge_to_edge_base_layout") as? ViewGroup ?: return
         if (base.background !is Hero) {
-            base.background = Hero(look.hero, look.ground)
+            base.background = look.lit(Hero(look.hero, look.ground))
             // The browser paints the strips behind the system's bars itself, over the background.
-            base.overlay.add(Hero(look.hero, look.ground, base).apply { setBounds(0, 0, base.resources.displayMetrics.widthPixels, base.resources.displayMetrics.heightPixels) })
+            base.overlay.add(look.lit(Hero(look.hero, look.ground, base)).apply { setBounds(0, 0, base.resources.displayMetrics.widthPixels, base.resources.displayMetrics.heightPixels) })
         }
         for (name in listOf("settings_activity", "app_bar_layout", "action_bar", "settings_content")) {
             var v: View? = decor.named(name)
@@ -286,6 +294,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         if (a !== activity) return
         // Android can keep the window for the activity that comes after this one, such as when it turns dark.
         decor.viewTreeObserver.removeOnPreDrawListener(watch)
+        light.stop()
         assistant.stop()
         activity.unregisterActivityLifecycleCallbacks(this)
     }
@@ -309,13 +318,29 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             activity.registerActivityLifecycleCallbacks(it)
             it.decor.viewTreeObserver.addOnPreDrawListener(it.watch)
             it.decor.invalidate()
+            it.light.start()
+            activity.window.callback = Touches(activity.window.callback, it.light::touched)
         }
     }
 }
 
+/** For a screen that isn't ours. One of ours has Activity.onUserInteraction for this. */
+private class Touches(private val theirs: Window.Callback, private val touched: () -> Unit) : Window.Callback by theirs {
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean { touched(); return theirs.dispatchTouchEvent(event) }
+    // These two have a default in Java, so Kotlin doesn't pass them on.
+    override fun onProvideKeyboardShortcuts(data: List<KeyboardShortcutGroup>?, menu: Menu?, device: Int) = theirs.onProvideKeyboardShortcuts(data, menu, device)
+    override fun onPointerCaptureChanged(has: Boolean) = theirs.onPointerCaptureChanged(has)
+}
+
 /** Metal at the top of the screen that fades into a plain colour. With [strips], only behind the system's bars, over that view. */
-private class Hero(private val picture: Bitmap, private val ground: Int, private val strips: View? = null) : Drawable() {
-    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+internal class Hero(private val picture: Bitmap, private val ground: Int, private val strips: View? = null) : Drawable(), Lit {
+    private val shader = BitmapShader(picture, Shader.TileMode.MIRROR, Shader.TileMode.CLAMP)
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = this@Hero.shader }
+    private val matrix = Matrix()
+    private var at = 0f
+
+    override fun light(at: Float) { this.at = at; invalidateSelf() }
+
     override fun draw(canvas: Canvas) {
         val b = strips?.let { Rect(0, 0, it.width, it.height) } ?: bounds
         val inset = strips?.rootWindowInsets
@@ -330,7 +355,11 @@ private class Hero(private val picture: Bitmap, private val ground: Int, private
     private fun paint(canvas: Canvas, b: Rect) {
         canvas.drawColor(ground)
         // As in the drawing: 390 by 470.
-        canvas.drawBitmap(picture, null, Rect(b.left, b.top, b.right, b.top + b.width() * 470 / 390), paint)
+        val tall = b.width() * 470 / 390
+        matrix.setScale(b.width().toFloat() / picture.width, tall.toFloat() / picture.height)
+        matrix.postTranslate(b.left + at * b.width(), b.top.toFloat())
+        shader.setLocalMatrix(matrix)
+        canvas.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), (b.top + tall).toFloat(), paint)
     }
     override fun setAlpha(alpha: Int) = Unit
     override fun setColorFilter(filter: ColorFilter?) = Unit

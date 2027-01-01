@@ -56,6 +56,7 @@ fun main(args: Array<String>) {
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }
             for (name in LOOK) out.add("assets/ralkalest/look/$name", art("look/$name"), ZipEntry.DEFLATED)
+            out.add("assets/ralkalest/look/disc.png", art("icon/disc-390.png"), ZipEntry.STORED)
             println("page texts: dropped $texts languages")
             println("boot dex is ${dexName(dexCount + 1)}; agent dex: ${agent.joinToString { "${it.name} ${it.length()}" }}; harness: $harness")
         }
@@ -64,7 +65,7 @@ fun main(args: Array<String>) {
 
 /** Views of the browser that our own parts look for by name. */
 private val VIEWS = listOf(
-    "app_menu_list", "bottom_app_bar_container", "coordinator", "extra_button", "glic_menu_id", "menu_item_icon", "menu_item_text", "tab_switcher_view_holder",
+    "app_menu_list", "bottom_app_bar_container", "coordinator", "extra_button", "glic_menu_id", "menu_item_icon", "menu_item_text", "tab_switcher_button", "tab_switcher_view_holder",
     // Settings
     "action_bar", "app_bar_layout", "edge_to_edge_base_layout", "preferences_header", "recycler_view", "search_box", "settings_activity", "settings_content",
 )

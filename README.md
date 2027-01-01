@@ -32,6 +32,7 @@ The control service can reach every tab and cookie in this browser. It keeps to 
 | `tools/icon.py` | Draws the app icon and the logos inside the app. The build uses the results, in `repack/src/main/resources/icon` |
 | `tools/build.sh` | Puts it together and aligns it; signs test builds with a throwaway key |
 | `ci/drive.py` | Drives an installed test build on an emulator and prints a table. `test.yml` runs it on emulators, `arm.yml` with the phone's own arm64 code in a container |
+| `ci/tilt.py` | Tries the light that follows the tilt, in settings and the onboarding of a test build on an emulator: when it moves, when it stops, and how much it draws. `test.yml` runs it |
 
 ## Building
 

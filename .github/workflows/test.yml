@@ -31,6 +31,8 @@ jobs:
           {"base":"cromite","states":"gone long incognito swiped"},
           {"base":"cromite","states":"keyboard"},
           {"base":"cromite","states":"links settings"},
+          {"base":"cromite","states":"onboarding"},
+          {"base":"cromite","states":"tilt"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4
@@ -48,24 +50,27 @@ jobs:
             unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
           fi
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
-          case "$STATES" in *settings*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
+          case "$STATES" in *settings*|*onboarding*|tilt*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
+          case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid ;; esac
           wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
-          adb install -g ~/x64/test.apk | tail -1; bash ci/size.sh $P
+          adb logcat -G 8M; adb install -g ~/x64/test.apk | tail -1; bash ci/settle.sh $P; bash ci/size.sh $P
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"
           adb shell am set-debug-app --persistent $P
           python3 -m http.server 8000 -d ci/site >/dev/null 2>&1 &
           adb reverse tcp:8000 tcp:8000
-          adb logcat -G 8M; adb logcat -c
+          adb logcat -c
           adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'
           for i in $(seq 30); do adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2; done; echo "socket after about $((i*2)) s"
           adb exec-out screencap -p > /tmp/r/start.png
           case "$STATES" in
+            tilt*) ANDROID_SERIAL=emulator-5554 timeout 1080 python3 ci/tilt.py $P /tmp/r ${STATES#tilt} ;;
             keyboard*) timeout 1080 python3 ci/keyboard.py $P /tmp/r ${STATES#keyboard} ;;
             offscreen*) sudo apt-get install -yq poppler-utils >/dev/null 2>&1; python3 -m pip install -q --break-system-packages websocket-client; timeout 900 python3 ci/offscreen.py $P /tmp/r ;;
-            *) case "$STATES" in *trace*) python3 -m pip install -q --break-system-packages websocket-client ;; esac; timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
+            *) case "$STATES" in *trace*) python3 -m pip install -q --break-system-packages websocket-client ;; esac; timeout 1080 python3 ci/drive.py $P /tmp/r $STATES ;;
           esac
           RC=$?  # the test script's; what follows only collects results
+          bash ci/settle.sh $P log > /tmp/r/windows.txt
           bash ci/size.sh $P
           adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|DevTools|Ralkalest|ralkalest|McpProvider" | tail -300 > /tmp/r/logcat.txt
           exit $RC

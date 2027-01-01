@@ -88,6 +88,10 @@ class Harness : ContentProvider() {
         try {
             when (method) {
                 "unbind" -> link?.let { it.output.close(); it.input.close(); context.unbindService(it.connection); link = null }
+                // Makes the onboarding go wrong from now on, in later processes too.
+                "fault" -> { kept(context).edit().putString("fault", arg).commit(); OnboardingActivity.fault = arg }
+                // Keeps the light still, in later processes too, or lets it move again.
+                "tilt" -> { kept(context).edit().putBoolean("tilt", arg != "off").commit(); TiltLight.on = arg != "off" }
                 "tools" -> out.putString("result", link(context).request("tools/list", JsonObject(emptyMap())).toString())
                 else -> {
                     val reply = link(context).request("tools/call", buildJsonObject {
@@ -116,7 +120,12 @@ class Harness : ContentProvider() {
     override fun openFile(uri: android.net.Uri, mode: String): ParcelFileDescriptor =
         ParcelFileDescriptor.open(File(requireNotNull(context).cacheDir, "shot.jpg"), ParcelFileDescriptor.MODE_READ_ONLY)
 
-    override fun onCreate() = true
+    /** Before the app's first window. */
+    override fun onCreate(): Boolean {
+        context?.let(::kept)?.let { OnboardingActivity.fault = it.getString("fault", null); TiltLight.on = it.getBoolean("tilt", true) }
+        return true
+    }
+    private fun kept(context: Context) = context.getSharedPreferences("harness", Context.MODE_PRIVATE)
     override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
     override fun getType(uri: android.net.Uri): String? = null
     override fun insert(uri: android.net.Uri, values: ContentValues?) = null
