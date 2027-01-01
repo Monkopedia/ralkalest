@@ -38,7 +38,7 @@ hand, except that pushing to `test` also runs the emulator tests. For a change t
 | `test.yml` | Same code inside x86_64 Chromium builds on an emulator. Results go to `ci-test-*` branches |
 | `arm.yml` | The phone's own arm64 code, in a container. Results are in the log and the `arm-results` artifact |
 | `phone.yml` | Signs with the real release key and publishes a `proof-a-N` prerelease |
-| `version-check.yml` | Every day: opens a pull request for a new F-Droid version, and an issue when F-Droid is over 7 days behind Chromium's Stable. See `docs/updates.md` |
+| `version-check.yml` | Every day: a branch and an issue for a new F-Droid version, and an issue when F-Droid is over 7 days behind Chromium's Stable. See `docs/updates.md` |
 
 A failed check turns the run red. In runs before December 31, 2026 it didn't (#6), so for those read the
 "N of N passed" line in the log. `offscreen.py` only reports what it finds and has no checks to fail.

@@ -3,13 +3,17 @@
 `version-check.yml` runs every day. It reads F-Droid's signed index and Chromium's list of Stable releases for Android.
 
 **F-Droid has a new version.** The workflow checks that it's F-Droid's own APK and that our repackaging still works on it.
-Then it opens a pull request that changes `tools/fdroid-version`, and starts the arm64 tests on that branch. By hand,
-before it merges:
+Then it pushes a branch `fdroid-<version code>` that changes `tools/fdroid-version`, and opens an issue that names the version and
+the branch, and says so if one of those checks failed. By hand:
 
-1. Put the same version code in `phone.yml`, and write the release notes there. The checks are red until the two match.
-   They also don't start by themselves on a pull request that a workflow opened: this push starts them.
-2. Add the version to `SURFACE_CONTROL_FLAG` in `OffScreen.kt`.
-3. Get an independent review.
+1. Open a pull request from that branch.
+2. Put the same version code in `phone.yml`, and write the release notes there. The checks are red until the two match.
+3. Add the version to `SURFACE_CONTROL_FLAG` in `OffScreen.kt`.
+4. Run `arm.yml` on the branch, with `keyboard` and with `drive`.
+5. Get an independent review.
+
+The workflow doesn't do more of this because of the rights it would take. Opening pull requests needs a repository setting that
+also lets workflows approve them, so that stays off. Starting the tests needs a right that could also start `phone.yml`.
 
 If the version fixes a real security problem, it ships after that without waiting for Jason. Otherwise it waits for them like
 any other new Chromium base. Nothing merges or ships by itself.

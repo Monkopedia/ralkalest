@@ -2,17 +2,17 @@
 """Is there a newer F-Droid Chromium than the one we build on, and how far is F-Droid behind Chromium's Stable?
 
   version_check.py look <folder>    read F-Droid's signed index and Chromium's release list, write <folder>/found.json
-  version_check.py report <found.json>    open the pull request and keep the "F-Droid is behind" issue (needs gh, and a token that can write)
+  version_check.py report <found.json>    push a branch and open an issue for a new version, and keep the "F-Droid is behind" issue (needs gh, and a token that can write)
   version_check.py same             does phone.yml build the version in tools/fdroid-version?
 
 `look` only ever names a version. Whether an APK is F-Droid's is decided by fetch_fdroid.py, every time one is built.
 """
-import json, os, re, subprocess, sys, time, zipfile
+import json, math, os, re, subprocess, sys, time, zipfile
 import fetch_fdroid as fdroid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIN = f"{ROOT}/tools/fdroid-version"
 RELEASES = "https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Android&num=50"
-CODE, NAME = re.compile(r"[0-9]{9}"), re.compile(r"[0-9]+(\.[0-9]+){3}")
+CODE, NAME = re.compile(r"[0-9]{9}"), re.compile(r"[0-9]{1,5}(\.[0-9]{1,5}){3}")
 WARN_DAYS, STOP_DAYS = 7, 14
 TITLE = "F-Droid is behind Chromium's security fixes"
 
@@ -71,15 +71,18 @@ def look(out):
     print(json.dumps(found, indent=1))
 
 
+def branch(f): return f"fdroid-{f['fdroid']['code']}"
+
+
 def request_text(f):
-    failed = "" if os.environ.get("LOOK", "success") == "success" else f"**Repackaging this version failed in the daily check:** {run_url()}\n\n"
-    return failed + f"""F-Droid has Chromium {f['fdroid']['name']} (version code {f['fdroid']['code']}). We build on {f['ours']}. This changes `tools/fdroid-version` and nothing else. Chromium's newest Stable version for Android is {f['stable']}.
+    failed = "" if os.environ.get("LOOK", "success") == "success" else f"**This version failed in the daily check, either the check that it's F-Droid's own APK or our repackaging:** {run_url()}\n\n"
+    return failed + f"""F-Droid has Chromium {f['fdroid']['name']} (version code {f['fdroid']['code']}). We build on {f['ours']}. The branch `{branch(f)}` changes `tools/fdroid-version` and nothing else: open a pull request from it that closes this issue. Chromium's newest Stable version for Android is {f['stable']}.
 
 Before this can merge:
 
-- [ ] `phone.yml`: the same version code, and release notes. The checks stay red until it matches, and a workflow can't change that file itself.
+- [ ] `phone.yml`: the same version code, and release notes. The checks stay red until it matches.
 - [ ] `OffScreen.kt`: the minified name of CompositorView's field for {f['fdroid']['name']}, in `SURFACE_CONTROL_FLAG`.
-- [ ] The arm64 tests on this branch, started with this pull request: `keyboard` and `drive`.
+- [ ] `arm.yml` on the branch after that, with `keyboard` and with `drive`.
 - [ ] An independent review.
 
 Do its [release notes](https://chromereleases.googleblog.com/) name a security fix? Then it ships once the above is done, without waiting for Jason (December 31, 2026, #4). If not, it waits for them as usual."""
@@ -94,41 +97,51 @@ def issue_text(f):
 def run_url(): return "/".join(os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY")) + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", "")
 
 
-def gh(*a, text=None, check=True):
-    r = subprocess.run(["gh", *a], input=text, text=True, stdout=subprocess.PIPE, check=check)
-    return r.stdout.strip() if r.returncode == 0 else None
+def gh(*a, text=None): return subprocess.run(["gh", *a], input=text, text=True, stdout=subprocess.PIPE, check=True).stdout.strip()
+
+
+def git(*a): return subprocess.run(["git", "-C", ROOT, *a], stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
+
+
+def issues(title, state):
+    """This workflow's own issues with that title. Anyone can open one that only looks like it."""
+    got = gh("issue", "list", "--app", "github-actions", "--state", state, "--search", f'in:title "{title}"', "--json", "number,title,body")
+    return [i for i in json.loads(got) if i["title"] == title]
+
+
+def trusted(path):
+    """What `look` found. That job read the network and ran a build, so only numbers are taken from it, and the rest is worked out here."""
+    with open(path) as f: f = json.load(f)
+    code, name, stable, days = f["fdroid"]["code"], f["fdroid"]["name"], f["stable"], f["days"]
+    if type(code) is not int or not CODE.fullmatch(str(code)) or any(type(n) is not str or not NAME.fullmatch(n) for n in (name, stable)): sys.exit("found.json doesn't hold version numbers")
+    if type(days) not in (int, float) or not math.isfinite(days) or not 0 <= days < 10000: sys.exit("found.json doesn't hold a number of days")
+    return decide(pinned(), {"code": code, "name": name}, {"stable": stable, "days": days})
 
 
 def report(path):
-    with open(path) as f: f_ = json.load(f)
-    name, code = f_["fdroid"]["name"], str(f_["fdroid"]["code"])
-    # The file comes from a job that read the network, so nothing but plain version numbers goes on from here.
-    if not CODE.fullmatch(code) or not NAME.fullmatch(name) or not NAME.fullmatch(f_["stable"]): sys.exit("found.json doesn't hold version numbers")
-    if f_["update"]: propose(f_, name, code)
-    open_ = json.loads(gh("issue", "list", "--state", "open", "--search", f'in:title "{TITLE}"', "--json", "number,title,body"))
-    mine = [i for i in open_ if i["title"] == TITLE]
-    if f_["level"] == "ok":
+    f = trusted(path); name = f["fdroid"]["name"]
+    if f["update"]: propose(f)
+    mine = issues(TITLE, "open")
+    if f["level"] == "ok":
         for i in mine: gh("issue", "close", str(i["number"]), "--comment", f"F-Droid has {name}, and there's been no newer Stable version for over {WARN_DAYS} days.")
-    elif not mine: gh("issue", "create", "--title", TITLE, "--body-file", "-", text=issue_text(f_))
+    elif not mine: gh("issue", "create", "--title", TITLE, "--body-file", "-", text=issue_text(f))
     else:
         stopped = "More than 14 days:" in mine[0]["body"]
-        gh("issue", "edit", str(mine[0]["number"]), "--body-file", "-", text=issue_text(f_))
-        if f_["level"] == "stop" and not stopped: gh("issue", "comment", str(mine[0]["number"]), "--body", "F-Droid is now more than 14 days behind: don't use the browser for signed-in sites until it catches up.")
+        gh("issue", "edit", str(mine[0]["number"]), "--body-file", "-", text=issue_text(f))
+        if f["level"] == "stop" and not stopped: gh("issue", "comment", str(mine[0]["number"]), "--body", "F-Droid is now more than 14 days behind: don't use the browser for signed-in sites until it catches up.")
 
 
-def propose(f, name, code):
-    branch = f"fdroid-{code}"; git = lambda *a: subprocess.run(["git", "-C", ROOT, *a], check=True)
-    if subprocess.run(["git", "-C", ROOT, "ls-remote", "--exit-code", "--heads", "origin", branch], stdout=subprocess.DEVNULL).returncode == 0: return print(f"{branch} is there already")
-    with open(PIN, "w") as x: x.write(code + "\n")
-    title = f"Chromium {name} from F-Droid"
-    git("checkout", "-q", "-b", branch)
-    git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-qm", title, "--", "tools/fdroid-version")
-    git("push", "-q", "origin", branch)
-    url = gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", "-", text=request_text(f), check=False)
-    # GitHub only lets a workflow open pull requests if the repository allows it in its settings.
-    if not url: url = gh("issue", "create", "--title", title, "--body-file", "-", text=f"The branch `{branch}` is ready, but this repository doesn't let workflows open pull requests (Settings, Actions, General).\n\n" + request_text(f))
-    print(url)
-    for script in ("keyboard", "drive"): gh("workflow", "run", "arm.yml", "--ref", branch, "-f", f"script={script}")
+def propose(f):
+    """A branch, and an issue that names it. Each is made if it isn't there, so a run that failed halfway is made up for the next day."""
+    b, title = branch(f), f"Chromium {f['fdroid']['name']} from F-Droid"
+    pulls = json.loads(gh("pr", "list", "--state", "all", "--head", b, "--json", "number,isCrossRepository"))
+    if any(not p["isCrossRepository"] for p in pulls) or issues(title, "all"): return print(f"{b} is reported already")
+    if not git("ls-remote", "--heads", "origin", f"refs/heads/{b}"):
+        with open(PIN, "w") as x: x.write(f"{f['fdroid']['code']}\n")
+        git("checkout", "-q", "-b", b)
+        git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-qm", title, "--", "tools/fdroid-version")
+        git("push", "-q", "origin", b)
+    print(gh("issue", "create", "--title", title, "--body-file", "-", text=request_text(f)))
 
 
 def same():

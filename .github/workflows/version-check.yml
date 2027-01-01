@@ -1,7 +1,8 @@
 name: version check
 # Every day: does F-Droid have a newer Chromium than the one we build on, and is F-Droid behind Chromium's Stable?
-# A new version becomes a pull request that changes tools/fdroid-version. Nothing merges or ships by itself.
-# The job that reads the network has no token that can write. The one that writes only gets version numbers from it.
+# A new version becomes a branch that changes tools/fdroid-version, and an issue that names it. Nothing merges or ships by itself.
+# The job that reads the network has no token that can write. The one that writes takes only numbers from it.
+# Never give it actions: write, which could start phone.yml.
 on:
   schedule:
     - cron: "23 5 * * *"
@@ -21,7 +22,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - id: look
         run: python3 tools/version_check.py look "$RUNNER_TEMP/look"
-      # A new version has to be F-Droid's own APK and survive our repackaging before anyone is asked to look at it.
+      # Is the new version F-Droid's own APK, and does it survive our repackaging? If not, the issue says so.
       - name: Try the new version
         run: |
           CODE=$(python3 -c 'import json,sys; f=json.load(open(sys.argv[1])); print(f["fdroid"]["code"] if f["update"] else "")' "$RUNNER_TEMP/look/found.json")
@@ -37,7 +38,7 @@ jobs:
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: { contents: write, pull-requests: write, issues: write, actions: write }
+    permissions: { contents: write, issues: write, pull-requests: read, actions: read }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - env: { GH_TOKEN: "${{ github.token }}", LOOK: "${{ needs.look.result }}" }
