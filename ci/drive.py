@@ -214,11 +214,11 @@ if "app" in only:
     print(adb("install", "-r", os.environ["RUNNER_TEMP"] + "/in/stub.apk", t=60).strip()[-80:], flush=True); sh("input keyevent HOME"); time.sleep(2); front()
     at = ui("Open Clock")
     if at: sh(f"input swipe {at[0]} {at[1]} {at[0]} {at[1]} 900"); time.sleep(3)
-    tap("Test AI"); time.sleep(3); ai = ui("Open Test AI"); home = ui("Home"); shot("app-12-one-colour")
+    tap("Test AI"); time.sleep(3); ai = ui("Open Test AI"); other = ui("Customize and control"); shot("app-12-one-colour")
     raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); start = len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4
     def dark(x, y): return min(sum(raw[start + (b * wide + a) * 4:][:3]) for a in range(x - 24, x + 24) for b in range(y - 24, y + 24))
-    tones = (dark(*ai), dark(*home)) if ai and home else None
-    rows.append(("assistant", "one-colour icon isn't faded", "pass" if tones and abs(tones[0] - tones[1]) < 60 else "FAIL", 0, f"{ai} {home} darkest: {tones}"))
+    tones = (dark(*ai), dark(*other)) if ai and other else None
+    rows.append(("assistant", "one-colour icon isn't faded", "pass" if tones and abs(tones[0] - tones[1]) < 60 else "FAIL", 0, f"{ai} {other} darkest: {tones}"))
     adb("uninstall", "com.anthropic.claude")
 if "settings" in only:
     # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
