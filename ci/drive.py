@@ -6,6 +6,7 @@ the socket -> tool -> the browser's own debug socket.
 import collections, json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
+PORT = os.environ.get("CDP_PORT", "9222")
 rows = []
 def adb(*a, t=60):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
@@ -60,6 +61,25 @@ def back(state):
     """The person comes back: does the window draw and take touches as before?"""
     sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
     call("open", url=SITE); shot("back-" + state.replace(" ", "-")); check("back from " + state, "click", "Test page", ref=ref('"Press me"')); check("back from " + state, "read", "trusted=true")
+def notice(says, button):
+    """Opens the notifications and finds [button] on ours, which [says] this. Android folds a notification when others are above it, and then its buttons are gone."""
+    sh("cmd statusbar expand-notifications"); time.sleep(2)
+    for _ in range(5):
+        sh("uiautomator dump /sdcard/u.xml"); spots = {}
+        for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")):
+            a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); at = (a + c) // 2, (b + d) // 2
+            for what, rx in (("button", r'text="[^"]*' + re.escape(button)), ("ours", r'text="[^"]*' + re.escape(says)), ("fold", 'resource-id="android:id/expand_button')):
+                if re.search(rx, n): spots.setdefault(what, []).append(at)
+        if "button" in spots: print("notification:", button, spots["button"][0], flush=True); return spots["button"][0]
+        if "ours" in spots and "fold" in spots:
+            x, y = min(spots["fold"], key=lambda at: abs(at[1] - spots["ours"][0][1])); print("unfolding at", x, y, flush=True); sh(f"input tap {x} {y}")
+        elif "ours" not in spots: sh("input swipe 360 1000 360 600 300")
+        time.sleep(1.5)
+def give_back(says):
+    """Claude waits, and the person gives the tab back on the notification. The button is found first, since looking takes longer than Claude waits."""
+    at = notice(says, "Give back to Claude"); got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(2)
+    if at: sh(f"input tap {at[0]} {at[1]}")
+    th.join(); sh("cmd statusbar collapse"); return got
 def ui(text):
     for _ in range(4):
         sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
@@ -83,8 +103,8 @@ if "home" in only: sh("input keyevent HOME"); time.sleep(4); memory("before"); b
 if "trace" in only:
     # What Chromium's compositor does while it draws off screen.
     import gzip, urllib.request, websocket
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
-    ws = websocket.create_connection(json.loads(urllib.request.urlopen("http://localhost:9222/json/version").read())["webSocketDebuggerUrl"], suppress_origin=True, timeout=60)
+    adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote")
+    ws = websocket.create_connection(json.loads(urllib.request.urlopen(f"http://localhost:{PORT}/json/version").read())["webSocketDebuggerUrl"], suppress_origin=True, timeout=60)
     ws.send(json.dumps({"id": 1, "method": "Tracing.start", "params": {"transferMode": "ReturnAsStream", "traceConfig": {"includedCategories": ["viz", "cc", "gpu", "ui", "android", "latencyInfo", "input", "content"]}}})); print(ws.recv()[:200])
     sh("input keyevent HOME"); time.sleep(4); battery("trace")
     ws.send(json.dumps({"id": 2, "method": "Tracing.end"})); m = {}
@@ -123,9 +143,7 @@ if "turn" in only:
     # A slow emulator can drop a key, so compare with what the field shows, not with what was sent.
     ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "from-a"
     print("the field shows:", typed, flush=True)
-    got = {}
-    th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(3)
-    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
+    got = give_back("Fill in the note"); shot("turn-4-given-back")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
     # And once more with the buttons in the browser itself.
@@ -137,7 +155,7 @@ if "turn" in only:
     tap("Hand back without"); th.join()
     rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote")
     for _ in range(2):
         # Some builds have a button for it, others only the menu.
         if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
@@ -148,19 +166,25 @@ if "turn" in only:
     rows.append(("your turn", "no bar on a new tab page", "pass" if clear and not away else "FAIL", 0, f"{away} clear={clear}"))
     sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Look at the note"); time.sleep(5); tap("OK"); time.sleep(1); sh("cmd uimode night yes"); time.sleep(8)
     import urllib.request
-    order = [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
+    adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote"); order = [t["url"][:50] for t in json.load(urllib.request.urlopen(f"http://localhost:{PORT}/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
     # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
     bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
     rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
     # The other way too, or everything after this fails for being the person's turn.
-    if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse")
+    if not tap("Hand back"):
+        at = notice("Look at the note", "Give back to Claude"); at and sh(f"input tap {at[0]} {at[1]}"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
     # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
     check("your turn", "your_turn", "Still their turn", message="Never mind this"); showed = tap("Hand back without"); time.sleep(2)
     r = check("your turn", "your_turn", "without doing it.*wasn't shown", message="The next thing"); print("dialog showed:", showed, flush=True)
     check("your turn", "read", "Done page|from-a|Name was")
+if "handback" in only:
+    # Ten times over, since it once failed now and then.
+    call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
+    for n in range(1, 11):
+        call("your_turn", message=f"Round {n} of ten"); got = give_back(f"Round {n} of ten"); rows.append(("hand back", f"on the notification, {n}", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160])); print(*rows[-1], sep=" ; ", flush=True)
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
