@@ -8,15 +8,22 @@ def tool(name,**a):
     import shlex; o=sh("content call --uri content://"+P+".harness --method "+name+" --arg "+shlex.quote(json.dumps(a))); print("  tool",name,o.strip()[:200]); return o
 def words(): return [n["text"] for n in nodes() if n["text"]]
 def card(t): return find(f"^(Selected.*)?{t}.*, Tab","content-desc",3)
-def chosen_cards(): return [n["content-desc"] for n in nodes() if re.match("Selected",n["content-desc"])]
+def chosen_cards():
+    """The filled ones: teal metal around the page's name."""
+    im=pic("cards"); out=[]
+    for n in nodes():
+        if re.search(", Tab$",n["content-desc"]):
+            q=box(n); w=q[2]-q[0]; c=[im.getpixel((q[0]+w*k//20,q[1]+12)) for k in range(5,16)]
+            if sum(g-r for r,g,b in c)/len(c)>50: out.append(n["content-desc"])
+    return out
 def undo(): return "Undo" in words()
 V="http://127.0.0.1:8000/%s.html"
 sh("cmd","uimode","night","no"); sh("settings","put","secure","accessibility_interactive_ui_timeout_ms","60000")
-for x in ("RECORD_AUDIO",): sh("pm","grant",P,"android.permission."+x)
+for x in ("RECORD_AUDIO","ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION"): sh("pm","grant",P,"android.permission."+x)
 S.run(["bash",HERE+"/start.sh","same"],capture_output=True)
 
 print("-- 2: a picture for a tab nobody looked at")
-open_(U+"One"); tool("open",url=V%"pink"); k=idof("pink.html",lists().ai) or next(re.match(r"\d+",i)[0] for i,u in lists().ai if "pink" in u); time.sleep(8)
+open_(U+"One"); tool("open",url=V%"pink"); k=next(re.match(r"\d+",i)[0] for i,u in lists().ai if "pink" in u); time.sleep(8)
 n=do("open",url=U+"Wait"); time.sleep(2); do("turn",n,"Sign in"); time.sleep(1)
 switcher(); b("Your AI"); time.sleep(3); im=pic("2-picture"); c=[x for x in nodes() if re.search(", Tab",x["content-desc"])]; print("  cards",[x["content-desc"] for x in c]); q=box(c[0]) if c else [0,0,9,9]
 mid=im.getpixel(((q[0]+q[2])//2,(q[1]+q[3])//2+60)); PINK=(255,0,255); pink=max(abs(p-w) for p,w in zip(mid,PINK))
@@ -45,24 +52,26 @@ check("3: dark on Incognito, in the light theme",light>150 and dark<90,(round(li
 print("-- 8: questions nobody saw")
 def ask(id,i="mi",t=3): js(id,f"said=null;setTimeout(()=>document.getElementById('{i}').click(),50);1"); time.sleep(t); return js(id,"said")
 def state_(id,n="microphone"): return js(id,f"navigator.permissions.query({{name:'{n}'}}).then(r=>r.state)")
-def asked(id,i="mi"): clear(); js(id,"said=null"); tp(id,i); return bool(find("(?i)^(allow|while visiting|allow while)","text",2))
-def no(): sh("input","keyevent","4"); time.sleep(2)
+def asked(id,i="mi"): clear(); js(id,"said=null"); tp(id,i); return bool(find("(?i)^(allow|while visiting|allow while)","text",5))
+def no():
+    if find("(?i)^(allow|while visiting|allow while)","text",1): sh("input","keyevent","4"); time.sleep(2)
 def behind(id): switcher(); time.sleep(3); do("draw",id)
-for host,name in (("http://127.0.0.1:8000","never seen"),("http://localhost:8000","seen twice before"),("http://a.localhost:8000","seen only")):
+for i,n,host,name in [(i,n,h%(n[:3]),name) for i,n in (("ge","geolocation"),("mi","microphone")) for h,name in (("http://%s-a.localhost:8000","never seen"),("http://%s-b.localhost:8000","seen twice before"),("http://%s-c.localhost:8000","seen only"))]:
+    print("  ",n,name); app()
     a=do("open",url=host+"/more.html?Ask"); time.sleep(3); seen=0
     if name!="never seen":
         do("show",a); time.sleep(3)
-        for _ in range(2 if "twice" in name else 3): seen+=asked(a); no()
-        check(f"8: {name}: asked each time",seen==(2 if "twice" in name else 3),seen)
-    if name=="seen only": check("8: three questions let go in front still block, as in Chromium",state_(a)=="denied" and not asked(a),state_(a)); do("close",a); continue
+        for _ in range(2 if "twice" in name else 3): seen+=asked(a,i); no()
+        check(f"8: {n}, {name}: asked each time",seen==(2 if "twice" in name else 3),seen)
+    if name=="seen only": check(n+": three questions let go in front still block, as in Chromium",state_(a,n)=="denied" and not asked(a,i),state_(a,n)); do("close",a); continue
     if name!="never seen": behind(a)
     else: do("draw",a)
     said=[]
-    for _ in range(6): do("draw",a); said.append(ask(a))
-    check(f"8: {name}: six unseen are each refused",all("NotAllowed" in str(x) for x in said),said); check("  and the site isn't blocked, nor allowed",state_(a)=="prompt",state_(a))
-    do("show",a); time.sleep(3); check("  the person is asked, in front",asked(a),words()[:6]); pic("8-"+name.replace(" ","-")); no(); 
-    if name!="never seen": more=asked(a); no(); check("  the earlier times still count: blocked after two more",more and state_(a)=="denied",(more,state_(a)))
-    do("close",a); time.sleep(1); app()
+    for _ in range(6): do("draw",a); said.append(ask(a,i))
+    check(f"8: {n}, {name}: six unseen are each refused",all(re.search("NotAllowed|denied",str(x)) for x in said),said); check("  and the site isn't blocked, nor allowed",state_(a,n)=="prompt",state_(a,n))
+    do("show",a); time.sleep(3); check("  the person is asked, in front",asked(a,i),words()[:6]); pic("8-"+n+"-"+name.replace(" ","-")); no(); 
+    if name!="never seen": more=asked(a,i); no(); check("  the earlier times still count: blocked after two more",more and state_(a,n)=="denied",(more,state_(a,n)))
+    do("close",a); time.sleep(1)
 a=do("open",url="http://b.localhost:8000/more.html?Ask"); time.sleep(3); said=[]
 for _ in range(5): do("draw",a); said.append(ask(a,"no"))
 check("8: notifications: five unseen don't block",state_(a,"notifications")=="prompt",(said,state_(a,"notifications"))); do("close",a)
@@ -70,6 +79,9 @@ check("8: notifications: five unseen don't block",state_(a,"notifications")=="pr
 print("-- 7: Inactive items only on Yours")
 sh("am","start","-n",P+"/com.google.android.apps.chrome.Main"); do("archive"); [open_(U+"Same") for _ in range(3)]; open_(U+"Last"); time.sleep(6); kill(); time.sleep(8); kill(); time.sleep(8); switcher(); time.sleep(2)
 inactive=lambda: any(re.search("(?i)inactive",w) for w in words()+[n["content-desc"] for n in nodes()])
-b("Yours"); time.sleep(2); pic("7-yours"); check("7: on Yours",inactive(),words()[:12])
-for s in ("Needs you","Your AI"): b(s); time.sleep(2); pic("7-"+s.replace(" ","-")); check(f"7: not on {s}, which has tabs",int(bar_()[s])>0 and not inactive(),(bar_(),words()[:10]))
+print("  ",words()[:8]); pic("7-first")
+def leave():
+    if "Archive duplicate tabs" in words(): sh("input","keyevent","4"); time.sleep(2); print("   left its settings")
+leave(); b("Yours"); time.sleep(2); leave(); pic("7-yours"); check("7: on Yours",bool(bar_()) and inactive(),words()[:12])
+for s in ("Needs you","Your AI"): b(s); time.sleep(2); pic("7-"+s.replace(" ","-")); check(f"7: not on {s}, which has tabs",int(bar_().get(s,0))>0 and not inactive(),(bar_(),words()[:10]))
 done()
