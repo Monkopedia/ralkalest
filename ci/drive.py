@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "settings", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "turn", "app", "settings", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -176,6 +176,33 @@ if "links" in only:
     check("links, person's tab", "read", "Links page"); links("other tab"); sh("input keyevent HOME"); time.sleep(4)
     links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("links-home")
+if "incognito" in only:
+    # An Incognito tab at the same address as Claude's, in front. No tool may take it for Claude's, also when Claude's is gone.
+    print(f"\n== incognito: {state_line()}", flush=True); import urllib.request
+    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    def tabs(close=None): return urllib.request.urlopen("http://localhost:9222/json/" + (f"close/{close}" if close else "list"), timeout=10).read().decode()
+    def at(page): return [t["id"] for t in json.loads(tabs()) if t["type"] == "page" and t["url"] == SITE + page]
+    def note(what, ok, detail): rows.append(("incognito", what, "pass" if ok else "FAIL", 0, str(detail)[:160])); print(*rows[-1], sep=" ; ", flush=True)
+    check("incognito", "open", "Links page", url=SITE + "links.html"); mine = at("links.html")
+    tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
+    tap("or type URL") or tap("or type web address"); time.sleep(3)
+    # A space in front, since the first key can get lost. Android allows no pictures of Incognito, so there are none of the screen here.
+    sh("input text %slocalhost:8000/links.html"); time.sleep(1); sh("input keyevent ENTER"); time.sleep(5)
+    theirs = [i for i in at("links.html") if i not in mine]; note("the person's tab is there", len(mine) == 1 and len(theirs) == 1, f"{mine} {theirs}")
+    # Before any other tool: each one notes which tabs are there, and those are never taken.
+    for i in mine: tabs(close=i)
+    time.sleep(2); note("only theirs is left", theirs and at("links.html") == theirs, at("links.html"))
+    for tool in ("read", "screenshot"):
+        r = call(tool); note(tool + " stays out", r["error"] and "use open again" in r["text"], r["text"])
+    check("incognito", "open", "Done page", url=SITE + "done.html?name=claude"); note("open leaves theirs alone", theirs and at("links.html") == theirs, at("links.html"))
+    front = lambda: (urllib.request.urlopen(f"http://localhost:9222/json/activate/{theirs[0]}", timeout=10).read(), time.sleep(3)) if theirs else None
+    front(); check("incognito", "open", "Links page", url=SITE + "links.html"); front()
+    check("incognito", "click", "new tab.*Done page", ref=ref('"Blank link"')); check("incognito", "read", "Name was blank")
+    # Claude's tab is selected for the picture, and then theirs again.
+    front(); sh("input keyevent HOME"); time.sleep(4)
+    check("incognito", "open", "Pink", url=SITE + "pink.html"); r = check("incognito", "screenshot", r"image/jpeg \d{4,}")
+    if not r["error"]: pull("incognito-home")
+    hidden("incognito"); first = json.loads(tabs())[0]["id"]; note("theirs is selected again", [first] == theirs, first)
 if "app" in only:
     # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
     # chooses. There's no AI app here, so they're hidden until settings choose another app.

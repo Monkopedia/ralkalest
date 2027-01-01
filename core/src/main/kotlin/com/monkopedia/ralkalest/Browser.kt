@@ -249,7 +249,7 @@ class Browser(
     private suspend fun attach(id: String) = withContext(Dispatchers.IO) {
         val s = CdpSession(connect(), "/devtools/page/$id")
         try {
-            val its = s.tryCall("Target.getTargetInfo", 2_000)?.obj("targetInfo")?.str("browserContextId")
+            val its = s.call("Target.getTargetInfo", 2_000).obj("targetInfo")?.str("browserContextId")
             if (its == null || its != profile) throw CdpException("that isn't a tab Claude can use")
             s
         } catch (e: Throwable) {
