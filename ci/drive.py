@@ -284,7 +284,8 @@ if "long" in only:
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
 if "onboarding" in only:
-    # Its screens, opened directly. It starts as on a new phone, so the browser's own data goes too: nothing else can come after this.
+    # It comes up at a start from the home screen, and not as the other states start the browser: by name, which is how they skip it.
+    # It starts as on a new phone, so the browser's own data goes too: nothing else can come after this.
     say = lambda what, ok, more="": (rows.append(("onboarding", what, "pass" if ok else "FAIL", 0, str(more)[:160])), print(*rows[-1], sep=" ; ", flush=True))
     def line(text):
         """What the screen says of the thing with this text, or of the one that holds it."""
@@ -294,13 +295,46 @@ if "onboarding" in only:
             if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
             if not n.endswith("/>"): holders.append(n)
         return found
-    start = lambda: (sh(f"am start -W -n {P}/com.monkopedia.ralkalest.OnboardingActivity"), time.sleep(2))
+    launch = f"am start -W -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"
+    start = lambda: (sh(launch), time.sleep(3))
+    def film(name, act):
+        """The screen's frames, small, while [act] goes on."""
+        f = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 12 --bit-rate 16000000 /data/local/tmp/film.mp4"]); time.sleep(2); act(); f.wait()
+        adb("pull", "/data/local/tmp/film.mp4", f"{OUT}/film-{name}.mp4")
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{OUT}/film-{name}.mp4", "-vf", "scale=180:400:flags=neighbor,format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], stdout=subprocess.PIPE).stdout
+        return [raw[n:n + 216000] for n in range(0, len(raw) - 215999, 216000)]
+    def plain(frame, top, bottom):
+        """The colour that fills these lines of a frame, of 400, and how much of them. A film makes it a little uneven."""
+        part = frame[top * 540:bottom * 540]; colours = collections.Counter(zip(part[::3], part[1::3], part[2::3])); colour = colours.most_common(1)[0][0]; return colour, sum(n for c, n in colours.items() if near(c, colour)) * 3 / len(part)
+    near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) <= 8
+    def leave(frames):
+        """Without the home screen it begins with."""
+        still = lambda f: sum(abs(a - b) < 12 for a, b in zip(f[::97], frames[0][::97])) > .95 * len(f[::97])
+        return frames[next((i for i, f in enumerate(frames) if not still(f)), len(frames)):]
+    def first(name):
+        """After the home screen come Android's splash, one colour with our icon in the middle, and then our own ground. Anything else is the browser."""
+        kinds = []
+        for f in leave(film(name, lambda: sh(launch))):
+            (low, much), (high, all) = plain(f, 260, 335), plain(f, 25, 50)
+            kinds.append("ours" if much > .8 and any(near(low, g) for g in ((0xdd, 0xe0, 0xe3), (0x17, 0x19, 0x1b))) else "splash" if much > .99 and all > .99 and near(low, high) else "other")
+        order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]; return order in (["splash", "ours"], ["ours"]), f"{len(kinds)} frames: {order}"
     top = lambda: state_line().split("topResumedActivity")[-1]
     press = lambda text: (tap(text), time.sleep(1.5))
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night no")
-    sh("am force-stop " + P); sh("pm clear " + P); start()
+    # Someone who had the browser before, with a page open, and then the update.
+    sh("am force-stop " + P); sh("pm clear " + P); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(8)
+    say("a link doesn't wait for it", "ChromeTabbed" in top() or "chrome.Main" in top(), top()); sh("am force-stop " + P); sh("input keyevent HOME"); time.sleep(2)
+    say("nothing of the browser shows first", *first("first-start")); say("comes up for someone who updates", ui("Get started"), top()); shot("onboarding-1-updated")
+    check("onboarding", "open", "Test page", url=SITE); check("onboarding", "click", "Test page", ref=ref('"Press me"')); check("onboarding", "read", "Pressed 1")
+    check("onboarding", "screenshot", r"image/jpeg \d{4,}"); pull("onboarding-tool")
+    say("the AI's tools leave it in front", "Onboarding" in top(), top())
+    sh("am force-stop " + P); sh("pm clear " + P); sh("cmd uimode night yes"); sh("input keyevent HOME"); time.sleep(3)
+    say("nor in the dark, on a new phone", *first("first-start-dark")); shot("onboarding-1-dark"); sh("cmd uimode night no"); time.sleep(4)
+    sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", P not in top(), top()); start()
     say("starts with a welcome", ui("Get started") and ui("A browser you and your AI share.")); shot("onboarding-1-light")
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=link -p {P}"); time.sleep(4); check("onboarding", "open", "Test page", url=SITE); shot("onboarding-1-link")
+    say("a link opens meanwhile", "Onboarding" not in top() and P in top() and ui("Customize and control"), top()); sh("input keyevent HOME"); time.sleep(1); start(); say("and it comes back at the next start", ui("Get started"))
     press("Get started"); say("asks what it's for", ui("What will you use Ralkalest for?")); shot("onboarding-2-none")
     a, b, c = line("Just AI control"), line("All my browsing"), line("Continue")
     say("nothing is chosen in advance", 'checked="false"' in a and 'checked="false"' in b and 'enabled="false"' in c, a[:60])
@@ -333,8 +367,34 @@ if "onboarding" in only:
     press("Used for"); shot("onboarding-2-dark"); press("Just AI control"); shot("onboarding-2-dark-ai"); press("Continue"); shot("onboarding-7-ai")
     say("an answer can be changed", ui("You're all set") and ui("Just AI control") and ui("Done") and not line("Make this my default browser"))
     press("Used for"); press("All my browsing"); press("Continue"); press("Make this my default browser"); time.sleep(2); shot("onboarding-8-default"); say("Android asks about the default browser", "permission" in top().lower() or "role" in top().lower(), top())
-    sh("input keyevent BACK"); time.sleep(3); say("and then it's over", "Onboarding" not in top(), top())
-    start(); say("a new start begins at the beginning", ui("Get started")); shot("onboarding-1-dark"); sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", "Onboarding" not in top(), top())
+    sh("input keyevent BACK"); time.sleep(3); say("and then it's over", "Onboarding" not in top() and ui("Customize and control"), top()); shot("onboarding-9-browser")
+    sh("am force-stop " + P); start(); say("for good", "Onboarding" not in top() and ui("Customize and control"), top()); sh("cmd uimode night no"); time.sleep(4)
+    # Once more, for who wants no notification. The person has a tab of their own in front, where nothing but the dot tells them.
+    sh("am force-stop " + P); sh("pm clear " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); start(); press("Get started"); press("All my browsing"); press("Continue"); press("Just show it in Ralkalest"); press("Continue"); press("Do this later")
+    press("Start browsing"); time.sleep(4); call("open", url=SITE + "done.html?name=dot"); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    def button():
+        """Where the button for the tabs is."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*tab_switcher_button"[^>]*>', sh("cat /sdcard/u.xml")); return n and list(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()))
+    place = button(); W, H = (w, h) if w < h else (h, w)
+    def coral(rgb, wide, step, scale):
+        """How many dots of our coral there are on the button."""
+        if not place: return -1
+        a, b, c, d = (int(v * scale) for v in place); at = lambda x, y: rgb[(y * wide + x) * step:][:3]
+        return sum(near(at(x, y), (0xe8, 0x73, 0x7d)) or (at(x, y)[0] - at(x, y)[1] > 70 and abs(at(x, y)[1] - at(x, y)[2]) < 40) for x in range(a, c) for y in range(b, d))
+    def dot():
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); return coral(raw[len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4:], wide, 4, 1)
+    say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification", message="Look at the dot")
+    say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
+    sh("cmd uimode night yes"); time.sleep(6); n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
+    # The window made anew, after Android destroyed it: the dot is there from the first frame that isn't the splash, which is one colour.
+    sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(4); frames = leave(film("dot", lambda: sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"))); sh("settings put global always_finish_activities 0")
+    counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
+    say("there from the first frame", counts and min(counts) > 0, f"{len(frames)} frames, dot in those of the browser: {counts}")
+    # Claude's tab has the bar to hand it back. Back at the person's own, the dot is gone.
+    call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    import urllib.request
+    tab = next(t["id"] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:9222/json/activate/{tab}", timeout=10)
+    time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")

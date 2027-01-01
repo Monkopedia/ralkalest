@@ -41,7 +41,7 @@ class ManifestTest {
         assertContains(xml, "=org.example.browser.Main")
         assertContains(xml, "=com.new.permission.X")
         assertFalse("Harness" in xml)
-        assertFalse("OnboardingActivity" in xml)
+        assertContains(xml, "com.monkopedia.ralkalest.OnboardingActivity")
     }
 
     @Test
@@ -49,6 +49,5 @@ class ManifestTest {
         val xml = edited(harness = true)
         assertContains(xml, "com.new.harness")
         assertContains(xml, "android.permission.DUMP")
-        assertContains(xml, "com.monkopedia.ralkalest.OnboardingActivity")
     }
 }

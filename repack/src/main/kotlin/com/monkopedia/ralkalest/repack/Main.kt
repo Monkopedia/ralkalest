@@ -65,7 +65,7 @@ fun main(args: Array<String>) {
 
 /** Views of the browser that our own parts look for by name. */
 private val VIEWS = listOf(
-    "app_menu_list", "bottom_app_bar_container", "coordinator", "extra_button", "glic_menu_id", "menu_item_icon", "menu_item_text", "tab_switcher_view_holder",
+    "app_menu_list", "bottom_app_bar_container", "coordinator", "extra_button", "glic_menu_id", "menu_item_icon", "menu_item_text", "tab_switcher_button", "tab_switcher_view_holder",
     // Settings
     "action_bar", "app_bar_layout", "edge_to_edge_base_layout", "preferences_header", "recycler_view", "search_box", "settings_activity", "settings_content",
 )

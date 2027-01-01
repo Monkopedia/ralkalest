@@ -10,7 +10,7 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
-## January 1, 2027: Onboarding (being built)
+## January 1, 2027: Onboarding, its first two questions
 
 **Decision:** A new person gets our own screens before the browser: a welcome, questions about how the browser should
 behave, connecting Rouse Context, and a last screen with the answers, each of which can be changed there.
@@ -29,9 +29,19 @@ Those on the list for onboarding, all with a yes suggested:
 - The AI stays out of Incognito, even with "Every tab".
 - It says "your AI", not "Claude".
 
-**Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end. Only test
-builds can open it. It doesn't yet come up by itself. The answers are kept, but only the last screen acts on them:
-how to hear about a waiting tab still has to reach the hand-over, and the dot on the tabs button isn't there.
+**When:** once for everyone, also for who had Ralkalest before. Asked "Should people who already have Ralkalest see it once after
+updating?", Jason said "Yes". Whether it should wait for the tab shelves was suggested with a yes, and Jason asked "Why wait?
+Is there a reason?". The agent answered that there was no strong one and that it would finish the missing pieces for the next
+phone build. So that part is Jason's question and the agent's announcement, not a literal yes.
+
+**Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end.
+
+- It comes up at a start from the home screen, before anything of the browser shows, until someone gets to the end of it.
+- A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for the next normal start, also if
+  it was already open. Someone who taps a link wants that page, and not two questions first.
+- "Just show it in Ralkalest" sends no notification. A coral dot sits on the tabs button while a tab waits. The same goes for
+  someone who turned Android's question down.
+- The AI's tools work meanwhile. It hears that the person doesn't get a notification, so that it can tell them itself.
 
 **Left out, because it would do nothing yet:** the questions about tabs and logins, opening on the AI's tabs, "You can change
 the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as

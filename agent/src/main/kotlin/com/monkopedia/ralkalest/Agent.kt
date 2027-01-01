@@ -32,7 +32,7 @@ class RalkalestProviderService : McpProviderService() {
 class Agent private constructor(private val app: Context) {
     val turn = Turn()
     val browser = Browser(::connect, ::onScreen, OffScreen(app), ::cropPicture)
-    val tools = Tools(browser, turn, ::notifyPerson)
+    val tools = Tools(browser, turn, ::notifyPerson) { Answers(app).tell == Tell.SHOW }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
@@ -59,7 +59,9 @@ class Agent private constructor(private val app: Context) {
         throw CdpException("the browser isn't running. Ask the person to open Ralkalest, then try again")
     }
 
+    /** Whether the browser is what the person is looking at. With the onboarding over it, its window is stopped as when they're elsewhere. */
     fun onScreen(): Boolean {
+        if (OnboardingActivity.showing) return false
         val info = android.app.ActivityManager.RunningAppProcessInfo()
         android.app.ActivityManager.getMyMemoryState(info)
         return info.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
@@ -68,6 +70,8 @@ class Agent private constructor(private val app: Context) {
 
     private fun notifyPerson(message: String): String? {
         val manager = app.getSystemService(NotificationManager::class.java)
+        // They'd rather see it in the browser: see Waiting.
+        if (Answers(app).tell == Tell.SHOW) return null
         if (!manager.areNotificationsEnabled()) return "notifications are off for Ralkalest, so the person can't be told it's their turn"
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Your turn", NotificationManager.IMPORTANCE_HIGH)

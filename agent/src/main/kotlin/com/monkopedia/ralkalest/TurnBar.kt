@@ -54,9 +54,12 @@ class TurnBar private constructor(private val activity: Activity) : Application.
         activity.registerActivityLifecycleCallbacks(this)
         bars += this
         assistant.start()
+        FirstStart(activity).start()
+        waiting.start()
         scope.launch {
             agent.turn.current.collectLatest { turn ->
                 hide()
+                waiting.refresh()
                 while (turn != null) {
                     // If it goes wrong once, it's tried again, and later turns still get their bar.
                     runCatching {
@@ -185,6 +188,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
     }
     private var night = night(activity)
     private val assistant = Assistant(activity)
+    private val waiting = Waiting(activity, agent.turn)
     private fun night(a: Activity) = a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
     override fun onActivityPaused(a: Activity) { resumed = false }
     override fun onActivityStopped(a: Activity) = Unit

@@ -1,0 +1,60 @@
+package com.monkopedia.ralkalest
+
+import android.app.Activity
+import android.app.Application
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+
+/**
+ * Shows the onboarding once, to someone new as well as someone who just updated, over the browser's own window. That
+ * window starts as always underneath, so the AI's tools work meanwhile, with a plain cover on it until we're done.
+ *
+ * Only a start from the home screen brings it up. A link, a notification or a shortcut goes where it leads, and the
+ * onboarding waits for the next normal start, also if it was already open.
+ */
+internal class FirstStart(private val activity: Activity) : Application.ActivityLifecycleCallbacks {
+    private val answers = Answers(activity)
+    private var seen: Intent? = null
+    private var wanted = false
+    private var cover: View? = null
+
+    /** Ends with the window. Called before its first frame. */
+    fun start() { if (!answers.complete) activity.registerActivityLifecycleCallbacks(this) }
+
+    /** Before the window is drawn, and after the browser got the intent it was opened with. */
+    override fun onActivityResumed(a: Activity) {
+        runCatching {
+            if (a.intent !== seen) { seen = a.intent; wanted = a.intent.normal() }
+            if (answers.complete || !wanted) return uncover()
+            cover()
+            a.startActivity(Intent(a, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        }.onFailure { Log.w(Agent.TAG, "no onboarding", it); uncover() }
+    }
+
+    private fun Intent?.normal() = this != null && action == Intent.ACTION_MAIN && hasCategory(Intent.CATEGORY_LAUNCHER)
+
+    private fun cover() {
+        if (cover != null) return
+        cover = View(activity).apply {
+            setBackgroundColor(Look(activity).ground)
+            elevation = 1000f
+            isClickable = true // so nothing reaches the browser
+        }.also { (activity.window.decorView as ViewGroup).addView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+    }
+
+    private fun uncover() {
+        cover?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        cover = null
+        if (answers.complete) activity.unregisterActivityLifecycleCallbacks(this)
+    }
+
+    override fun onActivityCreated(a: Activity, state: Bundle?) = Unit
+    override fun onActivityStarted(a: Activity) = Unit
+    override fun onActivityPaused(a: Activity) = Unit
+    override fun onActivityStopped(a: Activity) = Unit
+    override fun onActivitySaveInstanceState(a: Activity, out: Bundle) = Unit
+    override fun onActivityDestroyed(a: Activity) = Unit
+}

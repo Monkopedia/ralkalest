@@ -44,6 +44,12 @@ emulators run, differs.
 - **What else first run would do there:** offer sign-in, syncing, a search engine and the default browser. At its end it also
   sets `low_entropy_source_fre_completed` and `skip_welcome_page`.
 
+**How ours starts** (`FirstStart.kt`, a stopgap until the browser's Java is rebuilt): the browser's window starts as always, and when
+it comes forward with the launcher's own intent, before its first frame, it gets a plain cover and our onboarding goes on top. So
+the debug socket is there and the tools work. Its mark is `onboarded` in our own preferences, `ralkalest`. Any other intent,
+such as a link, takes the cover off. That's also how the tests skip it: `am start -n …ChromeTabbedActivity` isn't a start from the
+home screen. Cromite's own first run would come after it, without `--disable-fre`.
+
 ## Testing
 
 GitHub's free x86_64 runners with KVM, and a Google APIs image that translates arm64. If translation can't run Chromium, the fallback is the same repackaging and dex on an x86_64 Chromium build.

@@ -49,7 +49,7 @@ jobs:
             unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
           fi
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
-          case "$STATES" in *settings*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
+          case "$STATES" in *settings*|*onboarding*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
           wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
           adb install -g ~/x64/test.apk | tail -1; bash ci/size.sh $P
@@ -64,7 +64,7 @@ jobs:
           case "$STATES" in
             keyboard*) timeout 1080 python3 ci/keyboard.py $P /tmp/r ${STATES#keyboard} ;;
             offscreen*) sudo apt-get install -yq poppler-utils >/dev/null 2>&1; python3 -m pip install -q --break-system-packages websocket-client; timeout 900 python3 ci/offscreen.py $P /tmp/r ;;
-            *) case "$STATES" in *trace*) python3 -m pip install -q --break-system-packages websocket-client ;; esac; timeout 840 python3 ci/drive.py $P /tmp/r $STATES ;;
+            *) case "$STATES" in *trace*) python3 -m pip install -q --break-system-packages websocket-client ;; esac; timeout 1080 python3 ci/drive.py $P /tmp/r $STATES ;;
           esac
           RC=$?  # the test script's; what follows only collects results
           bash ci/size.sh $P

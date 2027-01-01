@@ -33,7 +33,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.monkopedia.ralkalest.Onboarding.Step
 
-/** What the person answered in the onboarding. Null for someone who never saw it. */
+/** What the person answered in the onboarding. Null for someone who never saw it, and then the browser behaves as before. */
 internal class Answers(context: Context) {
     private val kept = context.getSharedPreferences("ralkalest", Context.MODE_PRIVATE)
 
@@ -45,14 +45,17 @@ internal class Answers(context: Context) {
         get() = Onboarding.at(kept.getString("onboarding", null), use, tell)
         set(it) = kept.edit().putString("onboarding", it.place()).putString("use", it.use?.name).putString("tell", it.tell?.name).apply()
 
-    fun done() = kept.edit().remove("onboarding").apply()
+    /** Whether they came to the end of it, once. Chromium's own marks don't say who is new. */
+    val complete: Boolean get() = kept.getBoolean("onboarded", false)
+
+    fun done() = kept.edit().putBoolean("onboarded", true).remove("onboarding").apply()
 }
 
 /**
- * The first thing a new person sees. It knows nothing of the browser: whoever shows it decides when, and what [leave]
- * goes on to. Test builds can open it directly.
+ * The first thing a person sees. It lies over the browser's window, which [FirstStart] covers meanwhile: that decides
+ * when to show this, and uncovers the browser once the answers are in.
  */
-open class OnboardingActivity : Activity() {
+class OnboardingActivity : Activity() {
     private lateinit var look: Look
     private lateinit var answers: Answers
     private lateinit var root: FrameLayout
@@ -111,10 +114,13 @@ open class OnboardingActivity : Activity() {
 
     private fun back() {
         val to = now.back()
-        if (to == null) finishAndRemoveTask() else go(to)
+        if (to == null) moveTaskToBack(true) else go(to)
     }
 
     @Deprecated("Deprecated in Java") override fun onBackPressed() = back()
+
+    override fun onStart() { super.onStart(); showing = true }
+    override fun onStop() { super.onStop(); showing = false }
 
     override fun onResume() {
         super.onResume()
@@ -175,10 +181,14 @@ open class OnboardingActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) { if (code == ROLE) leave() }
 
-    /** The answers are in, and the person wants to go on, to [page] if there is one. What follows is for who shows this. */
-    protected open fun leave(page: Uri? = null) {
+    /** The answers are in, and the person goes on to the browser, and to [page] if there is one. */
+    private fun leave(page: Uri? = null) {
         answers.done()
+        // It's underneath, unless Android put only this back after it stopped the app.
+        if (page != null || isTaskRoot) startActivity(Intent(if (page != null) Intent.ACTION_VIEW else null, page)
+            .setClassName(this, "org.chromium.chrome.browser.ChromeTabbedActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         finish()
+        @Suppress("DEPRECATION") overridePendingTransition(0, 0)
     }
 
     // ---- what it looks like ----
@@ -388,16 +398,20 @@ open class OnboardingActivity : Activity() {
         accessibilityDelegate = speaks("android.widget.Button")
     }
 
-    private companion object {
-        const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        const val WIDE = 480
-        const val QUESTIONS = 2
-        const val ASK = 1
-        const val ROLE = 2
-        const val ROUSE = "com.rousecontext"
-        const val ROUSE_PAGE = "https://github.com/Monkopedia/rouse-context/releases/latest"
-        val MEDIUM: android.graphics.Typeface = android.graphics.Typeface.create("sans-serif-medium", 0)
+    companion object {
+        /** Whether it lies over the browser. */
+        @Volatile var showing = false
+            private set
+
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+        private const val WIDE = 480
+        private const val QUESTIONS = 2
+        private const val ASK = 1
+        private const val ROLE = 2
+        private const val ROUSE = "com.rousecontext"
+        private const val ROUSE_PAGE = "https://github.com/Monkopedia/rouse-context/releases/latest"
+        private val MEDIUM: android.graphics.Typeface = android.graphics.Typeface.create("sans-serif-medium", 0)
     }
 }
 
