@@ -47,8 +47,16 @@ internal class Choice(private val context: Context) {
 
     fun choose(app: App) = kept.edit().putString("assistant", app.id).apply()
 
-    /** Whether there's anything to open or to offer. Without that the button is off, and settings can still choose any app. */
+    /** Whether there's anything to open or to offer. Without that the button is gone, and settings can still choose any app. */
     val any: Boolean get() = app != null || known().isNotEmpty()
+
+    // The browser's own, which it watches, so its bar follows at once.
+    private val theirs = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
+
+    /** Whether the person wants the button in the bar. */
+    var wanted: Boolean
+        get() = theirs.getBoolean(BUTTON, true)
+        set(on) = theirs.edit().putBoolean(BUTTON, on).apply()
 
     fun known() = KNOWN.mapNotNull(::installed)
 
@@ -67,6 +75,8 @@ internal class Choice(private val context: Context) {
     }
 
     private companion object {
+        const val BUTTON = "Chrome.BottomBar.GlicButtonEnabled"
+
         /** Offered first. Any other app is under "Another app". */
         val KNOWN = listOf(
             "com.anthropic.claude", "com.openai.chatgpt", "com.google.android.apps.bard",
@@ -85,6 +95,7 @@ class Assistant(private val activity: Activity) {
     private val watch = ViewTreeObserver.OnPreDrawListener { careful { cover() }; true }
     private var button: ImageView? = null
     private var showing: String? = null
+    private var hidden: View? = null
     private var sheet: Dialog? = null
 
     private var failed = false
@@ -97,6 +108,7 @@ class Assistant(private val activity: Activity) {
             Log.w(Agent.TAG, "no button for the person's AI app", it)
             runCatching {
                 button?.let { ours -> (ours.parent as? ViewGroup)?.removeView(ours) }
+                hidden?.visibility = View.VISIBLE
                 theirs()?.visibility = View.VISIBLE
             }
         }
@@ -122,8 +134,27 @@ class Assistant(private val activity: Activity) {
     fun refresh() { showing = null }
 
     private fun cover() {
-        val theirs = theirs() ?: return
-        val holder = theirs.parent as FrameLayout
+        val theirs = theirs()
+        if (!choice.wanted) {
+            // The browser takes its button away itself, and may put something else there. So nothing of ours stays.
+            button?.let { (it.parent as? ViewGroup)?.removeView(it); if (theirs?.visibility == View.INVISIBLE) theirs.visibility = View.VISIBLE }
+            button = null
+            hidden = null
+            return
+        }
+        val holder = theirs?.parent as? FrameLayout
+        // Its place in the bar goes too, so the others spread out. It comes back if the browser puts something else there.
+        hidden?.takeIf { it !== holder }?.let { it.visibility = View.VISIBLE; hidden = null }
+        if (theirs == null || holder == null) return
+        if (showing == null) {
+            val any = choice.any
+            if (!any) hidden = holder else if (hidden != null) { holder.visibility = View.VISIBLE; hidden = null }
+        }
+        if (hidden != null) {
+            showing = ""
+            if (holder.visibility != View.GONE) holder.visibility = View.GONE
+            return
+        }
         if (theirs.visibility == View.VISIBLE) theirs.visibility = View.INVISIBLE
         val ours = button?.takeIf { it.parent === holder } ?: ImageView(activity).also {
             it.scaleType = ImageView.ScaleType.CENTER
@@ -146,10 +177,7 @@ class Assistant(private val activity: Activity) {
                 else -> Sized(icon, size, 1f)
             })
             coloured = icon != null && plain == null
-            val any = choice.any
-            ours.isEnabled = any
-            ours.alpha = if (any) 1f else OFF
-            ours.contentDescription = says(app, any)
+            ours.contentDescription = says(app)
             ours.tooltipText = ours.contentDescription
         }
         // The bar's colour follows the page and the theme.
@@ -160,14 +188,15 @@ class Assistant(private val activity: Activity) {
     private var coloured = false
     private var chose: () -> Unit = {}
 
-    private fun says(app: App?, any: Boolean) = if (app != null) "Open ${app.name}" else if (any) "Choose an AI app" else "No AI app installed"
+    private fun says(app: App?) = if (app == null) "Choose an AI app" else "Open ${app.name}"
 
     private fun menu() {
         val menu = WindowInspector.getGlobalWindowViews().firstOrNull { it !== activity.window.decorView && it.named("app_menu_list") != null } ?: return
         val app = choice.app
         val any = choice.any
-        val says = says(app, any)
-        var faded: View? = null
+        val says = says(app)
+        var small: View? = null
+        var height = 0
         val size = Look(activity).dp(24)
         val icon = app?.let { runCatching { choice.icon(it) }.getOrNull() }
             ?.let { icon -> oneColour(icon)?.let { Sized(it, size, 108f / 60) } ?: Sized(icon, size, 1f, tinted = false) }
@@ -179,17 +208,30 @@ class Assistant(private val activity: Activity) {
         // and then only puts back what it set itself. So nothing goes on here that wasn't there.
         fun line() {
             val line = menu.named("glic_menu_id")
-            // The browser never sets this, so it wouldn't put it back for the next item in this line.
-            faded?.takeIf { it !== line }?.let { it.alpha = 1f; faded = null }
+            // The browser never sets these, so it wouldn't put them back for the next item in this line.
+            small?.takeIf { it !== line }?.let {
+                it.alpha = 1f
+                it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                it.layoutParams = it.layoutParams.apply { this.height = height }
+                small = null
+            }
             if (line == null) return
+            if (!any) {
+                // The list would leave room for a line that's gone, and gives one of no height its usual one. So it's a pixel.
+                if (small == null) { small = line; height = line.layoutParams.height }
+                if (line.layoutParams.height != 1) line.layoutParams = line.layoutParams.apply { this.height = 1 }
+                line.alpha = 0f
+                line.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                line.setOnTouchListener(null)
+                line.setOnClickListener(null)
+                line.isClickable = false // the browser's own click listener on the next item changes that back
+                return
+            }
             val text = line.named("menu_item_text") as? TextView ?: return
             if (text.text.toString() != says) text.text = says
             for (view in listOf(line, text)) if (view.contentDescription != null && view.contentDescription != says) view.contentDescription = says
             (line.named("menu_item_icon") as? ImageView)?.let { if (icon != null && it.drawable !== icon) it.setImageDrawable(icon) }
-            line.setOnClickListener(if (any) open else null)
-            // The browser's own click listener on the next item makes the line clickable again.
-            line.isClickable = any
-            if (!any && line.alpha != OFF) { line.alpha = OFF; faded = line }
+            line.setOnClickListener(open)
             // The browser's own takes the clicks of a mouse before the one above.
             line.setOnTouchListener(null)
         }
@@ -335,7 +377,6 @@ class Assistant(private val activity: Activity) {
             .apply { setMargins(look.dp(left), look.dp(top), look.dp(right), look.dp(bottom)) }
 
     private companion object {
-        const val OFF = .38f
         const val BACK = "M20,12H5M11,5l-7,7l7,7"
         const val NEXT = "M9,5l7,7l-7,7"
         const val DOTS = "M12,5h.01M12,12h.01M12,19h.01"

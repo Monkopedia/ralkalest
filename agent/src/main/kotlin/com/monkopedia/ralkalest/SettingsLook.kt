@@ -20,9 +20,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 
 /**
@@ -45,6 +47,8 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
 
     private var ours: LinearLayout? = null
     private var row: View? = null
+    private var toggle: View? = null
+    private val folded = mutableMapOf<View, Int>()
     private var shown: String? = null
 
     /** What the list's first line says, to know where our group goes while it scrolls. */
@@ -87,7 +91,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     private fun list(list: ViewGroup, leads: Boolean) {
         clear(list)
         (list.parent as? View)?.let(::clear)
-        val lines = list.children().filter { it.visibility == View.VISIBLE }.sortedBy { it.top }
+        val lines = list.children().filter { it.visibility == View.VISIBLE && !fold(it) }.sortedBy { it.top }
         for ((i, line) in lines.withIndex()) {
             if (!card(line)) { clear(line); words(line, dim, dim); continue }
             fun joined(other: View?) = other != null && card(other) && (if (other.top < line.top) line.top - other.bottom else other.top - line.bottom) < look.dp(8)
@@ -101,6 +105,30 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             words(line, ink, dim)
         }
     }
+
+    /**
+     * The browser's own switch for the button has no texts, since ours replaces it (see Settings.kt in repack). The list would leave
+     * room for a line that's gone, so it's a pixel high. It uses its lines again for others, which get their height back.
+     */
+    private fun fold(line: View): Boolean {
+        val title = line.findViewById<TextView>(android.R.id.title)
+        val summary = line.findViewById<TextView>(android.R.id.summary)
+        if (title == null || summary == null || title.text.isNotEmpty() || summary.text.isNotEmpty() || !switches(line)) {
+            folded.remove(line)?.let {
+                line.layoutParams = line.layoutParams.apply { height = it }
+                line.alpha = 1f
+                line.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            }
+            return false
+        }
+        if (line !in folded) folded[line] = line.layoutParams.height
+        if (line.layoutParams.height != 1) line.layoutParams = line.layoutParams.apply { height = 1 }
+        line.alpha = 0f
+        line.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        return true
+    }
+
+    private fun switches(view: View): Boolean = view is android.widget.Checkable || view is ViewGroup && view.children().any(::switches)
 
     /** A title over a group is only a text. */
     private fun card(line: View) = line.background != null && line !is TextView
@@ -127,6 +155,13 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         }
         val app = choice.app
         if (shown != (app?.id ?: "")) fill(app)
+        toggle?.let {
+            val any = choice.any
+            val on = any && choice.wanted
+            val switch = (it as ViewGroup).getChildAt(1) as Switch
+            if (switch.isChecked != on) switch.isChecked = on
+            if (it.isEnabled != any) { it.isEnabled = any; switch.isEnabled = any; it.getChildAt(0).alpha = if (any) 1f else .38f }
+        }
         if (group.height == 0) return
         val room = group.height
         if (list.paddingTop != room) {
@@ -159,7 +194,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = look.dp(68)
             setPadding(look.dp(18), look.dp(9), look.dp(48), look.dp(9))
-            background = RippleDrawable(ColorStateList.valueOf(0x33808080), look.part(true, true, true), null)
+            background = RippleDrawable(ColorStateList.valueOf(0x33808080), look.part(true, false, true), null)
             addView(ImageView(activity).apply { scaleType = ImageView.ScaleType.CENTER }, LinearLayout.LayoutParams(look.dp(36), look.dp(36)))
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -170,11 +205,34 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         }
         row = line
         addView(line)
+        val show = LinearLayout(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = look.dp(60)
+            setPadding(look.dp(18), look.dp(9), look.dp(18), look.dp(9))
+            background = RippleDrawable(ColorStateList.valueOf(0x33808080), look.part(false, true, false), null)
+            addView(look.text("Show in the toolbar", 16), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(Switch(activity).apply {
+                isClickable = false
+                isFocusable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+            setOnClickListener { if (it.isEnabled) { choice.wanted = !choice.wanted; decor.invalidate() } }
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Switch::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = choice.any && choice.wanted
+                }
+            }
+        }
+        toggle = show
+        addView(show, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = look.dp(2) })
         // The list lies over it and gets the touches, so scrolling can start here as well.
         val taps = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = false.also { line.isPressed = within(e) }
-            override fun onSingleTapUp(e: MotionEvent) = false.also { if (within(e)) line.performClick() }
-            private fun within(e: MotionEvent): Boolean {
+            override fun onDown(e: MotionEvent) = false.also { for (it in listOf(line, show)) it.isPressed = within(it, e) }
+            override fun onSingleTapUp(e: MotionEvent) = false.also { for (it in listOf(line, show)) if (within(it, e)) it.performClick() }
+            private fun within(line: View, e: MotionEvent): Boolean {
                 if (visibility != View.VISIBLE) return false
                 val at = IntArray(2).also(line::getLocationOnScreen)
                 return Rect(at[0], at[1], at[0] + line.width, at[1] + line.height).contains(e.rawX.toInt(), e.rawY.toInt())
@@ -182,7 +240,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         })
         list.setOnTouchListener { _, e ->
             taps.onTouchEvent(e)
-            if (e.actionMasked != MotionEvent.ACTION_DOWN) line.isPressed = false
+            if (e.actionMasked != MotionEvent.ACTION_DOWN) for (it in listOf(line, show)) it.isPressed = false
             false
         }
     }

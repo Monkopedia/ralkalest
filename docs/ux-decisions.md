@@ -44,13 +44,19 @@ press described: "Yes, that selector looks fine".
 "Ask Gemini" in the browser's menu does the same as the button: "should this also change to the AI you picked, like the
 button does?" was answered "Yes probably". The picker is also to be in settings; keeping the long press as well: "I guess".
 
-**No known AI app installed:** the button is off. Jason: "I think if none of the AI apps we know are installed, we should
-just disable the button".
+**No known AI app installed:** the button and the menu's line are hidden. Jason: "I think if none of the AI apps we know
+are installed, we should just disable the button", then of the menu "Can't we just hide the menu item?", and of the
+button "Hide, as if disabled".
 
-**Not asked:** The line in the menu is off then too, and says "No AI app installed". Settings still offer every app, and
-choosing one turns both on. While they're on and no app is chosen, the menu says "Choose an AI app". A note in the
-picker, which was in the drawing, says that this is only the app the button opens, and that the AI that can use the tabs
-is the one linked in Rouse Context.
+**Turning it off:** the browser's own "Show Gemini in the toolbar", under Appearance, is gone. A switch in "Your AI" takes
+its place. Jason: "You can disable it in current chrome and we want to support disabling", and of the two places in
+settings, "keep it separate but remove the other setting".
+
+**Not asked:** The switch says "Show in the toolbar". As in Chrome, it only takes the button out of the bar, and the menu's
+line stays. With no known AI app, the switch is off and can't be used. Settings still offer every app then, and choosing
+one brings the button and the line back. While they show and no app is chosen, the menu says "Choose an AI app". A note in
+the picker, which was in the drawing, says that this is only the app the button opens, and that the AI that can use the
+tabs is the one linked in Rouse Context.
 
 **Cost:** The list of known apps is kept by hand, so a new one is under "Another app" until it's added.
 

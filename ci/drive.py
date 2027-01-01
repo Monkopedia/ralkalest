@@ -178,17 +178,15 @@ if "links" in only:
     if not r["error"]: pull("links-home")
 if "app" in only:
     # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
-    # chooses. There's no AI app here, so they're off until settings choose another app.
+    # chooses. There's no AI app here, so they're hidden until settings choose another app.
     print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
     front = lambda: (sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"), time.sleep(4))
     front(); w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
     node = lambda text: next((n for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")) if text in n), "")
-    off = ui("No AI app installed"); n = node("No AI app installed"); shot("app-1-off"); rows.append(("assistant", "button is off without an AI app", "pass" if off and 'enabled="false"' in n else "FAIL", 0, n[:200]))
-    tap("No AI app installed"); time.sleep(3); rows.append(("assistant", "and does nothing", "pass" if ui("Customize and control") and not node("Which app should") else "FAIL", 0, ""))
-    tap("Customize and control"); time.sleep(2); ui("No AI app installed"); x = sh("cat /sdcard/u.xml"); shot("app-2-menu-off")
-    tap("No AI app installed"); time.sleep(3); ui("New tab"); y = sh("cat /sdcard/u.xml")
-    rows.append(("assistant", "menu is off too", "pass" if all("app_menu_list" in d and "No AI app installed" in d and "Ask Gemini" not in d for d in (x, y)) else "FAIL", 0, ""))
-    sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); tap("Settings"); time.sleep(4)
+    home = ui("Customize and control"); x = sh("cat /sdcard/u.xml"); shot("app-1-off"); rows.append(("assistant", "no button without an AI app", "pass" if home and "extra_button" not in x and "AI app" not in x and "Gemini" not in x else "FAIL", 0, str(home)))
+    tap("Customize and control"); time.sleep(2); ui("Find in page"); x = sh("cat /sdcard/u.xml"); shot("app-2-menu-off")
+    rows.append(("assistant", "nor a line in the menu", "pass" if "app_menu_list" in x and "Share" in x and "AI app" not in x and "Gemini" not in x else "FAIL", 0, ""))
+    sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); shot("app-2-menu-end"); tap("Settings"); time.sleep(4)
     tap("Assistant button"); time.sleep(3); shot("app-3-picker"); rows.append(("assistant", "settings offer every app", "pass" if ui("Which app should this button open?") else "FAIL", 0, ""))
     tap("Clock"); time.sleep(3); rows.append(("assistant", "settings show the choice", "pass" if ui("Opens Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(3)
     now = ui("Open Clock"); shot("app-4-chosen"); rows.append(("assistant", "button carries the app", "pass" if now and 'enabled="true"' in node("Open Clock") else "FAIL", 0, str(now)))
@@ -197,6 +195,17 @@ if "app" in only:
     rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Clock" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
     tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
     front()
+    # The switch in "Your AI", in place of the browser's own, takes the button out of the bar and leaves the menu's line.
+    settings = lambda: (front(), tap("Customize and control"), time.sleep(2), sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2), tap("Settings"), time.sleep(4))
+    settings(); ui("Show in the toolbar"); on = node("Show in the toolbar"); shot("app-6-switch-on")
+    tap("Show in the toolbar"); time.sleep(2); ui("Show in the toolbar"); x = sh("cat /sdcard/u.xml"); shot("app-7-switch-off"); sh("input keyevent BACK"); time.sleep(3)
+    gone = ui("Customize and control") and not node("Open Clock"); shot("app-8-bar-off"); rows.append(("assistant", "switch takes the button away", "pass" if on and gone else "FAIL", 0, on[:120]))
+    tap("Customize and control"); time.sleep(2); rows.append(("assistant", "menu keeps its line", "pass" if ui("Open Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(1)
+    settings(); sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); tap("Appearance"); time.sleep(3); ui("Theme"); x = sh("cat /sdcard/u.xml"); shot("app-9-appearance")
+    rows.append(("assistant", "the browser's own switch is gone", "pass" if "Theme" in x and "Homepage" in x and "Gemini" not in x else "FAIL", 0, ""))
+    sh("input keyevent BACK"); time.sleep(2); tap("Search settings"); time.sleep(2); sh("input text toolbar"); time.sleep(3); ui("Toolbar"); x = sh("cat /sdcard/u.xml"); shot("app-10-search")
+    rows.append(("assistant", "search doesn't find it", "pass" if "SettingsActivity" in state_line() and "Display navigation" in x and "Gemini" not in x else "FAIL", 0, ""))
+    settings(); tap("Show in the toolbar"); time.sleep(2); front(); back = ui("Open Clock"); shot("app-11-back"); rows.append(("assistant", "switch brings the button back", "pass" if back else "FAIL", 0, str(back)))
 if "settings" in only:
     # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
     print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)
