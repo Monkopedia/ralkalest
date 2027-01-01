@@ -21,7 +21,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 21 }
-      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext
+      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-test, path: "${{ runner.temp }}/out/*.apk", retention-days: 1, compression-level: 0, if-no-files-found: error }
   test:
@@ -64,7 +64,7 @@ jobs:
             done
             adb exec-out screencap -p > /tmp/r/release.png; adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL" | tail -20; exit $RC
           fi
-          adb install -g "$RUNNER_TEMP/in/test.apk" | tail -1; bash ci/size.sh $P
+          adb logcat -G 8M; adb install -g "$RUNNER_TEMP/in/test.apk" | tail -1; bash ci/settle.sh $P; bash ci/size.sh $P
           adb shell "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent $P
           python3 -m http.server 8000 -d ci/site >/dev/null 2>&1 & adb reverse tcp:8000 tcp:8000
           adb logcat -c; adb shell am start -W -n $P/org.chromium.chrome.browser.ChromeTabbedActivity | grep -E 'Status|Total'
@@ -74,6 +74,7 @@ jobs:
           [ "$SCRIPT" = offscreen ] && python3 -m pip install -q --break-system-packages websocket-client
           timeout 2700 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
           RC=$?  # the test script's; what follows only collects results
+          bash ci/settle.sh $P log > /tmp/r/windows.txt
           bash ci/size.sh $P
           adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|Ralkalest" | tail -120
           exit $RC
