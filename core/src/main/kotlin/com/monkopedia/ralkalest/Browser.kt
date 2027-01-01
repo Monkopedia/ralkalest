@@ -201,9 +201,12 @@ class Browser(
         put("format", "jpeg"); put("quality", 90); put("optimizeForSpeed", true)
     }?.str("data")
 
-    /** Selects Claude's tab, so it's the one showing when the browser comes forward. False if it isn't there (yet). */
+    /**
+     * Selects Claude's tab for the person, so it's the one showing when the browser comes forward. False if it isn't
+     * there (yet). A restored tab can't say whose it is until it has been shown, so here that's no reason to refuse.
+     */
     suspend fun showTab(): Boolean = withContext(Dispatchers.IO) {
-        look()?.let { http.request("/json/activate/${it.tabs.last().id}") } != null
+        look(unsure = true)?.let { http.request("/json/activate/${it.tabs.last().id}") } != null
     }
 
     /** Whether Claude's tab is the one the person is looking at, given that the browser shows a tab at all. */
@@ -212,7 +215,7 @@ class Browser(
         // Chromium lists the tab that was showing last first. But when Android rebuilds the window, it can make new
         // tab pages anew, and list them first without their being seen. So behind only those, the tab itself is asked.
         val ahead = pages().takeWhile { it.str("id") != mine }
-        ahead.isEmpty() || ahead.all { it.str("url")?.startsWith("chrome-native:") == true } && attach(mine).use { s ->
+        ahead.isEmpty() || ahead.all { it.str("url")?.startsWith("chrome-native:") == true } && attach(mine, ASK_MS).use { s ->
             // In a world of its own (with a name, or each time would leave another one behind), since the page can put anything it likes in its own document.visibilityState.
             val frame = s.tryCall("Page.getFrameTree", 2_000)?.obj("frameTree")?.obj("frame")?.str("id")
             val world = frame?.let { s.tryCall("Page.createIsolatedWorld", 2_000) { put("frameId", it); put("worldName", "ralkalest") } }?.str("executionContextId")?.toIntOrNull()
@@ -245,12 +248,15 @@ class Browser(
         }
     }
 
+    private class OtherProfile : IOException("that isn't a tab Claude can use")
+
     /** The one way to a page, so this is where Incognito tabs are kept out. The tab list doesn't say which they are, but the tab does. */
-    private suspend fun attach(id: String) = withContext(Dispatchers.IO) {
+    private suspend fun attach(id: String, waitMs: Long = 10_000) = withContext(Dispatchers.IO) {
         val s = CdpSession(connect(), "/devtools/page/$id")
         try {
-            val its = s.call("Target.getTargetInfo", 2_000).obj("targetInfo")?.str("browserContextId")
-            if (its == null || its != profile) throw CdpException("that isn't a tab Claude can use")
+            val its = s.call("Target.getTargetInfo", waitMs).obj("targetInfo")?.str("browserContextId")
+                ?: throw CdpException("the browser doesn't say which profile the tab is in")
+            if (its != profile) throw OtherProfile()
             s
         } catch (e: Throwable) {
             s.close()
@@ -270,22 +276,26 @@ class Browser(
      * Where Claude is now, or null if its tabs are gone. When Android rebuilds the window, Chromium restores
      * tabs under new, purely numeric ids, so the tab Claude opened is looked for once more by its address.
      * One that a link opened isn't: those close themselves, as sign-in windows do, and then a tab at the same
-     * address would be the person's. Then it's back to the tab it came from. An Incognito tab never counts.
+     * address would be the person's. Then it's back to the tab it came from.
+     * Only if there's a single one at that address, whatever is known about the others, and it's in Claude's profile.
+     * [unsure] also takes one that doesn't answer, as a restored tab doesn't before it's shown.
      */
-    private suspend fun look(): Place? {
+    private suspend fun look(unsure: Boolean = false): Place? {
         val was = place ?: return null
         val tabs = pages()
         for (i in was.tabs.indices.reversed()) {
             val tab = was.tabs[i]
             val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (tab.followed) null else
-                tabs.filter { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }
-                    .map { it.str("id")!! }.filter { usable(it) }.singleOrNull()
+                tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }
+                    ?.str("id")?.takeIf { ours(it) ?: unsure }
             if (id != null) return Place(was.tabs.take(i) + tab.copy(id = id), was.others)
         }
         return null
     }
 
-    private suspend fun usable(id: String) = try { attach(id).close(); true } catch (e: IOException) { false }
+    /** Whether a tab is in Claude's profile, or null if it doesn't say. */
+    private suspend fun ours(id: String): Boolean? =
+        try { attach(id, ASK_MS).close(); true } catch (e: OtherProfile) { false } catch (e: IOException) { null }
 
     /** The id of Claude's tab now. If the newest is gone, this goes back to the one before. */
     private suspend fun findTab(): String? {
@@ -379,8 +389,8 @@ class Browser(
         val mine = withContext(Dispatchers.IO) { findTab() }
         // Chromium lists the tab that was showing last first.
         val theirs = withContext(Dispatchers.IO) { pages().firstOrNull()?.str("id") }?.takeIf { it != mine }
-        if (theirs == null) return block()
-        offScreen.quietly { showTab() }
+        if (theirs == null || mine == null) return block()
+        offScreen.quietly { withContext(Dispatchers.IO) { http.request("/json/activate/$mine") } }
         try {
             return block()
         } finally {
@@ -468,6 +478,7 @@ class Browser(
         const val SETTLE_MS = 8_000L
         const val OPEN_MS = 3_000L
         const val FRAMES_MS = 2_000L
+        const val ASK_MS = 2_000L
         const val READ_CHARS = 40_000
 
         /** What Enter does: the page's own key handler first, and the form's submit if it had no objection. */

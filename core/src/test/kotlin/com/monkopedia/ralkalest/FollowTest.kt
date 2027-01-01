@@ -55,6 +55,9 @@ class FollowTest {
     /** Tabs listed under a number, as Android does for some: the real id by the number. */
     private val numbers = mutableMapOf<String, String>()
 
+    /** Numbers of tabs that take a connection but never answer, as restored ones don't before they're shown. */
+    private val silent = mutableSetOf<String>()
+
     /** Tabs the list leaves out, as it does with new ones for a moment. */
     private var hidden: (JsonObject) -> Boolean = { false }
 
@@ -62,6 +65,7 @@ class FollowTest {
     private fun claude(): Pipe {
         var real: Pipe? = null
         var input: InputStream? = null
+        var onClose = {}
         val output = object : OutputStream() {
             override fun write(b: Int) = write(byteArrayOf(b.toByte()))
             override fun write(b: ByteArray, off: Int, len: Int) {
@@ -76,6 +80,11 @@ class FollowTest {
                         if (number == null) t else JsonObject(t + ("id" to JsonPrimitive(number)))
                     }).toString().toByteArray()
                     input = ByteArrayInputStream("HTTP/1.1 200 OK\r\nContent-Length: ${list.size}\r\n\r\n".toByteArray() + list)
+                } else if (path.startsWith("/devtools/page/") && path.substringAfterLast('/') in silent) {
+                    val closed = java.util.concurrent.CountDownLatch(1)
+                    onClose = closed::countDown
+                    input = java.io.SequenceInputStream(ByteArrayInputStream("HTTP/1.1 101 Switching Protocols\r\n\r\n".toByteArray()),
+                        object : InputStream() { override fun read(): Int { closed.await(); return -1 } })
                 } else {
                     val id = path.substringAfterLast('/')
                     real = connect().also { input = it.input; it.output.write(request.replaceFirst("/$id ", "/${numbers[id] ?: id} ").toByteArray()) }
@@ -87,7 +96,7 @@ class FollowTest {
             override fun read() = input!!.read()
             override fun read(b: ByteArray, off: Int, len: Int) = input!!.read(b, off, len)
         }
-        return Pipe(lazy, output) { real?.close() }
+        return Pipe(lazy, output) { real?.close(); onClose() }
     }
 
     private fun list() = CdpHttp(::connect).json("/json/list").jsonArray.map { it.jsonObject }
@@ -283,11 +292,40 @@ class FollowTest {
         assertEquals(url + "links.html", list().single { it.str("id") == theirs }.str("url"))
     }
 
-    @Test fun `finds its first tab again next to an Incognito one at the same address`() = runBlocking<Unit> {
+    @Test fun `doesn't choose between a tab and an Incognito one at the same address`() = runBlocking<Unit> {
         browser.open(url + "links.html")
         close("links.html")
         numbers["8"] = personOpensIncognito("links.html")
+        // Its own, restored, or one of the person's.
         numbers["7"] = personOpens("links.html")
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertFalse(browser.showTab())
+    }
+
+    @Test fun `doesn't take the person's tab when its own is restored and doesn't answer yet`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        close("links.html")
+        numbers["7"] = personOpens("links.html")
+        silent += "7"
+        val theirs = personOpens("links.html")
+        numbers["8"] = theirs
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertFalse(browser.hasTab())
+        assertFalse(browser.showing())
+        assertFalse(browser.showTab())
+        assertContains(browser.open(url + "done.html"), "Page: Done page")
+        assertEquals(url + "links.html", list().single { it.str("id") == theirs }.str("url"))
+    }
+
+    @Test fun `shows its restored tab to the person although it doesn't answer yet`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        close("links.html")
+        numbers["7"] = personOpens("links.html")
+        silent += "7"
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertTrue(browser.showTab())
+        // Once it's been shown it answers.
+        silent.clear()
         assertContains(browser.read(0), "Page: Links page")
     }
 
