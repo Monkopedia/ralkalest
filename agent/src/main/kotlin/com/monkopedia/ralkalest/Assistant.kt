@@ -181,8 +181,9 @@ class Assistant(private val activity: Activity) {
             ours.tooltipText = ours.contentDescription
         }
         // The bar's colour follows the page and the theme.
-        val tint = if (coloured) null else theirs.imageTintList
-        if (ours.imageTintList != tint) ours.imageTintList = tint
+        // Chromium fades its own where Gemini can't be used, such as in Incognito. Ours works there, so it gets that colour at full strength.
+        val tint = if (coloured) null else theirs.imageTintList?.getColorForState(theirs.drawableState, theirs.imageTintList!!.defaultColor)?.or(0xff000000.toInt())
+        if (ours.imageTintList?.defaultColor != tint) ours.imageTintList = tint?.let(ColorStateList::valueOf)
     }
 
     private var coloured = false
@@ -394,6 +395,9 @@ internal class Sized(private val inner: Drawable, private val size: Int, private
         inner.draw(canvas)
     }
     override fun setTintList(tint: ColorStateList?) { if (tinted) inner.setTintList(tint) }
+    // Without the view's state, a list of colours gives the one for a view that's off.
+    override fun isStateful() = inner.isStateful
+    override fun onStateChange(state: IntArray) = inner.setState(state)
     override fun setAlpha(alpha: Int) { inner.alpha = alpha }
     override fun setColorFilter(filter: ColorFilter?) { if (tinted) inner.colorFilter = filter }
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT

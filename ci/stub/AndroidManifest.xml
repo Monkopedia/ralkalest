@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.anthropic.claude">
+  <!-- Stands in for an AI app in the tests. It does nothing, and has an icon with a one-colour version, as the real ones do. -->
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <application android:label="Test AI" android:icon="@drawable/icon" android:hasCode="false">
+    <activity android:name="android.app.Activity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>
