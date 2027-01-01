@@ -212,14 +212,22 @@ if "settings" in only:
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
-    tap("Customize and control"); time.sleep(2); up(); tap("Settings"); time.sleep(4); shot("settings-1")
+    enter = lambda: (tap("Customize and control"), time.sleep(2), up(), tap("Settings"), time.sleep(4))
+    def theme(night):
+        # Chromium itself can crash when this changes with settings open: unmodified Cromite did in 7 of 50 changes. Only that crash gets another go.
+        for _ in range(4):
+            sh("logcat -b crash -c"); sh("cmd uimode night " + night); time.sleep(8)
+            if "SettingsActivity" in state_line() or "MultiColumnSettings" not in sh("logcat -b crash -d"): return
+            print("Chromium's own crash in settings, once more", flush=True); sh("cmd uimode night " + {"yes": "no", "no": "yes"}[night])
+            sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(6); enter()
+    enter(); shot("settings-1")
     # Ours works before each frame, so a change made every time would keep it drawing for as long as it's open.
     sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}"))
     rows.append(("settings", "comes to rest", "pass" if drawn and int(drawn.group(1)) < 10 else "FAIL", 0, drawn.group(0) if drawn else "no count"))
     # Android keeps the window when it turns dark, and nothing of the light one may go on working in it.
-    sh("cmd uimode night yes"); time.sleep(8); sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}")); shot("settings-dark")
+    theme("yes"); sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}")); shot("settings-dark")
     rows.append(("settings", "comes to rest after turning dark", "pass" if drawn and int(drawn.group(1)) < 10 and "SettingsActivity" in state_line() else "FAIL", 0, drawn.group(0) if drawn else "no count"))
-    sh("cmd uimode night no"); time.sleep(6)
+    theme("no")
     row = ui("Assistant button"); below = ui("Search engine"); rows.append(("settings", "our group is on top", "pass" if row and below and row[1] < below[1] else "FAIL", 0, f"{row} {below}"))
     up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
     for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)
