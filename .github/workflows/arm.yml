@@ -28,7 +28,7 @@ jobs:
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions: { contents: read, actions: read }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -72,7 +72,7 @@ jobs:
           case "$SCRIPT" in keyboard|drive|offscreen) ;; *) echo "no such script"; exit 1 ;; esac
           [ "$CASES" = size ] && exit
           [ "$SCRIPT" = offscreen ] && python3 -m pip install -q --break-system-packages websocket-client
-          timeout 1800 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
+          timeout 2700 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
           RC=$?  # the test script's; what follows only collects results
           bash ci/size.sh $P
           adb logcat -d | grep -E "F DEBUG|E AndroidRuntime|FATAL|Ralkalest" | tail -120

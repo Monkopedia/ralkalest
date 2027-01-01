@@ -312,15 +312,30 @@ if "onboarding" in only:
         still = lambda f: sum(abs(a - b) < 12 for a, b in zip(f[::97], frames[0][::97])) > .95 * len(f[::97])
         return frames[next((i for i, f in enumerate(frames) if not still(f)), len(frames)):]
     def first(name):
-        """After the home screen come Android's splash, one colour with our icon in the middle, and then our own ground. Anything else is the browser."""
-        kinds = []
-        for f in leave(film(name, lambda: sh(launch))):
-            (low, much), (high, all) = plain(f, 260, 335), plain(f, 25, 50)
-            kinds.append("ours" if much > .8 and any(near(low, g) for g in ((0xdd, 0xe0, 0xe3), (0x17, 0x19, 0x1b))) else "splash" if much > .99 and all > .99 and near(low, high) else "other")
-        order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]; return order in (["splash", "ours"], ["ours"]), f"{len(kinds)} frames: {order}"
-    top = lambda: state_line().split("topResumedActivity")[-1]
-    press = lambda text: (tap(text), time.sleep(1.5))
+        """
+        After the home screen come Android's splash, one colour with our icon in the middle, and then the welcome, maybe with our plain
+        cover before it. Android may fade from one to the other, and then each point lies between what it was and what it becomes.
+        Anything else is the browser. It has a pink page open, or icons and words in its bar, which are in neither. This looks at the
+        part with the browser's bar and at most of the page, but not at our icon, words and button, which move a little in the fade.
+        """
+        frames = leave(film(name, lambda: sh(launch))); kinds = []
+        if not frames: return False, "nothing but the home screen"
+        points = [i for top, bottom in ((22, 125), (245, 320)) for i in range(top * 540, bottom * 540, 3) if i // 3 % 3 == 0]; end = frames[-1]; splash = None
+        def strays(f, *of):
+            """How much of a frame is neither like one of these, nor in between."""
+            return sum(any(not min(o[i + c] for o in of) - 14 <= f[i + c] <= max(o[i + c] for o in of) + 14 for c in range(3)) for i in points) / len(points)
+        for f in frames:
+            (low, much), (high, all) = plain(f, 260, 335), plain(f, 25, 50); flat = much > .99 and all > .99 and near(low, high)
+            if splash is None and flat: splash = f
+            kinds.append("welcome" if strays(f, end) < .003 else "splash" if splash and strays(f, splash) < .003 else
+                "cover" if flat and plain(f, 20, 400)[1] > .98 and any(near(low, g) for g in ((0xdd, 0xe0, 0xe3), (0x17, 0x19, 0x1b))) else
+                "fade" if splash and strays(f, splash, end) < .003 else "other")
+        order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]
+        # The last frame counts as the welcome because the next check finds it on the screen.
+        return "other" not in order and order[0] == "splash" and order.count("splash") == 1, f"{len(kinds)} frames: {order}"
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
+    # The state before this one may have left the screen off, and this takes longer than a phone keeps it on.
+    sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000"); time.sleep(2); say("the screen is on", "mWakefulness=Awake" in state_line(), state_line())
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night no")
     # Someone who had the browser before, with a page open, and then the update.
     sh("am force-stop " + P); sh("pm clear " + P); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(8)
