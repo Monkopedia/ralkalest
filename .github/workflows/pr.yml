@@ -20,4 +20,6 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 21 }
       - run: gradle --console=plain :core:test :repack:test :agent:dex
-      - run: python3 -m py_compile ci/*.py tools/*.py
+      - run: python3 -m py_compile ci/*.py tools/*.py && python3 tools/test_version_check.py
+      # phone.yml names the version itself, since a workflow with the signing key is only changed by hand.
+      - run: python3 tools/version_check.py same
