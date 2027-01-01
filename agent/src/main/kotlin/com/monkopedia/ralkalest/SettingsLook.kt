@@ -98,7 +98,10 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     /** The browser's bar has one height whatever the text size, and cuts off a large title. */
     private fun fit(bar: View, title: TextView) {
         val needed = title.paint.fontMetricsInt.run { bottom - top } + look.dp(8)
-        if (bar.layoutParams.height in 1 until needed) bar.layoutParams = bar.layoutParams.apply { height = needed }
+        if (bar.layoutParams.height !in 1 until needed) return
+        bar.layoutParams = bar.layoutParams.apply { height = needed }
+        // The bar centres its buttons in this height, and the title in the whole of it.
+        bar.minimumHeight = needed
     }
 
     private fun lists(root: View?, found: (ViewGroup) -> Unit) {
