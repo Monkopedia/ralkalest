@@ -20,8 +20,16 @@ def clear():
     if any("as your default browser" in x for x in t): tap("^CANCEL$","text")
     if "Got it" in t: tap("^Got it$","text")
 _sw=switcher; _tp=tp; _check=check
-def switcher(): clear(); return _sw()
-def tp(tab,id): clear(); return _tp(tab,id)
+def switcher():
+    clear(); r=_sw()
+    # After a start the message can come up just then, and takes the tap.
+    if any("needs you" in n["text"] and n["text"]!="Needs you" for n in nodes()) and find("^OK$","text",1): clear(); r=_sw()
+    return r
+def tp(tab,id):
+    clear(); time.sleep(1)
+    # Chromium's own hints point at its buttons. uiautomator doesn't list them, and the first tap anywhere only closes them.
+    if "PopupWindow:" in sh("dumpsys","window","windows"): print("a bubble"); sh("input","tap","360","700"); time.sleep(1)
+    return _tp(tab,id)
 def check(name,ok,info=''):
     _check(name,ok,info)
     if not ok: shot(f"FAIL-{len(res)}"); print("   on screen:",[n["text"] or n["content-desc"] for n in nodes() if n["text"] or n["content-desc"]][:14])

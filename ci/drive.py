@@ -10,8 +10,8 @@ DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")  # on this machine; another e
 rows = []
 def adb(*a, t=60):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
-def sh(c, t=60): return adb("shell", c, t=t)
-def raw(tool, client="one", **args):
+def sh(c, t=60): return re.sub("[⁨⁩]|&#829[67];", "", adb("shell", c, t=t))
+def direct(tool, client="one", **args):
     out = sh(f"content call --uri content://{P}.harness --extra client:s:{client} --method {tool} --arg {shlex.quote(json.dumps(args))}", t=70)
     m = re.search(r"Bundle\[\{(.*)\}\]", out, re.S)
     if not m: return {"text": out, "error": True, "ms": -1}
@@ -23,20 +23,20 @@ trail = []
 def opened(text): return [int(n) for n in re.findall(r"opened a new tab, tab (\d+):", text)]
 def call(tool, **args):
     """Like [raw], in the tab that the last call was in, or in the one it led to. your_turn also waits, and without a message it only does that."""
-    if tool not in PAGE or "tab" in args: return raw(tool, **args)
+    if tool not in PAGE or "tab" in args: return direct(tool, **args)
     if tool == "your_turn" and "message" in args:
         r = call("open", url=SITE) if not trail else None
-        r = raw("your_turn", tab=trail[-1], **args)
+        r = direct("your_turn", tab=trail[-1], **args)
         if r["error"]: return r
-        w = raw("wait_for_person", tab=trail[-1]); return {**w, "text": r["text"] + "\n" + w["text"]}
+        w = direct("wait_for_person", tab=trail[-1]); return {**w, "text": r["text"] + "\n" + w["text"]}
     if tool == "your_turn": tool = "wait_for_person"
-    if not trail and tool != "open": return raw(tool, tab=0, **args)
-    r = raw(tool, **({"tab": trail[-1]} if trail else {}), **args)
-    while trail and r["error"] and f"there's no tab {trail[-1]} on" in r["text"] and tool == "open": trail.pop(); r = raw(tool, **({"tab": trail[-1]} if trail else {}), **args)
+    if not trail and tool != "open": return direct(tool, tab=0, **args)
+    r = direct(tool, **({"tab": trail[-1]} if trail else {}), **args)
+    while trail and r["error"] and f"there's no tab {trail[-1]} on" in r["text"] and tool == "open": trail.pop(); r = direct(tool, **({"tab": trail[-1]} if trail else {}), **args)
     if tool == "open" and not r["error"]: n = int(re.match(r"Tab (\d+):", r["text"]).group(1)); n in trail or trail.append(n)
     if tool in ("click", "type"):
-        for n in opened(r["text"]): trail.append(n); time.sleep(1); r["text"] += "\n" + raw("read", tab=n)["text"]
-        if trail and f"Tab {trail[-1]} is gone now." in r["text"]: trail.pop(); r["text"] += "\n" + raw("read", tab=trail[-1])["text"]
+        for n in opened(r["text"]): trail.append(n); time.sleep(1); r["text"] += "\n" + direct("read", tab=n)["text"]
+        if trail and f"Tab {trail[-1]} is gone now." in r["text"]: trail.pop(); r["text"] += "\n" + direct("read", tab=trail[-1])["text"]
     return r
 def check(state, tool, want, refusal=None, **args):
     """[refusal]: an error that's as good as an answer here."""
@@ -131,7 +131,7 @@ def wait_and_give_back(says, named=False):
     th.join(); sh("cmd statusbar collapse"); return got
 def handed_back(state):
     """Every state starts with the tab handed back. If an earlier one left it with the person, that's a failure of its own, and this one goes on."""
-    held = lambda: re.search(r"(Tab \d+): waiting for the person", raw("tabs")["text"])
+    held = lambda: re.search(r"(Tab \d+): waiting for the person", direct("tabs")["text"])
     turn = held()
     if not turn: return
     sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); how = "on the notification"
@@ -147,12 +147,17 @@ def ui(text):
             if re.search(r'(?:text|content-desc)="[^"]*' + re.escape(text), n):
                 a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (a + c) // 2, (b + d) // 2
         time.sleep(1)
+def unbubble():
+    """Chromium's own hints point at its buttons. uiautomator doesn't list them, and the first tap anywhere only closes them."""
+    w = sh("dumpsys window windows")
+    if "PopupWindow:" in w and " needs you}" not in w: print("a bubble", flush=True); sh("input tap 360 400"); time.sleep(1)
 def tap(text):
+    if text == "Hand back": unbubble()
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
 only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you", "ids"]
-tools = raw("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
+tools = direct("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "wait_for_person" not in tools: sys.exit("no tools: " + tools[:300])
 print("sensors:", sh("dumpsys sensorservice | grep -c gravity"), flush=True)
 if "foreground" in only: handed_back("foreground"); battery("foreground"); shot("screen-foreground")
@@ -247,7 +252,9 @@ if "turn" in only:
     bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
     rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
     # The other way too, or everything after this fails for being the person's turn.
-    if not tap("Hand back"):
+    at = tap("Hand back"); time.sleep(2)
+    if at and ui("Show instructions"): at = tap("Hand back")
+    if not at:
         at = notice("Look at the note", "Give back to"); at and sh(f"input tap {at[0]} {at[1]}"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
     # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
@@ -824,31 +831,34 @@ if "ids" in only:
             time.sleep(.3)
         return "no answer"
     def new(name, client="one"):
-        r = raw("open", client, url=done(name)); m = re.match(r"Tab (\d+): Done page", r["text"]); return int(m.group(1)) if m and not r["error"] else print("open:", r) or 0
+        r = direct("open", client, url=done(name)); m = re.match(r"Tab (\d+): Done page", r["text"]); return int(m.group(1)) if m and not r["error"] else print("open:", r) or 0
     def listed():
         """number: (state, the line's rest, title, address), in the order they come in."""
-        return {int(n): (s, moved, title, url) for n, s, moved, title, url in re.findall(r"Tab (\d+): ([^,\n]*)(.*)\n  Title: (.*)\n  URL: (.*)", raw("tabs")["text"])}
+        return {int(n): (s, moved, title, url) for n, s, moved, title, url in re.findall(r"Tab (\d+): ([^,\n]*)(.*)\n  Title: (.*)\n  URL: (.*)", direct("tabs")["text"])}
     id_of = lambda name: (tabs_at("done.html?name=" + name) or ["0"])[0]
-    def refs(tab, name, client="one"): m = re.search(re.escape(name) + r"[^\n]*\[ref=(\d+)\]", raw("read", client, tab=tab)["text"]); return int(m.group(1)) if m else 0
-    posted = lambda: len(re.findall(r"NotificationRecord.*your_turn", sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")))
-    for n in listed(): raw("close", tab=n)
+    def refs(tab, name, client="one"): m = re.search(re.escape(name) + r"[^\n]*\[ref=(\d+)\]", direct("read", client, tab=tab)["text"]); return int(m.group(1)) if m else 0
+    def posted():
+        """The tabs there's a notification of ours for. Android can add one of its own to hold them together, without a tab's tag."""
+        said = sh(f"dumpsys notification --noredact | grep 'NotificationRecord(.*{P}'"); print("notifications:", said.strip()[:900], flush=True)
+        return sorted({int(n) for n in re.findall(r"tag=tab (\d+)", said)})
+    for n in listed(): direct("close", tab=n)
     sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); front(); view("done.html?name=person")
 
     a, b = new("ada"), new("bea")
     say("each open makes its own tab", a and b and a != b, (a, b)); got = listed(); say("and both are listed", {a, b} <= set(got) and got[a][3] == done("ada") and got[a][0] in ("working", "idle"), got)
-    say("without the person's tab", "person" not in raw("tabs")["text"]); say("ids aren't Android's", str(a) != id_of("ada"), (a, id_of("ada")))
-    r = raw("read", tab=a); say("read goes by the id", "Name was ada" in r["text"], r["text"]); r = raw("read", tab=b); say("also for the other", "Name was bea" in r["text"], r["text"])
-    r = raw("read"); say("without an id it's refused", r["error"] and "tab is missing" in r["text"], r["text"])
-    r = raw("open", tab=a, url=SITE + "links.html"); say("open loads in a tab it's given", f"Tab {a}: Links page" in r["text"], r["text"])
-    ref_a = refs(a, '"Blank link"'); r = raw("click", tab=b, ref=ref_a); say("a ref isn't good in another tab", r["error"] and "isn't from the page" in r["text"], r["text"])
-    r = raw("click", tab=a, ref=ref_a); c = (opened(r["text"]) or [0])[0]; say("a click tells of the tab it opened, and stays", c and f"Tab {a}: Links page" in r["text"], r["text"])
-    time.sleep(1); r = raw("read", tab=c); say("which can be read", "Name was blank" in r["text"], r["text"])
+    say("without the person's tab", "person" not in direct("tabs")["text"]); say("ids aren't Android's", str(a) != id_of("ada"), (a, id_of("ada")))
+    r = direct("read", tab=a); say("read goes by the id", "Name was ada" in r["text"], r["text"]); r = direct("read", tab=b); say("also for the other", "Name was bea" in r["text"], r["text"])
+    r = direct("read"); say("without an id it's refused", r["error"] and "tab is missing" in r["text"], r["text"])
+    r = direct("open", tab=a, url=SITE + "links.html"); say("open loads in a tab it's given", f"Tab {a}: Links page" in r["text"], r["text"])
+    ref_a = refs(a, '"Blank link"'); r = direct("click", tab=b, ref=ref_a); say("a ref isn't good in another tab", r["error"] and "isn't from the page" in r["text"], r["text"])
+    r = direct("click", tab=a, ref=ref_a); c = (opened(r["text"]) or [0])[0]; say("a click tells of the tab it opened, and stays", c and f"Tab {a}: Links page" in r["text"], r["text"])
+    time.sleep(1); r = direct("read", tab=c); say("which can be read", "Name was blank" in r["text"], r["text"])
     for what, tab in (("home screen", a), ("home screen, the other", b)):
-        sh("input keyevent HOME"); time.sleep(2); r = raw("screenshot", tab=tab); say("a picture of it from the " + what, re.search(r"image/jpeg \d{4,}", r["text"]), r["text"]); r["error"] or pull(f"ids-{tab}")
+        sh("input keyevent HOME"); time.sleep(2); r = direct("screenshot", tab=tab); say("a picture of it from the " + what, re.search(r"image/jpeg \d{4,}", r["text"]), r["text"]); r["error"] or pull(f"ids-{tab}")
 
     # The same answer for the person's tab, an Incognito tab, one they took back, one that's closed, and one that never was.
     # Theirs are opened last, so that no tab of the AI's has their Android id as its number.
-    gone = new("gone"); raw("close", tab=gone); front(); taken = new("taken"); said = shelf("take-back", id_of("taken")); say("the person takes a tab back", said == "true" and shelf("whose", id_of("taken")) == "PERSON", said)
+    gone = new("gone"); direct("close", tab=gone); front(); taken = new("taken"); said = shelf("take-back", id_of("taken")); say("the person takes a tab back", said == "true" and shelf("whose", id_of("taken")) == "PERSON", said)
     view("done.html?name=mine"); front(); tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
     lists = shelf("list"); secret = re.findall(r"(\d+)[fh]*=", (re.search(r"incognito\[(.*?)\]", lists) or [0, ""])[1]); say("setup: an Incognito tab", secret, lists)
     wrong = {}
@@ -856,13 +866,13 @@ if "ids" in only:
     for kind, n in [("theirs", id_of("mine")), ("incognito", secret[0] if secret else 0), ("taken", taken), ("closed", gone), ("never", 987654)]:
         n = int(n)
         for tool, args in (("read", {}), ("click", {"ref": 1}), ("type", {"ref": 1, "text": "x"}), ("screenshot", {}), ("close", {}), ("open", {"url": SITE}), ("your_turn", {"message": "x"}), ("wait_for_person", {})):
-            r = raw(tool, tab=n, **args)
+            r = direct(tool, tab=n, **args)
             if not r["error"] or r["text"] != NONE(n): wrong[kind, tool] = r["text"][:80]
-    say("the same answer for any tab that isn't the AI's", not wrong, wrong); text = raw("tabs")["text"]; say("and none of them listed", not re.search("name=mine|person|taken|gone|newtab|ncognito", text), text)
+    say("the same answer for any tab that isn't the AI's", not wrong, wrong); text = direct("tabs")["text"]; say("and none of them listed", not re.search("name=mine|person|taken|gone|newtab|ncognito", text), text)
     say("their tabs are as they were", all(tabs_at("done.html?name=" + x) for x in ("person", "mine", "taken")))
     # Taken back in the middle of things: a page that's busy, a call in it, and one that waits for that one.
     busy = new("busy"); field = refs(busy, '"Note"'); at = id_of("busy"); got = {}
-    first = threading.Thread(target=lambda: got.update(one=raw("type", tab=busy, ref=field, text="first"))); second = threading.Thread(target=lambda: got.update(two=raw("type", "two", tab=busy, ref=field, text="late")))
+    first = threading.Thread(target=lambda: got.update(one=direct("type", tab=busy, ref=field, text="first"))); second = threading.Thread(target=lambda: got.update(two=direct("type", "two", tab=busy, ref=field, text="late")))
     import websocket
     ws = websocket.create_connection(next(t["webSocketDebuggerUrl"] for t in pages() if t["id"] == at), suppress_origin=True, timeout=20)
     ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": "setTimeout(()=>{const t=Date.now();while(Date.now()-t<9000);},0)"}})); ws.recv()
@@ -871,44 +881,44 @@ if "ids" in only:
     say("a call that waits finds the tab taken", said == "true" and got["two"]["text"] == NONE(busy) and value in ("", "first"), f"{said} {value!r} {got}"); say("and one that's under way ends", got["one"]["text"] == NONE(busy), got["one"])
 
     # Two at the same address, and the person's own there as well.
-    view("links.html?same"); s1, s2 = (int((re.match(r"Tab (\d+)", raw("open", url=SITE + "links.html?same")["text"]) or [0, 0])[1]) for _ in range(2))
-    raw("type", tab=s1, ref=refs(s1, '"Form field"'), text="first"); raw("type", tab=s2, ref=refs(s2, '"Form field"'), text="second"); t1, t2 = raw("read", tab=s1)["text"], raw("read", tab=s2)["text"]
+    view("links.html?same"); s1, s2 = (int((re.match(r"Tab (\d+)", direct("open", url=SITE + "links.html?same")["text"]) or [0, 0])[1]) for _ in range(2))
+    direct("type", tab=s1, ref=refs(s1, '"Form field"'), text="first"); direct("type", tab=s2, ref=refs(s2, '"Form field"'), text="second"); t1, t2 = direct("read", tab=s1)["text"], direct("read", tab=s2)["text"]
     say("two tabs at one address stay apart", s1 != s2 and "first" in t1 and "second" not in t1 and "second" in t2 and "first" not in t2, (s1, s2)); before = tabs_at("links.html?same")
-    raw("close", tab=s1); r = raw("read", tab=s1); say("closing one leaves the others", r["text"] == NONE(s1) and "second" in raw("read", tab=s2)["text"] and len(before) == 3 and len(tabs_at("links.html?same")) == 2, (before, tabs_at("links.html?same"))); raw("close", tab=s2)
+    direct("close", tab=s1); r = direct("read", tab=s1); say("closing one leaves the others", r["text"] == NONE(s1) and "second" in direct("read", tab=s2)["text"] and len(before) == 3 and len(tabs_at("links.html?same")) == 2, (before, tabs_at("links.html?same"))); direct("close", tab=s2)
 
     # Two AIs at once, each with a connection of its own.
     out = {}
     def ai(name):
         mine = new(name, name); said = []
-        for i in range(4): r = raw("open", name, tab=mine, url=done(f"{name}{i}")); t = raw("read", name, tab=mine)["text"]; said.append(f"Name was {name}{i}" in t and not r["error"] or t[:200])
+        for i in range(4): r = direct("open", name, tab=mine, url=done(f"{name}{i}")); t = direct("read", name, tab=mine)["text"]; said.append(f"Name was {name}{i}" in t and not r["error"] or t[:200])
         out[name] = (mine, said)
     both = [threading.Thread(target=ai, args=(n,)) for n in ("uno", "dos")]; [t.start() for t in both]; [t.join() for t in both]
-    say("two AIs at once each get their own page", all(x is True for _, s in out.values() for x in s) and out["uno"][0] != out["dos"][0], out); [raw("close", tab=n) for n, _ in out.values()]
+    say("two AIs at once each get their own page", all(x is True for _, s in out.values() for x in s) and out["uno"][0] != out["dos"][0], out); [direct("close", tab=n) for n, _ in out.values()]
 
     # Two wait at once.
     sh("input keyevent HOME"); time.sleep(2); call("name", name="claude-ai")
-    r = raw("your_turn", tab=a, message="Pick a link"); say("handing over answers at once", not r["error"] and 0 <= r["ms"] < 5000 and f"Tab {a} is the person's now" in r["text"], (r["ms"], r["text"]))
-    r = raw("your_turn", tab=b, message="Write a note"); call("name"); say("and a second tab can wait too", not r["error"], r["text"]); got = listed(); say("both listed as waiting", got[a][0] == got[b][0] == "waiting for the person", got); say("two notifications", posted() == 2, posted())
-    r = raw("read", tab=a); say("a waiting tab is left alone", r["error"] and "the person's turn in tab" in r["text"], r["text"]); r = raw("close", tab=a); say("and can't be closed", r["error"] and tabs_at("links.html"), r["text"])
-    r = raw("read", tab=c); say("another goes on", "Name was blank" in r["text"], r["text"])
+    r = direct("your_turn", tab=a, message="Pick a link"); say("handing over answers at once", not r["error"] and 0 <= r["ms"] < 5000 and f"Tab {a} is the person's now" in r["text"], (r["ms"], r["text"]))
+    r = direct("your_turn", tab=b, message="Write a note"); call("name"); say("and a second tab can wait too", not r["error"], r["text"]); got = listed(); say("both listed as waiting", got[a][0] == got[b][0] == "waiting for the person", got); say("two notifications", (at_ := posted()) == sorted((a, b)), at_)
+    r = direct("read", tab=a); say("a waiting tab is left alone", r["error"] and "the person's turn in tab" in r["text"], r["text"]); r = direct("close", tab=a); say("and can't be closed", r["error"] and tabs_at("links.html"), r["text"])
+    r = direct("read", tab=c); say("another goes on", "Name was blank" in r["text"], r["text"])
     at = notice("Write a note", "Write a note"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(5); shot("ids-1-second"); say("a notification opens its own tab", ui("“Write a note”") and not ui("“Pick a link”") and shelf("seen", id_of("bea")) == "true", state_line())
-    r = raw("close", tab=b); tap("OK"); time.sleep(1); say("with its own bar", ui("Show instructions")); shot("ids-2-bar")
-    sh(f"input text x"); raw("tabs"); tap("Hand back"); time.sleep(2); got = listed(); say("handing one back leaves the other waiting", (got[a][0], got[b][0]) == ("waiting for the person", "handed back"), got); say("with its notification", posted() == 1, posted())
-    r = raw("wait_for_person", tab=b); say("waiting for one that's back answers at once", ": handed back\n" in r["text"] and r["ms"] < 3000, (r["ms"], r["text"]))
-    r = raw("wait_for_person", tab=a); say("and for the other up to 20 s", "waiting for the person" in r["text"] and 19000 < r["ms"] < 25000, (r["ms"], r["text"]))
+    r = direct("close", tab=b); tap("OK"); time.sleep(1); say("with its own bar", ui("Show instructions")); shot("ids-2-bar")
+    sh(f"input text x"); direct("tabs"); tap("Hand back"); time.sleep(2); got = listed(); say("handing one back leaves the other waiting", (got[a][0], got[b][0]) == ("waiting for the person", "handed back"), got); say("with its notification", (at_ := posted()) == [a], at_)
+    r = direct("wait_for_person", tab=b); say("waiting for one that's back answers at once", ": handed back\n" in r["text"] and r["ms"] < 3000, (r["ms"], r["text"]))
+    r = direct("wait_for_person", tab=a); say("and for the other up to 20 s", "waiting for the person" in r["text"] and 19000 < r["ms"] < 25000, (r["ms"], r["text"]))
     # All of it outlasts a restart, and so does the notification's button, with the app gone.
-    raw("your_turn", tab=c, message="Read this"); had = listed(); sh(f"input keyevent HOME"); time.sleep(1); shelf("die"); time.sleep(3)
+    direct("your_turn", tab=c, message="Read this"); had = listed(); sh(f"input keyevent HOME"); time.sleep(1); shelf("die"); time.sleep(3)
     at = notice("Read this", "Give back to"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(2); sh("cmd statusbar collapse"); front(); time.sleep(6); now = listed()
     say("after a restart every tab has its id", list(now) == list(had) and all(now[n][3] == had[n][3] for n in had), f"{had} {now}"); say("and its state", now and (now[a][0], now[b][0]) == ("waiting for the person", "handed back"), now); say("given back while the app was gone", at and now and now[c][0] == "handed back", now and now[c])
-    shelf("show", tabs_at("links.html")[0] if tabs_at("links.html") else 0); time.sleep(3); tap("Hand back without"); time.sleep(2); got = listed(); say("handed back without doing it", got[a][0] == "handed back without doing it", got[a]); raw("read", tab=a); say("still there once it's read", listed()[a][0] == "handed back without doing it")
-    say("no notification left", posted() == 0, posted())
+    shelf("show", tabs_at("links.html")[0] if tabs_at("links.html") else 0); time.sleep(3); tap("Hand back without"); time.sleep(2); got = listed(); say("handed back without doing it", got[a][0] == "handed back without doing it", got[a]); direct("read", tab=a); say("still there once it's read", listed()[a][0] == "handed back without doing it")
+    say("no notification left", (at_ := posted()) == [], at_)
 
     # Closing.
     view("done.html?name=moved"); said = shelf("move", id_of("moved")); got = listed(); m = next(iter(got), 0); say("a tab the person moves comes first", said == "true" and got[m][3] == done("moved") and "moved here by the person" in got[m][1], got)
-    r = raw("close", tab=m); say("which the AI can't close", r["error"] and "you didn't open" in r["text"] and tabs_at("done.html?name=moved"), r["text"]); view("done.html?name=person"); r = raw("read", tab=m); say("but use", "Name was moved" in r["text"], r["text"])
-    shelf("show", id_of("bea")); time.sleep(3); r = raw("close", tab=b); say("nor one they're looking at", r["error"] and "looking at tab" in r["text"] and id_of("bea") != "0", r["text"]); shot("ids-3-looking"); view("done.html?name=person")
-    r = raw("close", tab=b); say("once they've left it, it can", not r["error"] and id_of("bea") == "0", r["text"]); r = raw("close", tab=c); say("also one that a click opened", not r["error"] and c not in listed(), r["text"])
-    raw("close", tab=a); highest = max(a, b, c, m, busy); shelf("die"); time.sleep(3); front(); time.sleep(5); again = new("again"); say("an id is never used again", again > highest, (highest, again)); raw("close", tab=again)
+    r = direct("close", tab=m); say("which the AI can't close", r["error"] and "you didn't open" in r["text"] and tabs_at("done.html?name=moved"), r["text"]); view("done.html?name=person"); r = direct("read", tab=m); say("but use", "Name was moved" in r["text"], r["text"])
+    shelf("show", id_of("bea")); time.sleep(3); r = direct("close", tab=b); say("nor one they're looking at", r["error"] and "looking at tab" in r["text"] and id_of("bea") != "0", r["text"]); shot("ids-3-looking"); view("done.html?name=person")
+    r = direct("close", tab=b); say("once they've left it, it can", not r["error"] and id_of("bea") == "0", r["text"]); r = direct("close", tab=c); say("also one that a click opened", not r["error"] and c not in listed(), r["text"])
+    direct("close", tab=a); highest = max(a, b, c, m, busy); shelf("die"); time.sleep(3); front(); time.sleep(5); again = new("again"); say("an id is never used again", again > highest, (highest, again)); direct("close", tab=again)
     note(state, "no crash", not crashed(), crashed())
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")

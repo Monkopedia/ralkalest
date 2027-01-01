@@ -38,7 +38,7 @@ COLOUR={"Red":(200,0,0),"Green":(0,150,0),"Blue":(0,0,200)}
 open_(U+"One"); t={}
 for name,c in COLOUR.items():
     o=tool("open",url=V%"p.html?"+name); t[name]=made(o); time.sleep(1)
-    dev=next(re.match(r"\d+",i)[0] for i,u in lists().ai if u.endswith("?"+name)); js(dev,"document.body.innerHTML='';document.documentElement.style.background='rgb(%d,%d,%d)';document.body.style.background='transparent';1"%c); tool("read",tab=t[name]); time.sleep(4)
+    dev=next(re.match(r"\d+",i)[0] for i,u in lists().ai if u==name); js(dev,"document.body.innerHTML='';document.documentElement.style.background='rgb(%d,%d,%d)';document.body.style.background='transparent';1"%c); tool("read",tab=t[name]); time.sleep(4)
 check("setup: three tabs, each with its own number",None not in t.values() and len(set(t.values()))==3,t)
 switcher(); b("Your AI"); time.sleep(3); g=grid(); pic("many-ai")
 check("each card on Your AI has its own page's picture",all(any(k.endswith(x) and near(v,COLOUR[x]) for k,v in g.items()) for x in COLOUR),g); check("  none waits",n("Needs you")==0 and n("Your AI")==3,bar_())
