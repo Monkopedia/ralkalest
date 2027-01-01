@@ -846,17 +846,19 @@ if "ids" in only:
         sh("input keyevent HOME"); time.sleep(2); r = raw("screenshot", tab=tab); say("a picture of it from the " + what, re.search(r"image/jpeg \d{4,}", r["text"]), r["text"]); r["error"] or pull(f"ids-{tab}")
 
     # The same answer for the person's tab, an Incognito tab, one they took back, one that's closed, and one that never was.
-    front(); tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4); theirs = [id_of("person")] + [t["id"] for t in pages() if "newtab" in t["url"] or t["url"] == "about:blank"]
-    lists = shelf("list"); secret = re.findall(r"(\d+)[fh]*=", (re.search(r"incognito\[(.*?)\]", lists) or [0, ""])[1]); say("setup: an Incognito tab", secret, lists)
+    # Theirs are opened last, so that no tab of the AI's has their Android id as its number.
     gone = new("gone"); raw("close", tab=gone); front(); taken = new("taken"); said = shelf("take-back", id_of("taken")); say("the person takes a tab back", said == "true" and shelf("whose", id_of("taken")) == "PERSON", said)
+    view("done.html?name=mine"); front(); tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
+    lists = shelf("list"); secret = re.findall(r"(\d+)[fh]*=", (re.search(r"incognito\[(.*?)\]", lists) or [0, ""])[1]); say("setup: an Incognito tab", secret, lists)
     wrong = {}
-    for kind, n in [("theirs", id_of("person")), ("incognito", secret[0] if secret else 0), ("taken", taken), ("closed", gone), ("never", 987654)]:
+    say("setup: no tab of the AI's has one of those numbers", not {int(id_of("mine")), int(secret[0]) if secret else 0} & {*listed(), gone, taken}, (id_of("mine"), secret, list(listed())))
+    for kind, n in [("theirs", id_of("mine")), ("incognito", secret[0] if secret else 0), ("taken", taken), ("closed", gone), ("never", 987654)]:
         n = int(n)
         for tool, args in (("read", {}), ("click", {"ref": 1}), ("type", {"ref": 1, "text": "x"}), ("screenshot", {}), ("close", {}), ("open", {"url": SITE}), ("your_turn", {"message": "x"}), ("wait_for_person", {})):
             r = raw(tool, tab=n, **args)
             if not r["error"] or r["text"] != NONE(n): wrong[kind, tool] = r["text"][:80]
-    say("the same answer for any tab that isn't the AI's", not wrong, wrong); text = raw("tabs")["text"]; say("and none of them listed", not re.search("person|taken|gone|newtab|ncognito", text), text)
-    say("their tabs are as they were", tabs_at("done.html?name=person") and tabs_at("done.html?name=taken"))
+    say("the same answer for any tab that isn't the AI's", not wrong, wrong); text = raw("tabs")["text"]; say("and none of them listed", not re.search("name=mine|person|taken|gone|newtab|ncognito", text), text)
+    say("their tabs are as they were", all(tabs_at("done.html?name=" + x) for x in ("person", "mine", "taken")))
     # Taken back in the middle of things: a page that's busy, a call in it, and one that waits for that one.
     busy = new("busy"); field = refs(busy, '"Note"'); at = id_of("busy"); got = {}
     first = threading.Thread(target=lambda: got.update(one=raw("type", tab=busy, ref=field, text="first"))); second = threading.Thread(target=lambda: got.update(two=raw("type", "two", tab=busy, ref=field, text="late")))
