@@ -47,7 +47,10 @@ def check(name, ok, info=""):
 ALL = ["Page ai", "Page one", "Page three", "Page two"]
 for n in ("one", "ai", "two", "three"): open_url(n)
 before = pages(); check("pages load", set(ALL) <= set(before), before)
-switcher(); shot("grid"); got = cards(); check("grid shows every tab", got == ALL, got)
+switcher(); time.sleep(4); got = cards()
+if got != ALL:  # a card can be just out of sight
+    shot("grid-first"); sh("input", "swipe", "360", "500", "360", "1000", "300"); time.sleep(2); got = sorted({*got, *cards()})
+shot("grid"); check("grid shows every tab", got == ALL, got)
 tap("^Close Page two tab", "content-desc"); got = cards(); check("close a tab", got == [c for c in ALL if c != "Page two"], got)
 check("undo is offered", tap("^(Undo|UNDO)$")); got = cards(); check("undo brings it back", got == ALL, got); shot("undo")
 tap("^Close Page two tab", "content-desc"); time.sleep(15); now = pages()
@@ -66,6 +69,7 @@ check("close all Incognito tabs", closed and not find("Incognito tabs?$", "conte
 bad = crashes(); check("no crash or native error so far", not bad, bad[:5])
 # A fresh start: with asserts on, Chromium itself fails if Back is pressed in the grid after closing Incognito.
 sh("am", "force-stop", P); time.sleep(2); sh("am", "start", "-W", "-n", MAIN); time.sleep(12)
+tap("^Got it$")  # Chromium announcing its bottom bar, over whatever is there
 switcher(); tap("menu_button", "resource-id"); ok = tap("^Settings$"); t = texts(); check("settings open", ok and "Settings" in t, t[:8]); shot("settings")
 tap("Privacy and security"); t = texts(); check("a settings page opens", "Privacy Guide" in t, t[:5]); shot("privacy")
 bad = crashes(); check("no crash or native error", not bad, bad[:5]); check("still running", sh("pidof", P).strip())
