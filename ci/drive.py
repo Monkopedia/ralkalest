@@ -351,6 +351,12 @@ if "settings" in only:
     up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
     for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)
     again = ui("Assistant button"); rows.append(("settings", "and comes back to its place", "pass" if row and again == row else "FAIL", 0, str(again)))
+    # The browser's bar has one height whatever the text size. The title's height has to grow as much as its width does.
+    def title():
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*text="Settings"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/u.xml"))
+        a, b, c, d = map(int, n.groups()) if n else (0, 0, 1, 1); return c - a, d - b
+    normal = title(); sh("settings put system font_scale 2.0"); time.sleep(6); large = title(); shot("settings-large"); sh("settings put system font_scale 1.0"); time.sleep(6)
+    rows.append(("settings", "a large title isn't cut off", "pass" if large[0] > normal[0] * 1.2 and large[1] / normal[1] > large[0] / normal[0] * .9 else "FAIL", 0, f"{normal} {large}"))
     tap("Assistant button"); time.sleep(3); rows.append(("settings", "opens the picker", "pass" if ui("Which app should this button open?") else "FAIL", 0, "")); shot("settings-3")
     sh("input keyevent BACK"); time.sleep(1); tap("Privacy and security"); time.sleep(3); shot("settings-4"); rows.append(("settings", "the browser's own still open", "pass" if ui("Delete browsing data") or ui("Clear browsing data") else "FAIL", 0, ""))
     for _ in range(2): sh("input keyevent BACK"); time.sleep(1)
