@@ -88,6 +88,8 @@ class Harness : ContentProvider() {
         try {
             when (method) {
                 "unbind" -> link?.let { it.output.close(); it.input.close(); context.unbindService(it.connection); link = null }
+                // Makes the onboarding go wrong from now on, in later processes too.
+                "fault" -> { faults(context).edit().putString("fault", arg).commit(); OnboardingActivity.fault = arg }
                 "tools" -> out.putString("result", link(context).request("tools/list", JsonObject(emptyMap())).toString())
                 else -> {
                     val reply = link(context).request("tools/call", buildJsonObject {
@@ -116,7 +118,9 @@ class Harness : ContentProvider() {
     override fun openFile(uri: android.net.Uri, mode: String): ParcelFileDescriptor =
         ParcelFileDescriptor.open(File(requireNotNull(context).cacheDir, "shot.jpg"), ParcelFileDescriptor.MODE_READ_ONLY)
 
-    override fun onCreate() = true
+    /** Before the app's first window. */
+    override fun onCreate(): Boolean { OnboardingActivity.fault = context?.let { faults(it).getString("fault", null) }; return true }
+    private fun faults(context: Context) = context.getSharedPreferences("harness", Context.MODE_PRIVATE)
     override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
     override fun getType(uri: android.net.Uri): String? = null
     override fun insert(uri: android.net.Uri, values: ContentValues?) = null

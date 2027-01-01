@@ -61,3 +61,17 @@ data class Onboarding(
         }
     }
 }
+
+/**
+ * Starts of the onboarding in a row that never showed anything, [missed], and when the last one was, [at]. The browser
+ * opens without it after such a start. One can be bad luck, such as Android stopping the app, so it's tried again a day
+ * later. After three, only an update of the app is a reason to.
+ */
+data class Tries(val missed: Int, val at: Long) {
+    fun due(now: Long, updated: Long) = missed == 0 || updated > at || (missed < 3 && now - at !in 0 until DAY)
+
+    /** It counts as missed until it shows. */
+    fun next(now: Long, updated: Long) = Tries(if (updated > at) 1 else missed + 1, now)
+
+    private companion object { const val DAY = 24 * 60 * 60 * 1000L }
+}

@@ -37,8 +37,9 @@ phone build. So that part is Jason's question and the agent's announcement, not 
 **Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end.
 
 - It comes up at a start from the home screen, before anything of the browser shows, until someone gets to the end of it.
-- A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for the next normal start, also if
-  it was already open. Someone who taps a link wants that page, and not two questions first.
+- If the onboarding can't be shown, the person gets the browser without it, and no message. It's tried again at a start a day
+  later, three times at most, and after an update of the app. After a crash that takes the whole app along, they have to open it
+  once more.
 - "Just show it in Ralkalest" sends no notification. A coral dot sits on the tabs button while a tab waits. The same goes for
   someone who turned Android's question down.
 - The AI's tools work meanwhile. It hears that the person doesn't get a notification, so that it can tell them itself.
@@ -47,9 +48,15 @@ phone build. So that part is Jason's question and the agent's announcement, not 
 the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as
 the phone tilts is a separate step.
 
-**Not asked:** With two questions, the welcome says "Two questions first". Someone who stops halfway comes back to the same
-question, with their own answers. "Get Rouse Context" opens its latest release on GitHub. Turning notifications on in
-Android's settings after refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle.
+**Asked, and not yet answered:** A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for
+the next normal start, also if it was already open. It's built that way because someone who taps a link wants that page, and not
+two questions first. Two more wait for an answer: someone who stops halfway comes back to the same question, with their own answers,
+and "Get Rouse Context" opens its latest release on GitHub.
+
+**Not asked:** With two questions, the welcome says "Two questions first". Turning notifications on in Android's settings after
+refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle. Chromium asks by itself to
+be the default browser, from the third start from the home screen on. It starts counting again when the onboarding comes up, so
+that question comes later than it did, and not on top of ours.
 
 **Cost:** With "Just show it in Ralkalest" the AI's message only shows in the browser, so the person doesn't hear of it while
 they're elsewhere.

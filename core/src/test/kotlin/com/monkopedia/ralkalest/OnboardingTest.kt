@@ -50,4 +50,23 @@ class OnboardingTest {
         assertEquals(Onboarding(), Onboarding.at(null, null, null))
         assertEquals(Step.WELCOME, Onboarding.at("GONE false false", null, null).step)
     }
+
+    @Test
+    fun `a start that showed nothing is tried again a day later, three times, and after an update`() {
+        val hour = 60 * 60 * 1000L
+        var tries = Tries(0, 0)
+        var now = 1000 * hour
+        assertEquals(true, tries.due(now, hour))
+        repeat(2) {
+            tries = tries.next(now, hour)
+            assertEquals(false, tries.due(now, hour))
+            assertEquals(false, tries.due(now + 23 * hour, hour))
+            now += 24 * hour
+            assertEquals(true, tries.due(now, hour))
+        }
+        tries = tries.next(now, hour)
+        assertEquals(false, tries.due(now + 1000 * hour, hour))
+        assertEquals(true, tries.due(now + 2 * hour, now + hour))
+        assertEquals(Tries(1, now + 2 * hour), tries.next(now + 2 * hour, now + hour))
+    }
 }

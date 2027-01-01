@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
@@ -23,6 +24,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -49,6 +51,11 @@ internal class Answers(context: Context) {
     val complete: Boolean get() = kept.getBoolean("onboarded", false)
 
     fun done() = kept.edit().putBoolean("onboarded", true).remove("onboarding").apply()
+
+    /** On disk at once, or a crash right after would lose it. */
+    var tries: Tries
+        get() = Tries(kept.getInt("missed", 0), kept.getLong("tried", 0))
+        set(it) { kept.edit().putInt("missed", it.missed).putLong("tried", it.at).commit() }
 }
 
 /**
@@ -68,8 +75,13 @@ class OnboardingActivity : Activity() {
         setTheme(android.R.style.Theme_DeviceDefault_NoActionBar)
         super.onCreate(state)
         answers = Answers(this)
+        safely(::create)
+    }
+
+    private fun create() {
         now = answers.at
-        root = FrameLayout(this)
+        if (fault == "create") error("a fault for the tests")
+        root = Root()
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         // The ground goes on beside the camera when the phone is on its side.
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
@@ -83,13 +95,52 @@ class OnboardingActivity : Activity() {
         }
         setContentView(root)
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { back() }
+        root.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                root.viewTreeObserver.removeOnPreDrawListener(this)
+                // Once this frame is drawn. If that goes wrong, it still counts as missed.
+                root.post { drawn = true; shown() }
+                return true
+            }
+        })
         paint()
+    }
+
+    private var drawn = false
+    private fun shown() { if (drawn && !failed) answers.tries = Tries(0, 0) }
+
+    /** The browser makes its window anew when the phone turns dark, and then asks for this again, though it's already there. */
+    override fun onNewIntent(new: Intent) { super.onNewIntent(new); shown() }
+
+    /** Whatever goes wrong in here, the person gets the browser, and not a crash at every start. */
+    private fun safely(run: () -> Unit) {
+        if (failed) return
+        try {
+            run()
+        } catch (e: Exception) {
+            Log.e(Agent.TAG, "the browser without the onboarding", e)
+            failed = true
+            Companion.failed = true
+            answers.tries = answers.tries.let { if (it.missed > 0) it else it.next(System.currentTimeMillis(), 0) }
+            finish()
+        }
+    }
+    private var failed = false // this one
+
+    private inner class Root : FrameLayout(this) {
+        override fun onMeasure(width: Int, height: Int) {
+            setMeasuredDimension(MeasureSpec.getSize(width), MeasureSpec.getSize(height))
+            safely { super.onMeasure(width, height) }
+        }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = safely { super.onLayout(changed, l, t, r, b) }
+        override fun draw(canvas: Canvas) = safely { super.draw(canvas) }
+        override fun dispatchDraw(canvas: Canvas) = safely { if (fault == "draw") error("a fault for the tests"); super.dispatchDraw(canvas) }
     }
 
     /** Turning, dark and light: the manifest says that we deal with these ourselves. */
     override fun onConfigurationChanged(new: Configuration) {
         super.onConfigurationChanged(new)
-        paint()
+        safely(::paint)
     }
 
     private fun paint() {
@@ -104,7 +155,7 @@ class OnboardingActivity : Activity() {
         show()
     }
 
-    private fun go(to: Onboarding) {
+    private fun go(to: Onboarding) = safely {
         now = to
         answers.at = to
         show()
@@ -119,20 +170,20 @@ class OnboardingActivity : Activity() {
 
     @Deprecated("Deprecated in Java") override fun onBackPressed() = back()
 
-    override fun onStart() { super.onStart(); showing = true }
-    override fun onStop() { super.onStop(); showing = false }
+    override fun onStart() { super.onStart(); started++; if (fault == "crash") error("a fault for the tests") }
+    override fun onStop() { super.onStop(); started-- }
 
     override fun onResume() {
         super.onResume()
         // They may have been in Android's settings, or have installed the app that was missing.
-        if (now.step == Step.DENIED && allowed()) go(now.copy(tell = Tell.NOTIFY).next()) else if (now.step == Step.CONNECT) show()
+        if (now.step == Step.DENIED && allowed()) go(now.copy(tell = Tell.NOTIFY).next()) else if (now.step == Step.CONNECT) safely(::show)
     }
 
     // ---- what it does ----
 
     private fun allowed() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
-    private fun told() {
+    private fun told() = safely {
         when {
             now.tell != Tell.NOTIFY || allowed() -> next()
             Build.VERSION.SDK_INT >= 33 -> requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK)
@@ -148,22 +199,22 @@ class OnboardingActivity : Activity() {
 
     private fun rouse() = packageManager.getLaunchIntentForPackage(ROUSE)
 
-    private fun connect() {
-        val app = rouse() ?: return show()
+    private fun connect() = safely {
+        val app = rouse() ?: return@safely show()
         now = now.copy(later = false)
         next()
         startActivity(app)
     }
 
     /** In another browser if there is one. This one can't open a page before we're done here. */
-    private fun get() {
+    private fun get() = safely {
         val page = Intent(Intent.ACTION_VIEW, Uri.parse(ROUSE_PAGE)).addCategory(Intent.CATEGORY_BROWSABLE)
         val theirs = packageManager.resolveActivity(page, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
         val other = if (theirs != null && theirs != packageName) page else
             packageManager.queryIntentActivities(page, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }
                 .firstOrNull { it != packageName }?.let { Intent(page).setPackage(it) }
         try {
-            if (other != null) return startActivity(other)
+            if (other != null) return@safely startActivity(other)
         } catch (e: ActivityNotFoundException) {
             Log.w(Agent.TAG, "no other browser after all", e)
         }
@@ -171,9 +222,9 @@ class OnboardingActivity : Activity() {
         leave(page.data)
     }
 
-    private fun default() {
+    private fun default() = safely {
         val roles = getSystemService(RoleManager::class.java)
-        if (!roles.isRoleAvailable(RoleManager.ROLE_BROWSER) || roles.isRoleHeld(RoleManager.ROLE_BROWSER)) return leave()
+        if (!roles.isRoleAvailable(RoleManager.ROLE_BROWSER) || roles.isRoleHeld(RoleManager.ROLE_BROWSER)) return@safely leave()
         @Suppress("DEPRECATION")
         startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER), ROLE)
     }
@@ -399,9 +450,16 @@ class OnboardingActivity : Activity() {
     }
 
     companion object {
-        /** Whether it lies over the browser. */
-        @Volatile var showing = false
+        /** Whether it lies over the browser. Android can start a new one before it stops the old. */
+        val showing get() = started > 0
+        @Volatile private var started = 0
+
+        /** Whether it went wrong in this process. */
+        var failed = false
             private set
+
+        /** What should go wrong. Only the harness sets it, which only test builds have. */
+        var fault: String? = null
 
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT

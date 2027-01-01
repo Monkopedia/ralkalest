@@ -20,21 +20,22 @@ internal class Waiting(private val activity: Activity, private val turn: Turn) :
     private val answers = Answers(activity)
     private var button: View? = null
     private var dot: Drawable? = null
+    private var said: CharSequence? = null
 
-    /** Ends with the window. */
     fun start() = activity.window.decorView.viewTreeObserver.addOnPreDrawListener(this)
+
+    /** With the activity. Android can keep the window for the next one. */
+    fun stop() {
+        activity.window.decorView.viewTreeObserver.removeOnPreDrawListener(this)
+        mark(null)
+    }
 
     /** A turn began or ended, and nothing else may be drawing. */
     fun refresh() = activity.window.decorView.invalidate()
 
     override fun onPreDraw(): Boolean {
         val now = if (turn.asked != null && answers.tell == Tell.SHOW) shown(activity.window.decorView) else null
-        if (now !== button) {
-            dot?.let { button?.overlay?.remove(it) }
-            if (Build.VERSION.SDK_INT >= 30) { button?.stateDescription = null; now?.stateDescription = "One tab is waiting for you" }
-            dot = now?.let { Dot(Look(activity)).also(it.overlay::add) }
-            button = now
-        }
+        if (now !== button) mark(now)
         // Its bounds are the button's, which can change. The button isn't drawn again by itself.
         val dot = dot
         if (now != null && dot != null && (dot.bounds.width() != now.width || dot.bounds.height() != now.height)) {
@@ -43,6 +44,17 @@ internal class Waiting(private val activity: Activity, private val turn: Turn) :
             dot.invalidateSelf()
         }
         return true
+    }
+
+    private fun mark(now: View?) {
+        dot?.let { button?.overlay?.remove(it) }
+        if (Build.VERSION.SDK_INT >= 30) {
+            button?.stateDescription = said
+            said = now?.stateDescription
+            now?.stateDescription = "One tab is waiting for you"
+        }
+        dot = now?.let { Dot(Look(activity)).also(it.overlay::add) }
+        button = now
     }
 
     /** The button that can be seen. With its bar at the bottom, the browser has a hidden one at the top as well. */

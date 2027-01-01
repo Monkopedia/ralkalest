@@ -176,6 +176,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
         bars -= this
         hide()
         assistant.stop()
+        waiting.stop()
         scope.cancel()
     }
     override fun onActivityCreated(a: Activity, state: Bundle?) = Unit

@@ -53,6 +53,10 @@ home screen. Cromite's own first run would come after it, without `--disable-fre
 Chromium asks to be the default browser from the third start from the home screen on, and that came on top of ours. So its
 count, `Chrome.DefaultBrowserPromo.SessionCount`, goes back to 0 each time ours comes up.
 
+**If ours goes wrong** the browser opens without it. Each try is noted on disk before it starts (`Tries`) and crossed out once the first
+frame is drawn. What's thrown while it's made, drawn or used is caught and closes it, and the cover comes off. The cover also comes off when
+nothing has come up after three seconds. A test build's harness can cause each of these, with its `fault` method.
+
 ## Testing
 
 GitHub's free x86_64 runners with KVM, and a Google APIs image that translates arm64. If translation can't run Chromium, the fallback is the same repackaging and dex on an x86_64 Chromium build.

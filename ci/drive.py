@@ -356,6 +356,8 @@ if "onboarding" in only:
     say("nor in the dark, on a new phone", *first("first-start-dark")); shot("onboarding-1-dark"); sh("cmd uimode night no"); time.sleep(4)
     sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", P not in top(), top()); start()
     say("starts with a welcome", ui("Get started") and ui("A browser you and your AI share.")); shot("onboarding-1-light")
+    # An assistant can start the app while it's in front. A new one comes up before the old one is gone, and the tools have to know that.
+    start(); start(); say("another start keeps it in front", "Onboarding" in top(), top()); check("onboarding", "open", "Test page", url=SITE); check("onboarding", "screenshot", r"image/jpeg \d{4,}")
     sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=link -p {P}"); time.sleep(4); check("onboarding", "open", "Test page", url=SITE); shot("onboarding-1-link")
     say("a link opens meanwhile", "Onboarding" not in top() and P in top() and ui("Customize and control"), top()); sh("input keyevent HOME"); time.sleep(1); start(); say("and it comes back at the next start", ui("Get started"))
     press("Get started"); say("asks what it's for", ui("What will you use Ralkalest for?")); shot("onboarding-2-none")
@@ -428,6 +430,24 @@ if "onboarding" in only:
     tab = next(t["id"] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:9222/json/activate/{tab}", timeout=10)
     time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
+if "onboarding" in only:
+    # When it goes wrong, the person still gets the browser: as it's made, as it's drawn, by a crash, or when Android drops the start.
+    def browser():
+        """Whether the browser is in front and can be seen. Our cover has the one colour all over."""
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; pixels = raw[len(raw) - w * h * 4:]
+        ground = sum(near(pixels[n:n + 3], (0xdd, 0xe0, 0xe3)) for n in range(0, len(pixels), 4 * 997)) / (len(pixels) / 4 / 997)
+        return "Onboarding" not in top() and P in top() and ground < .5, f"{ground:.2f} of it is our ground, {top()}"
+    for fault in ("create", "draw", "crash", "drop"):
+        sh("am force-stop " + P); sh("pm clear " + P); sh(f"content call --uri content://{P}.harness --method fault --arg {fault}"); sh("logcat -b crash -c"); ends = []
+        for n in range(3):
+            # The first two in the same process, if it's still there, and the last in a new one.
+            if n == 2: sh("am force-stop " + P)
+            sh("input keyevent HOME"); time.sleep(2); start(); time.sleep(3); ends.append(browser())
+            if n == 0: shot("fault-" + fault)
+        # A crash that can't be caught takes the browser along, once. The starts after it have to work.
+        say(f"starts end in the browser: {fault}", all(e[0] for e in ends[fault == "crash":]), ends)
+        crashes = sh("logcat -b crash -d").count("FATAL EXCEPTION"); say(f"crashes: {fault}", crashes == (1 if fault == "crash" else 0), crashes)
+        check("onboarding", "open", "Test page", url=SITE)
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)
