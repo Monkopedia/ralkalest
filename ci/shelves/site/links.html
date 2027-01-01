@@ -1,0 +1,8 @@
+<!doctype html><meta name=viewport content="width=device-width"><title>Links page</title><style>body{font:22px sans-serif}a,button{display:block;margin:24px;font-size:22px}</style>
+<h1>Links</h1><a id=blank href="done.html?name=blank" target=_blank>Blank link</a><a id=named href="done.html?name=named" target=w2 rel=opener>Named link</a>
+<button id=js onclick="this.textContent='opened '+!!window.open('done.html?name=js')">Script opens</button><button onclick="window.open('closer.html')">Opens a closer</button>
+<form action="done.html" target=_blank><input name=name aria-label="Form field"></form>
+<canvas id=c width=300 height=120></canvas><div style="height:120px;background:linear-gradient(90deg,red,blue)"></div><p id=s>state</p>
+<script>const x=c.getContext('2d');x.fillStyle='green';x.fillRect(10,10,200,80);x.fillStyle='white';x.font='30px sans-serif';x.fillText('canvas',30,60);
+let n=0;for(const e of['beforeprint','afterprint','resize'])addEventListener(e,()=>{s.textContent+=' '+e})</script>
+<style>@media print{h1{color:red}}</style><p style="margin-top:1200px">bottom</p>

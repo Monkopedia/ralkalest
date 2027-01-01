@@ -1,0 +1,26 @@
+import os,sys; HERE=os.path.dirname(os.path.abspath(sys.argv[0])); exec(open(HERE+"/head.py").read())
+for n in ("One","Two"): open_(U+n)
+ids={n:do("open",url=U+n) for n in ("Alpha","Beta","Gamma")}; time.sleep(3)
+a,c,g=ids["Alpha"],ids["Beta"],ids["Gamma"]; one=idof("One",lists().yours); two=idof("Two",lists().yours)
+check("whose: AI, person, none",(do("whose",a),do("whose",one),do("whose",999))==("AI","PERSON","null"))
+check("mine: only the AI's",do("mine")==f"[{a}, {c}, {g}]")
+js(a,"mark=42;f.value='typed';scrollTo(0,300);1")
+# turn while person is on own tab
+check("turn -> Needs you",do("turn",a,"Please sign in")=="true" and where("Alpha")=="needs",lists().raw); check("whose: waiting",do("whose",a)=="WAITING"); check("message kept",do("message",a)=="Please sign in")
+check("person's tabs refuse a turn",do("turn",one,"x")=="false" and do("back",one)=="false" and do("close",one)=="false" and do("draw",one)=="false" and do("show",one)=="false")
+switcher(); check("bar counts",bar_()=={"Yours":"3","Needs you":"1","Your AI":"2"},bar_()); check("opens on Yours",chosen()==["Yours"],chosen()); check("Yours shows only the person's",cards_()==["One","Two"],cards_())
+b("Needs you"); shot("m-needs"); check("Needs you shows the waiting one",cards_()==["Alpha"] and chosen()==["Needs you"],(cards_(),chosen()))
+b("Your AI"); shot("m-ai"); check("Your AI shows the rest",cards_()==["Beta","Gamma"],cards_())
+b("Needs you"); tap("^Page Alpha","content-desc"); time.sleep(2); check("tap opens it in the window",where("Alpha")=="yours" and "opened "+a in events(),events()); check("still waiting",do("whose",a)=="WAITING")
+check("page as it was",js(a,"mark+f.value+(scrollY>250)+document.visibilityState")=="42typedtruevisible",js(a,"mark+f.value+scrollY"))
+check("hand back",do("back",a)=="true"); time.sleep(3); shot("m-handed"); check("hand-back opens Your AI, tab there",where("Alpha")=="ai" and chosen()==["Your AI"] and "Alpha" in cards_(),(where("Alpha"),chosen(),cards_())); check("page as it was",js(a,"mark+f.value")=="42typed")
+# look at a working tab, then leave
+tap("^Page Beta","content-desc"); time.sleep(2); check("working tab opens",where("Beta")=="yours" and do("whose",c)=="AI"); switcher(); time.sleep(2); check("leaves by the tabs button: home",where("Beta")=="ai",lists().raw)
+# turn while looking; then leave, then back without person
+b("Your AI"); tap("^Page Beta","content-desc"); time.sleep(2); do("turn",c,"Look"); check("turn while looking: stays, opened",where("Beta")=="yours" and "opened "+c in events()); switcher(); time.sleep(2); check("left in the turn: Needs you",where("Beta")=="needs",lists().raw); do("end",c); check("turn ends without the person: Your AI, screen stays",where("Beta")=="ai" and chosen()!=[],chosen())
+# dialog
+b("Yours"); tap("^Page One","content-desc"); time.sleep(2); check("assistant asks on the person's tab",do("assistant",url="Claude")=="true"); time.sleep(1); shot("m-dialog"); print([n["text"] for n in nodes() if n["text"]])
+tap("^Move it","text"); time.sleep(2); print(events()[-3:]); check("moved: the AI's",do("whose",one)=="AI" and "app" in events(),(do("whose",one),lists().raw)); check("stays while looked at",where("One")=="yours"); switcher(); time.sleep(2); check("then home",where("One")=="ai")
+b("Yours"); tap("^Page Two","content-desc"); time.sleep(2); n=len([e for e in events() if e=="app"]); do("assistant",url="Claude"); time.sleep(1); tap("^(Just|Only|Open|No)","text"); time.sleep(1); check("dialog, only open: stays the person's",do("whose",two)=="PERSON" and len([e for e in events() if e=="app"])==n+1)
+b0=do("show",c); time.sleep(2); check("assistant on the AI's tab opens the app at once",do("assistant",url="Claude")=="false" and len([e for e in events() if e=="app"])==n+2)
+done()

@@ -1,0 +1,8 @@
+<!doctype html><meta name=viewport content="width=device-width"><title>Lazy page</title><style>body{font:18px sans-serif}li{height:40px}</style>
+<h1>Rows that wait to be drawn</h1><p id=f>frames 0</p><ul id=l></ul>
+<script>
+// Like a long list in a web app: a row gets its text only once the browser says it's in view, and that needs a frame.
+let n=0;requestAnimationFrame(function t(){n++;f.textContent='frames '+(n>9?'many':n);requestAnimationFrame(t)});
+const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.textContent='Row '+e.target.dataset.i+' loaded'}));
+for(let i=0;i<60;i++){const li=document.createElement('li');li.dataset.i=i;li.textContent='…';l.append(li);o.observe(li)}
+</script>

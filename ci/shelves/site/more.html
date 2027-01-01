@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta name=viewport content="width=device-width"><title>More</title><body style="background:#edc;font-size:20px">
+<button id=al onclick="said=alert('Hi')||'alerted'">alert</button> <button id=co onclick="said=confirm('Sure?')">confirm</button> <button id=pr onclick="said=prompt('Name?')">prompt</button>
+<button id=ge onclick="navigator.geolocation.getCurrentPosition(p=>said='where',e=>said='denied '+e.code)">geo</button>
+<button id=no onclick="Notification.requestPermission().then(r=>said='notify '+r)">notify</button>
+<button id=mi onclick="navigator.mediaDevices.getUserMedia({audio:true}).then(()=>said='mic',e=>said='mic '+e.name)">mic</button>
+<input type=file id=fi onchange="said='file '+this.files[0].name"> <a id=dl href="data:application/octet-stream;base64,AAAA" download="ralk.bin">download</a>
+<button id=fs onclick="document.body.requestFullscreen().then(()=>said='full',e=>said='full '+e.name)">full</button>
+<button id=po onclick="w=window.open('p.html?signin','s','width=300,height=300');said='popup '+!!w">popup</button>
+<script>said=null</script>
