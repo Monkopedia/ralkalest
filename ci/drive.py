@@ -219,6 +219,13 @@ if "app" in only:
     def dark(x, y): return min(sum(raw[start + (b * wide + a) * 4:][:3]) for a in range(x - 24, x + 24) for b in range(y - 24, y + 24))
     tones = (dark(*ai), dark(*other)) if ai and other else None
     rows.append(("assistant", "one-colour icon isn't faded", "pass" if tones and abs(tones[0] - tones[1]) < 60 else "FAIL", 0, f"{ai} {other} darkest: {tones}"))
+    # The same icon in the menu, next to the browser's own on another line.
+    tap("Customize and control"); time.sleep(2); ai = ui("Open Test AI"); other = ui("Find in page"); menu = node("app_menu_list"); shot("app-13-one-colour-menu")
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout
+    left = int(re.search(r'bounds="\[(\d+)', menu).group(1)) + 25 * int(re.findall(r"\d+", sh("wm density"))[-1]) // 160 if menu else 0
+    tones = (dark(left, ai[1]), dark(left, other[1])) if ai and other and menu else None
+    rows.append(("assistant", "nor in the menu", "pass" if tones and max(tones) < 400 and abs(tones[0] - tones[1]) < 60 else "FAIL", 0, f"{ai} {other} {left} darkest: {tones}"))
+    sh("input keyevent BACK"); time.sleep(1)
     adb("uninstall", "com.anthropic.claude")
 if "settings" in only:
     # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
