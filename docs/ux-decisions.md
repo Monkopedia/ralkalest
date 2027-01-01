@@ -45,10 +45,15 @@ phone build. So that part is Jason's question and the agent's announcement, not 
 the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as
 the phone tilts is a separate step.
 
-**Asked, and not yet answered:** A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for
-the next normal start, also if it was already open. It's built that way because someone who taps a link wants that page, and not
-two questions first. Two more wait for an answer: someone who stops halfway comes back to the same question, with their own answers,
-and "Get Rouse Context" opens its latest release on GitHub.
+**Approved on January 1, 2027, after it was built:**
+
+- A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for the next normal start, also if it
+  was already open. Someone who taps a link wants that page, and not two questions first. Asked about "A link opens right away,
+  onboarding waits for the next normal start", Jason said "Ok".
+- Stopping halfway leads back to the same question, with the answers so far. Jason: "yes".
+- "Get Rouse Context" opens its page in an F-Droid app if the phone has one, and otherwise its latest release on GitHub. Asked
+  about the GitHub page alone, Jason said "Can we target f-droid first, then fall back to GitHub?". A browser or Google Play
+  doesn't count as an F-Droid app.
 
 **Not asked:** With two questions, the welcome says "Two questions first". Turning notifications on in Android's settings after
 refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle. Chromium asks by itself to

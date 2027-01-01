@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.fdroid.fdroid">
+  <!-- Stands in for an F-Droid app in the tests. It does nothing, and takes the pages F-Droid's own app takes. -->
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <application android:label="Test F-Droid" android:icon="@drawable/icon" android:hasCode="false">
+    <activity android:name="android.app.Activity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https"/><data android:host="f-droid.org"/><data android:pathPrefix="/packages/"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

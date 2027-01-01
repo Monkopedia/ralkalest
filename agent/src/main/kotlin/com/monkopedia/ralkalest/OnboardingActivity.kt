@@ -177,8 +177,15 @@ class OnboardingActivity : Activity() {
         startActivity(app)
     }
 
-    /** In another browser if there is one. This one can't open a page before we're done here. */
+    /** In their F-Droid app, or else on its page in another browser. This one can't open a page before we're done here. */
     private fun get() {
+        store()?.let {
+            try {
+                return startActivity(it)
+            } catch (e: ActivityNotFoundException) {
+                Log.w(Agent.TAG, "no F-Droid app after all", e)
+            }
+        }
         val page = Intent(Intent.ACTION_VIEW, Uri.parse(ROUSE_PAGE)).addCategory(Intent.CATEGORY_BROWSABLE)
         val theirs = packageManager.resolveActivity(page, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
         val other = if (theirs != null && theirs != packageName) page else
@@ -191,6 +198,15 @@ class OnboardingActivity : Activity() {
         }
         go(now.copy(later = true).next())
         leave(page.data)
+    }
+
+    /** An app that takes F-Droid's pages and not just any page, as a browser does. Chromium may already see every app. */
+    private fun store(): Intent? {
+        fun takes(page: String) = packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL
+        ).map { it.activityInfo.packageName }
+        val app = (takes(ROUSE_FDROID) - takes("https://example.com/").toSet() - packageName - PLAY).firstOrNull() ?: return null
+        return Intent(Intent.ACTION_VIEW, Uri.parse(ROUSE_FDROID)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app)
     }
 
     private fun default() {
@@ -438,6 +454,8 @@ class OnboardingActivity : Activity() {
         private const val ASK = 1
         private const val ROLE = 2
         private const val ROUSE = "com.rousecontext"
+        private const val ROUSE_FDROID = "https://f-droid.org/packages/$ROUSE/"
+        private const val PLAY = "com.android.vending"
         private const val ROUSE_PAGE = "https://github.com/Monkopedia/rouse-context/releases/latest"
         private val MEDIUM: android.graphics.Typeface = android.graphics.Typeface.create("sans-serif-medium", 0)
     }
