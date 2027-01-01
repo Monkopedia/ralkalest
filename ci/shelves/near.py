@@ -20,7 +20,7 @@ says("follows a link","It opened a new tab.*Page: Page popup","click",ref=ref("b
 def same(how,again):
     open_(U+"Same"); t=theirs("Same"); js(t[-1],"mark='theirs';1")
     says(f"{how}: Claude at the same address","^Page: Page Same","open",url=U+"Same"); mine=do("mine"); ok=again(); c=json.loads(mine)[0]; check("  setup",len(t)==1 and ok and do("mine")==mine,(t,mine,do("mine"),ok))
-    js(str(c),"document.title='Page Claude';1"); says("  reads its own","^Page: Page Claude","read"); says("  opens in its own","^Page: Page Other","open",url=U+"Other"); check("  theirs is where it was",theirs("Same")==t,lists().raw)
+    call("read"); js(str(c),"document.title='Page Claude';1"); says("  reads its own","^Page: Page Claude","read"); says("  opens in its own","^Page: Page Other","open",url=U+"Other"); check("  theirs is where it was",theirs("Same")==t,lists().raw)
     says("  back","^Page: Page Same","open",url=U+"Same"); do("close",c); time.sleep(2); ok=again()
     says("  Claude's is closed: read leaves theirs alone",GONE,"read"); says("  screenshot too",GONE,"screenshot"); says("  click too","^ERROR","click",ref=3); says("  a turn too","^ERROR","your_turn",message="x")
     says("  open makes a new one","^Page: Page Other","open",url=U+"Other"); check("  theirs is where it was",theirs("Same")==t and where("Other")=="ai",lists().raw)
@@ -34,6 +34,7 @@ def ask(): got["r"]=call("your_turn",message="Please sign in")
 def turn(): th=threading.Thread(target=ask); th.start(); time.sleep(4); return th
 th=turn(); check("your turn: on Needs you",where("Sign")=="needs" and do("message",w)=="Please sign in",lists().raw); says("  no other tool works","^ERROR.*person's turn","read"); th.join(); check("  still theirs","Still their turn" in got["r"],got["r"][:90])
 switcher(); b("Needs you"); tap("^Page Sign","content-desc"); time.sleep(4); shot("n-turn-dialog"); check("  coming to it shows the message",bool(find("Please sign in","text")),[n["text"] for n in nodes() if n["text"]][:8]); tap("^OK$","text"); time.sleep(1); shot("n-turn-bar"); check("  and the bar",bool(find("^Hand back$","text")))
+bar_top=box(find("tab_switcher_button|tab_switcher_mode_tab_switcher_button","resource-id")); hb=box(find("^Hand back$","text")); check("  above the browser's own bar",hb[3]<=bar_top[1],(hb,bar_top))
 tap("^Hand back$","text"); time.sleep(4); shot("n-handed-back"); check("  handed back: on Your AI",where("Sign")=="ai" and do("whose",w)=="AI",lists().raw); says("  Claude goes on","Page: Page Sign","read")
 th=turn(); th.join(); kill(); says("app killed in their turn: still theirs","^ERROR.*person's turn","read"); check("  on Needs you, with the message",where("Sign")=="needs" and do("message",w)=="Please sign in",lists().raw)
 do("show",w); time.sleep(5); check("  the message comes up again",bool(find("Please sign in","text"))); tap("^OK$","text"); time.sleep(1); tap("^Hand back$","text"); time.sleep(4); says("  and after that Claude goes on","Page: Page Sign","read")

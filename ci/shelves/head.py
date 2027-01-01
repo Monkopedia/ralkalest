@@ -13,8 +13,14 @@ def tp(tab,id):
     r=js(tab,f"said=null;var q=document.getElementById('{id}').getBoundingClientRect();JSON.stringify([q.x+q.width/2,q.y+q.height/2,devicePixelRatio,visualViewport.scale])"); x,y,d,z=json.loads(r)
     bot=max([box(n)[3] for n in nodes() if re.search("toolbar$|control_container|url_bar",n["resource-id"]) and box(n)[1]<400] or [331]); sh("input","tap",str(int(x*d*z)),str(int(y*d*z+bot))); time.sleep(3)
 
-_sw=switcher
-def switcher():
-    # The message of a turn, which a restart brings back, lies over everything
-    if find("^OK$","text",1): tap("^OK$","text")
-    return _sw()
+def clear():
+    """What lies over everything: the message of a turn, and Chromium's own word about its bottom bar."""
+    t=[n["text"] for n in nodes()]
+    if "Your AI needs you" in t: tap("^OK$","text")
+    if "Got it" in t: tap("^Got it$","text")
+_sw=switcher; _tp=tp; _check=check
+def switcher(): clear(); return _sw()
+def tp(tab,id): clear(); return _tp(tab,id)
+def check(name,ok,info=''):
+    _check(name,ok,info)
+    if not ok: shot(f"FAIL-{len(res)}"); print("   on screen:",[n["text"] or n["content-desc"] for n in nodes() if n["text"] or n["content-desc"]][:14])

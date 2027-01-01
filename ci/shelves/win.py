@@ -13,7 +13,7 @@ do("show",a); time.sleep(2); do("close",a); time.sleep(2); l=lists(); check("clo
 sa=state(); kill(); check("closed stays closed after a kill","Alpha" not in str(state()),state()); do("wake",w)
 a=do("open",url=U+"Alpha"); time.sleep(3); ai0=state()[:2]
 # a pop-up in the AI's tab during the person's turn, and back
-do("show",w); time.sleep(2); tp(w,"b"); l=lists(); print(l.raw); p=idof("popup",l.yours); check("link the person opens in their turn is theirs, the waiting tab stays behind it",do("whose",p)=="PERSON" and where("Wait")=="yours"); check("only follow() makes it the AI's, and not in the person's turn",do("follow",p,w)=="false"); sh("input","keyevent","4"); time.sleep(3); print(lists().raw); check("Back closes it and leads to the waiting tab",[i[1] for i in lists().yours if not i[0].endswith("h")]==["Wait"])
+do("show",w); time.sleep(2); tp(w,"b"); l=lists(); print(l.raw); p=idof("popup",l.yours); check("link the person opens in their turn is theirs, the waiting tab stays behind it",do("whose",p)=="PERSON" and where("Wait")=="yours"); check("only follow() makes it the AI's, and not in the person's turn",do("follow",p,w)=="false"); clear(); sh("input","keyevent","4"); time.sleep(3); print(lists().raw); check("Back closes it and leads to the waiting tab",[i[1] for i in lists().yours if not i[0].endswith("h")]==["Wait"])
 switcher(); time.sleep(2); check("then home",where("Wait")=="needs")
 # a card's close button on each of the AI's shelves
 b("Your AI"); tap("^Close Page Alpha","content-desc"); time.sleep(6); shot("w-ai-empty"); print([n["text"] for n in nodes() if n["text"]][:12]); check("closing a card on Your AI",where("Alpha")=="" and do("whose",a)=="null")
