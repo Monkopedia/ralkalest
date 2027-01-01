@@ -67,6 +67,12 @@ class Browser(
     /** Changed only under [lock]. */
     @Volatile private var place: Place? = null
 
+    /**
+     * Every tab ever listed beside one of Claude's own, also while it's the person's turn. None of those is Claude's: a tab
+     * keeps its number when it's restored.
+     */
+    @Volatile private var beside: Set<String> = emptySet()
+
     /** The browser's name for the profile Claude's tabs are in. Incognito tabs are in another. */
     @Volatile private var profile: String? = null
 
@@ -277,7 +283,8 @@ class Browser(
      * tabs under new, purely numeric ids, so the tab Claude opened is looked for once more by its address.
      * One that a link opened isn't: those close themselves, as sign-in windows do, and then a tab at the same
      * address would be the person's. Then it's back to the tab it came from.
-     * Only if there's a single one at that address, whatever is known about the others, and it's in Claude's profile.
+     * Only if there's a single one at that address, whatever is known about the others, it's in Claude's profile,
+     * and it was never there beside Claude's own.
      * [unsure] also takes one that doesn't answer, as a restored tab doesn't before it's shown.
      */
     private suspend fun look(unsure: Boolean = false): Place? {
@@ -285,9 +292,11 @@ class Browser(
         val tabs = pages()
         for (i in was.tabs.indices.reversed()) {
             val tab = was.tabs[i]
-            val id = if (tabs.any { it.str("id") == tab.id }) tab.id else if (tab.followed) null else
+            val here = tabs.any { it.str("id") == tab.id }
+            if (here) beside += tabs.map { it.str("id")!! } - was.tabs.map { it.id }.toSet()
+            val id = if (here) tab.id else if (tab.followed) null else
                 tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }
-                    ?.str("id")?.takeIf { ours(it) ?: unsure }
+                    ?.str("id")?.takeIf { it !in beside && ours(it) ?: unsure }
             if (id != null) return Place(was.tabs.take(i) + tab.copy(id = id), was.others)
         }
         return null

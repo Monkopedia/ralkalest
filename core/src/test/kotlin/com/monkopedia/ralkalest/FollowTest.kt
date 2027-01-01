@@ -317,6 +317,17 @@ class FollowTest {
         assertEquals(url + "links.html", list().single { it.str("id") == theirs }.str("url"))
     }
 
+    @Test fun `doesn't take a tab of the person's that was there when it asked them for something`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        // Two at one address: Chromium 160 only restores one of them after a swipe, here the person's.
+        numbers["7"] = personOpens("links.html")
+        assertTrue(browser.hasTab())
+        CdpHttp(::connect).request("/json/close/${list().first { it.str("url") == url + "links.html" && it.str("id") != numbers["7"] }.str("id")}")
+        Thread.sleep(500)
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertFalse(browser.showTab())
+    }
+
     @Test fun `shows its restored tab to the person although it doesn't answer yet`() = runBlocking<Unit> {
         browser.open(url + "links.html")
         close("links.html")

@@ -215,27 +215,31 @@ def incognito(state="incognito"):
     if not r["error"]: pull("incognito-home")
     hidden(state); first = pages()[0]["id"]; note(state, "theirs is selected again", [first] == theirs, first)
 def give_back(): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse"); time.sleep(2)
-def swipe(state, *want):
+def swipe(state, page):
     """
     During the person's turn, the browser is swiped away and opened again, while its process lives on. Tabs not shown since
     then don't answer. The call that waits for them keeps the process, as Rouse's connection does; Android 14 ends it otherwise.
     """
     got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Look at the links"))); th.start(); time.sleep(3)
     was = sh("pidof " + P); task = re.search(r"taskId=(\d+): " + re.escape(P) + "/", sh("am stack list"))
-    print("remove task:", task and sh("am stack remove " + task.group(1)), flush=True); time.sleep(4); gone = P not in state_line().split("}")[0]; front(); th.join(); time.sleep(2)
-    now = sh("pidof " + P); listed = {p: tabs_at(p) for p in want}
-    return note(state, "setup: swiped away and opened again", "Still their turn" in got.get("text", "") and task and gone and was == now and all(len(listed[p]) == n and all(i.isdigit() for i in listed[p]) for p, n in collections.Counter(want).items()), f"gone={gone} process {was} {now} {listed} {got.get('text', '')[:20]}")
+    print("remove task:", task and sh("am stack remove " + task.group(1)), flush=True); time.sleep(4); gone = P not in state_line().split("}")[0]; front(); th.join(); time.sleep(6)
+    now = sh("pidof " + P); listed = tabs_at(page)
+    return note(state, "setup: swiped away and opened again", "Still their turn" in got.get("text", "") and task and gone and was == now and listed and all(i.isdigit() for i in listed), f"gone={gone} process {was} {now} {listed} {got.get('text', '')[:20]}")
 def fresh(state, page):
     """Claude at [page] in a tab it opened itself. One that a link opened keeps its number when it's restored, so it's never looked for."""
     for t in pages():
         if t["url"].startswith(SITE): devtools("close/" + t["id"])
-    time.sleep(2); return not check(state, "open", "Links page", url=SITE + page)["error"] and note(state, "setup: a tab of Claude's own", [i.isdigit() for i in tabs_at(page)] == [False], tabs_at(page))
+    # Without any tab left the browser closes its window.
+    time.sleep(2); front(); return not check(state, "open", "Links page", url=SITE + page)["error"] and note(state, "setup: a tab of Claude's own", [i.isdigit() for i in tabs_at(page)] == [False], tabs_at(page))
 def swiped(state="swiped away"):
     page = "links.html?swiped"; print(f"\n== {state}: {state_line()}", flush=True); front()
     if not fresh(state, page): return
     view(page)
-    swept = swipe(state, page, page); give_back()
-    if swept: stays_out(state, page, tabs_at(page))
+    theirs = [i for i in tabs_at(page) if i.isdigit()]
+    swept = swipe(state, page); give_back()
+    # Chromium 160 restores only one of two tabs at the same address, and then it's theirs.
+    if swept and note(state, "setup: their tab is back", len(theirs) == 1 and theirs[0] in tabs_at(page), f"{theirs} {tabs_at(page)}"):
+        stays_out(state, page, tabs_at(page))
 def swiped_turn(state="swiped away, your turn"):
     """With only Claude's own there, the notification still brings that one forward, though it can't answer until it's shown."""
     page = "links.html?shown"; front()
