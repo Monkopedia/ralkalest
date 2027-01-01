@@ -75,7 +75,7 @@ def notice(says, button):
             x, y = min(spots["fold"], key=lambda at: abs(at[1] - spots["ours"][0][1])); print("unfolding at", x, y, flush=True); sh(f"input tap {x} {y}")
         elif "ours" not in spots: sh("input swipe 360 1000 360 600 300")
         time.sleep(1.5)
-def give_back(says):
+def wait_and_give_back(says):
     """Claude waits, and the person gives the tab back on the notification. The button is found first, since looking takes longer than Claude waits."""
     at = notice(says, "Give back to Claude"); got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(2)
     if at: sh(f"input tap {at[0]} {at[1]}")
@@ -143,7 +143,7 @@ if "turn" in only:
     # A slow emulator can drop a key, so compare with what the field shows, not with what was sent.
     ui("Note"); typed = re.search(r'text="(from-a-[a-z]*)"', sh("cat /sdcard/u.xml")); typed = typed.group(1) if typed else "from-a"
     print("the field shows:", typed, flush=True)
-    got = give_back("Fill in the note"); shot("turn-4-given-back")
+    got = wait_and_give_back("Fill in the note"); shot("turn-4-given-back")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
     # And once more with the buttons in the browser itself.
@@ -184,7 +184,7 @@ if "handback" in only:
     # Ten times over, since it once failed now and then.
     call("open", url=SITE + "done.html?name=handoff"); sh("input keyevent HOME"); time.sleep(3)
     for n in range(1, 11):
-        call("your_turn", message=f"Round {n} of ten"); got = give_back(f"Round {n} of ten"); rows.append(("hand back", f"on the notification, {n}", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160])); print(*rows[-1], sep=" ; ", flush=True)
+        call("your_turn", message=f"Round {n} of ten"); got = wait_and_give_back(f"Round {n} of ten"); rows.append(("hand back", f"on the notification, {n}", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160])); print(*rows[-1], sep=" ; ", flush=True)
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
@@ -202,8 +202,8 @@ if "links" in only:
     if not r["error"]: pull("links-home")
 def devtools(path):
     import urllib.request
-    adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
-    return urllib.request.urlopen("http://localhost:9222/json/" + path, timeout=10).read().decode()
+    adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote")
+    return urllib.request.urlopen(f"http://localhost:{PORT}/json/" + path, timeout=10).read().decode()
 def pages(): return [t for t in json.loads(devtools("list")) if t["type"] == "page"]
 def tabs_at(page): return sorted(t["id"] for t in pages() if t["url"] == SITE + page)
 def note(state, what, ok, detail=""):
@@ -238,7 +238,8 @@ def incognito(state="incognito"):
     check(state, "open", "Pink", url=SITE + "pink.html"); r = check(state, "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("incognito-home")
     hidden(state); first = pages()[0]["id"]; note(state, "theirs is selected again", [first] == theirs, first)
-def give_back(): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse"); time.sleep(2)
+def give_back():
+    at = notice("Look at the links", "Give back to Claude"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(1); sh("cmd statusbar collapse"); time.sleep(2)
 def swipe(state, page):
     """
     During the person's turn, the browser is swiped away and opened again, while its process lives on. Tabs not shown since

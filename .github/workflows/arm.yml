@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: "keyboard, drive, offscreen, or release to install the releases named in cases over one another", default: keyboard }
+      app: { description: "repacked (what ships), or rebuilt (our own build of Chromium's Java, in ci/rebuilt)", default: rebuilt }
       cases: { description: "Which cases; empty runs all", default: "" }
       apk_run: { description: "Reuse the test APK of this run instead of building one", default: "" }
       android: { description: "redroid image tag", default: "14.0.0_64only-latest" }
@@ -21,7 +22,10 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 21 }
-      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12"
+      - if: inputs.app == 'rebuilt'
+        run: python3 tools/fetch_fdroid.py ~/fdroid 819506004 && ci/rebuilt/make.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12"
+      - if: inputs.app != 'rebuilt'
+        run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-test, path: "${{ runner.temp }}/out/*.apk", retention-days: 1, compression-level: 0, if-no-files-found: error }
   test:
