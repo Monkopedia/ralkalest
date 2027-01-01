@@ -17,7 +17,7 @@ for k in range(6):
     if o: sh("input","keyevent","4"); time.sleep(2)
     else: tap("(?i)^allow this time$","text") if find("(?i)^allow this time$","text",1) else 0
 check("file chooser 3 of 3, also after the microphone",opened==3,opened)
-print(S.run(["adb","install","-r",os.environ["RUNNER_TEMP"]+"/in/picker.apk"],capture_output=True,text=True).stdout); tp(a,"fi"); picked=tap("^Test picker$","text"); shot("s-chooser"); time.sleep(4)
+print(S.run(["adb","install","-r",os.environ["RUNNER_TEMP"]+"/in/picker.apk"],capture_output=True,text=True).stdout); tp(a,"fi"); W,H=map(int,re.findall(r"(\d+)x(\d+)",sh("wm","size"))[-1]); sh("input","swipe",str(W//2),str(H*3//4),str(W//2),str(H//4),"400"); time.sleep(2); picked=tap("^Test picker$","text"); shot("s-chooser"); time.sleep(4)
 r=js(a,"(async()=>{var f=document.querySelector('#fi').files;return f.length+' '+(f[0]?f[0].name+' '+await f[0].text():'')})()")
 check("picked: the page has the file, and can read it",picked and r=="1 ralk.txt picked by hand",(picked,r,js(a,"said"),top())); check("  still waiting, in front",do("whose",a)=="WAITING" and where("File")=="yours")
 done()
