@@ -12,6 +12,7 @@ private const val EXPORTED = 0x01010010
 private const val EXCLUDE_FROM_RECENTS = 0x01010017
 private const val AUTHORITIES = 0x01010018
 private const val VALUE = 0x01010024
+private const val CONFIG_CHANGES = 0x0101001f
 private const val COMPONENT_FACTORY = 0x0101057a
 private const val THEME_NO_DISPLAY = 0x01030055
 
@@ -70,6 +71,12 @@ fun editManifest(manifest: AndroidManifestBlock, newPackage: String, label: Stri
     app.newElement("receiver").apply {
         string("name", NAME, "$OURS.HandBackReceiver")
         bool("exported", EXPORTED, false)
+    }
+    app.newElement("activity").apply {
+        string("name", NAME, "$OURS.OnboardingActivity")
+        bool("exported", EXPORTED, false)
+        // What the browser's own window deals with itself: turning, dark and light, sizes and more.
+        createAndroidAttribute("configChanges", CONFIG_CHANGES).setTypeAndData(com.reandroid.arsc.value.ValueType.HEX, 0x40001fb3)
     }
     if (harness) {
         app.newElement("provider").apply {

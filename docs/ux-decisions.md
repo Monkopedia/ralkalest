@@ -10,6 +10,67 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## January 1, 2027: Onboarding, its first two questions
+
+**Decision:** A new person gets our own screens before the browser: a welcome, questions about how the browser should
+behave, connecting Rouse Context, and a last screen with the answers, each of which can be changed there.
+
+**Approved by:** Jason, in session. The questions are theirs: "first question is are you using ralkalest for just AI control
+or for all browsing", "what access should AI have, full access, granted access (when you say so), or access to just tabs it
+makes", "2 options of share my logins or keep ai tabs separate" and "if you want push notifications when a tab is waiting
+on you". They saw the screens drawn, and answered a list with suggestions: "Otherwise yes to anything I didn't mention".
+Those on the list for onboarding, all with a yes suggested:
+
+- "Just AI control" skips the questions about tabs and logins.
+- If the AI has its own logins, a tab handed to it stays signed in as the person, and the screen says so.
+- Connecting Rouse Context is part of it.
+- No answer is chosen in advance. Until there is one, "Continue" can't be used. Jason: "We need a disabled state for buttons
+  then".
+- The AI stays out of Incognito, even with "Every tab".
+- It says "your AI", not "Claude".
+
+**When:** once for everyone, also for who had Ralkalest before. Asked "Should people who already have Ralkalest see it once after
+updating?", Jason said "Yes". Whether it should wait for the tab shelves was suggested with a yes, and Jason asked "Why wait?
+Is there a reason?". The agent answered that there was no strong one and that it would finish the missing pieces for the next
+phone build. So that part is Jason's question and the agent's announcement, not a literal yes.
+
+**Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end.
+
+- It comes up at a start from the home screen, before anything of the browser shows, until someone gets to the end of it.
+- "Just show it in Ralkalest" sends no notification. A coral dot sits on the tabs button while a tab waits. The same goes for
+  someone who turned Android's question down.
+- The AI's tools work meanwhile. It hears that the person doesn't get a notification, so that it can tell them itself.
+
+**Left out, because it would do nothing yet:** the questions about tabs and logins, opening on the AI's tabs, "You can change
+the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as
+the phone tilts is a separate step.
+
+**Approved on January 1, 2027, after it was built:**
+
+- A link, a notification or a shortcut opens what it's for at once, and the onboarding waits for the next normal start, also if it
+  was already open. Someone who taps a link wants that page, and not two questions first. Asked about "A link opens right away,
+  onboarding waits for the next normal start", Jason said "Ok".
+- Stopping halfway leads back to the same question, with the answers so far. Jason: "yes".
+- "Get Rouse Context" opens its page in an F-Droid app if the phone has one, and otherwise its latest release on GitHub. Asked
+  about the GitHub page alone, Jason said "Can we target f-droid first, then fall back to GitHub?". A browser or Google Play
+  doesn't count as an F-Droid app.
+
+**Not asked:** With two questions, the welcome says "Two questions first". Turning notifications on in Android's settings after
+refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle. Chromium asks by itself to
+be the default browser, from the third start from the home screen on. It starts counting again when the onboarding comes up, so
+that question comes later than it did, and not on top of ours.
+
+Also not asked: what happens when the onboarding itself is broken. If the app crashed or was stopped twice while the onboarding
+was in front, the next start opens the browser without it, and without a message. So a fault costs the person two crashes at most
+before they're in. After that it's tried again once a day, twice at most, and after an update, and each of those can crash once.
+Going home from the onboarding doesn't count, and doesn't clear the count either. If Android doesn't show it at all, the browser
+opens after three seconds.
+
+**Cost:** With "Just show it in Ralkalest" the AI's message only shows in the browser, so the person doesn't hear of it while
+they're elsewhere.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on Chromium's own first run
+
 ## December 31, 2026: Settings in our theme, with the person's AI on top
 
 **Decision:** The browser's own settings get the aluminium theme: metal behind them, each group a plate, and our lettering

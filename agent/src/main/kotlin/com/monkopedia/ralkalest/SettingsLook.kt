@@ -314,7 +314,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
 }
 
 /** Metal at the top of the screen that fades into a plain colour. With [strips], only behind the system's bars, over that view. */
-private class Hero(private val picture: Bitmap, private val ground: Int, private val strips: View? = null) : Drawable() {
+internal class Hero(private val picture: Bitmap, private val ground: Int, private val strips: View? = null) : Drawable() {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     override fun draw(canvas: Canvas) {
         val b = strips?.let { Rect(0, 0, it.width, it.height) } ?: bounds

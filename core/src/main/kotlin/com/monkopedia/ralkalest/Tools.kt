@@ -16,8 +16,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** The six MCP tools. [askPerson] posts the "your turn" notification, or says why it couldn't. */
-class Tools(private val browser: Browser, private val turn: Turn, private val askPerson: (String) -> String?) {
+/**
+ * The six MCP tools. [askPerson] posts the "your turn" notification, or says why it couldn't. [quiet] is whether the
+ * person chose not to get one. That's no error, but Claude should know that they may not have noticed.
+ */
+class Tools(
+    private val browser: Browser, private val turn: Turn, private val askPerson: (String) -> String?,
+    private val quiet: () -> Boolean = { false }
+) {
 
     fun server(): Server = Server(
         Implementation("ralkalest", "0.1"),
@@ -38,7 +44,7 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
         tool("screenshot", "Takes a picture of the page in Claude's tab. Works off screen too.",
             emptyList()) { listOf(ImageContent(data = browser.screenshot(), mimeType = "image/jpeg")) }
         addTool(
-            "your_turn", "Hands the tab to the person for a step only they can do, such as signing in, and notifies them. " +
+            "your_turn", "Hands the tab to the person for a step only they can do, such as signing in, and notifies them unless they chose not to be. " +
                 "message says what to do. Waits up to 20 seconds for them to hand it back; if they're not done, " +
                 "call it again without a message to keep waiting. No other tool works during their turn.",
             schema(emptyList(), "message" to "string")
@@ -56,7 +62,8 @@ class Tools(private val browser: Browser, private val turn: Turn, private val as
             askPerson(message)?.let { turn.handBack(); throw CdpException(it) }
         }
         return when {
-            !turn.awaitHandBack(WAIT_MS) -> "Still their turn. Call your_turn again without a message to keep waiting."
+            !turn.awaitHandBack(WAIT_MS) -> "Still their turn. Call your_turn again without a message to keep waiting." +
+                if (quiet()) " They chose not to get a notification and see it only in Ralkalest, so tell them yourself that a tab is waiting there." else ""
             turn.declined -> declined()
             else -> "They handed it back. Read the page again, since it may have changed."
         }

@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -361,6 +361,193 @@ if "long" in only:
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); call("open", url=SITE)
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
+if "onboarding" in only:
+    # It comes up at a start from the home screen, and not as the other states start the browser: by name, which is how they skip it.
+    # It starts as on a new phone, so the browser's own data goes too: nothing else can come after this.
+    say = lambda what, ok, more="": (rows.append(("onboarding", what, "pass" if ok else "FAIL", 0, str(more)[:160])), print(*rows[-1], sep=" ; ", flush=True))
+    def line(text):
+        """What the screen says of the thing with this text, or of the one that holds it."""
+        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); found = ""; holders = []
+        for n in re.findall(r"<node [^>]*>|</node>", x):
+            if n == "</node>": holders.pop(); continue
+            if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
+            if not n.endswith("/>"): holders.append(n)
+        return found
+    launch = f"am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"
+    # Without -W: now and then that waits forever for the browser's window, which the onboarding covers.
+    start = lambda: (sh(launch), time.sleep(5))
+    def film(name, act):
+        """The screen's frames, small, while [act] goes on."""
+        f = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 12 --bit-rate 16000000 /data/local/tmp/film.mp4"]); time.sleep(2); act(); f.wait()
+        adb("pull", "/data/local/tmp/film.mp4", f"{OUT}/film-{name}.mp4")
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{OUT}/film-{name}.mp4", "-vf", "scale=180:400:flags=neighbor,format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], stdout=subprocess.PIPE).stdout
+        return [raw[n:n + 216000] for n in range(0, len(raw) - 215999, 216000)]
+    def plain(frame, top, bottom):
+        """The colour that fills these lines of a frame, of 400, and how much of them. A film makes it a little uneven."""
+        part = frame[top * 540:bottom * 540]; colours = collections.Counter(zip(part[::3], part[1::3], part[2::3])); colour = colours.most_common(1)[0][0]; return colour, sum(n for c, n in colours.items() if near(c, colour)) * 3 / len(part)
+    near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) <= 8
+    def leave(frames):
+        """Without the home screen it begins with."""
+        still = lambda f: sum(abs(a - b) < 12 for a, b in zip(f[::97], frames[0][::97])) > .95 * len(f[::97])
+        return frames[next((i for i, f in enumerate(frames) if not still(f)), len(frames)):]
+    def first(name):
+        """
+        After the home screen come Android's splash, one colour with our icon in the middle, and then the welcome, maybe with our plain
+        cover before it. Android may fade from one to the other, and then each point lies between what it was and what it becomes.
+        Anything else is the browser. It has a pink page open, or icons and words in its bar, which are in neither. This looks at the
+        part with the browser's bar and at most of the page, but not at our icon, words and button, which move a little in the fade.
+        """
+        frames = leave(film(name, lambda: sh(launch))); kinds = []
+        if not frames: return False, "nothing but the home screen"
+        points = [i for top, bottom in ((22, 125), (245, 320)) for i in range(top * 540, bottom * 540, 3) if i // 3 % 3 == 0]; end = frames[-1]; splash = None
+        def strays(f, *of):
+            """How much of a frame is neither like one of these, nor in between."""
+            return sum(any(not min(o[i + c] for o in of) - 14 <= f[i + c] <= max(o[i + c] for o in of) + 14 for c in range(3)) for i in points) / len(points)
+        for f in frames:
+            (low, much), (high, all) = plain(f, 260, 335), plain(f, 25, 50); flat = much > .99 and all > .99 and near(low, high)
+            if splash is None and flat: splash = f
+            kinds.append("welcome" if strays(f, end) < .003 else "splash" if splash and strays(f, splash) < .003 else
+                "cover" if flat and plain(f, 20, 400)[1] > .98 and any(near(low, g) for g in ((0xdd, 0xe0, 0xe3), (0x17, 0x19, 0x1b))) else
+                "fade" if splash and strays(f, splash, end) < .003 else "other")
+        order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]
+        # The last frame counts as the welcome because the next check finds it on the screen.
+        return "other" not in order and order[0] == "splash" and order.count("splash") == 1, f"{len(kinds)} frames: {order}"
+    top = lambda: state_line().split("topResumedActivity")[-1]
+    press = lambda text: (tap(text), time.sleep(1.5))
+    def refuse():
+        """By the button's name, since its words differ: some builds of Android write them in capitals."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*permission_deny[^>]*button"[^>]*>', sh("cat /sdcard/u.xml"))
+        if n: a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}")
+        return n
+    size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
+    # The state before this one may have left the screen off, and this takes longer than a phone keeps it on.
+    sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000"); time.sleep(2); say("the screen is on", "mWakefulness=Awake" in state_line(), state_line())
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night no")
+    # Someone who had the browser before, with a page open, and then the update.
+    sh("am force-stop " + P); sh("pm clear " + P); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(8)
+    say("a link doesn't wait for it", "ChromeTabbed" in top() or "chrome.Main" in top(), top()); sh("am force-stop " + P); sh("input keyevent HOME"); time.sleep(2)
+    say("nothing of the browser shows first", *first("first-start")); say("comes up for someone who updates", ui("Get started"), top()); shot("onboarding-1-updated")
+    check("onboarding", "open", "Test page", url=SITE); check("onboarding", "click", "Test page", ref=ref('"Press me"')); check("onboarding", "read", "Pressed 1")
+    check("onboarding", "screenshot", r"image/jpeg \d{4,}"); pull("onboarding-tool")
+    say("the AI's tools leave it in front", "Onboarding" in top(), top())
+    sh("am force-stop " + P); sh("pm clear " + P); sh("cmd uimode night yes"); sh("input keyevent HOME"); time.sleep(3)
+    say("nor in the dark, on a new phone", *first("first-start-dark")); shot("onboarding-1-dark"); sh("cmd uimode night no"); time.sleep(4)
+    sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", P not in top(), top()); start()
+    say("starts with a welcome", ui("Get started") and ui("A browser you and your AI share.")); shot("onboarding-1-light")
+    # An assistant can start the app while it's in front. A new one comes up before the old one is gone, and the tools have to know that.
+    start(); start(); say("another start keeps it in front", "Onboarding" in top(), top()); check("onboarding", "open", "Test page", url=SITE); check("onboarding", "screenshot", r"image/jpeg \d{4,}")
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=link -p {P}"); time.sleep(4); check("onboarding", "open", "Test page", url=SITE); shot("onboarding-1-link")
+    say("a link opens meanwhile", "Onboarding" not in top() and P in top() and ui("Customize and control"), top()); sh("input keyevent HOME"); time.sleep(1); start(); say("and it comes back at the next start", ui("Get started"))
+    press("Get started"); say("asks what it's for", ui("What will you use Ralkalest for?")); shot("onboarding-2-none")
+    a, b, c = line("Just AI control"), line("All my browsing"), line("Continue")
+    say("nothing is chosen in advance", 'checked="false"' in a and 'checked="false"' in b and 'enabled="false"' in c, a[:60])
+    press("Continue"); say("an answer is needed", ui("What will you use Ralkalest for?"))
+    press("All my browsing"); b, c = line("All my browsing"), line("Continue"); shot("onboarding-2-light")
+    say("an answer can be chosen", 'checked="true"' in b and 'enabled="true"' in c)
+    sh("settings put system user_rotation 1"); time.sleep(4); shot("onboarding-2-wide")
+    sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1); b = line("All my browsing"); press("Continue"); say("works sideways", 'checked="true"' in b and ui("Tell you when a tab is waiting?")); shot("onboarding-3-wide")
+    sh("settings put system user_rotation 0"); time.sleep(4); say("and when turned back", ui("Tell you when a tab is waiting?"))
+    sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
+    press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
+    say("turning dark keeps the place", 'checked="true"' in line("Just show it in Ralkalest")); shot("onboarding-3-dark-show")
+    # Once while it's in front, as an empty battery does, and then from the home screen.
+    sh("am force-stop " + P); start()
+    for _ in range(2): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P); start()
+    say("so does being stopped halfway", 'checked="true"' in line("Just show it in Ralkalest"), top())
+    # From the third start on, the browser would ask to be the default one.
+    time.sleep(10); say("the browser asks nothing meanwhile", "Onboarding" in top(), top())
+    press("Send a notification"); shot("onboarding-3-dark"); sh("cmd uimode night no"); time.sleep(4); shot("onboarding-3-light"); press("Continue"); time.sleep(2); shot("onboarding-4-android")
+    # Android 12 and older has no such question.
+    if int(sh("getprop ro.build.version.sdk")) >= 33:
+        say("Android asks about notifications", "GrantPermissions" in top(), top()); say("and is refused", refuse()); time.sleep(2)
+        say("says that they're off", ui("Notifications are off")); shot("onboarding-5-denied"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-5-denied-dark"); sh("cmd uimode night no"); time.sleep(4)
+        press("Open Android settings"); time.sleep(2); say("opens Android's settings", "settings" in top().lower(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); sh("input keyevent BACK"); time.sleep(2)
+        say("goes on once they're on", not ui("Notifications are off") and (ui("You also need Rouse Context") or ui("Connect your AI")), top())
+    shot("onboarding-6-missing"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-6-missing-dark"); sh("cmd uimode night no"); time.sleep(4)
+    rouse = os.environ.get("RUNNER_TEMP", "") + "/in/rouse.apk"
+    if os.path.exists(rouse):
+        say("misses Rouse Context", ui("You also need Rouse Context")); print(adb("install", "-r", rouse)[-60:]); sh("input keyevent HOME"); time.sleep(1); start()
+        say("finds it when it's there", ui("Connect your AI")); shot("onboarding-6-connect"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-6-connect-dark"); sh("cmd uimode night no"); time.sleep(4)
+        press("Open Rouse Context"); time.sleep(2); say("opens it", "com.rousecontext" in top(), top()); start()
+        say("then says how to try it", ui("Open Wikipedia in Ralkalest")); shot("onboarding-7-connected"); sh("input keyevent BACK"); time.sleep(1.5)
+    press("Do this later"); say("ends with the answers", ui("You're all set") and ui("isn't connected yet") and ui("All my browsing") and ui("Notification")); shot("onboarding-7-light")
+    sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-7-dark")
+    press("Used for"); shot("onboarding-2-dark"); press("Just AI control"); shot("onboarding-2-dark-ai"); press("Continue"); shot("onboarding-7-ai")
+    say("an answer can be changed", ui("You're all set") and ui("Just AI control") and ui("Done") and not line("Make this my default browser"))
+    press("Used for"); press("All my browsing"); press("Continue"); press("Make this my default browser"); time.sleep(2); shot("onboarding-8-default"); say("Android asks about the default browser", "permission" in top().lower() or "role" in top().lower(), top())
+    sh("input keyevent BACK"); time.sleep(3); say("and then it's over", "Onboarding" not in top() and ui("Customize and control"), top()); shot("onboarding-9-browser")
+    sh("am force-stop " + P); start(); say("for good", "Onboarding" not in top() and ui("Customize and control"), top()); sh("cmd uimode night no"); time.sleep(4)
+    # Once more, for who wants no notification. The person has a tab of their own in front, where nothing but the dot tells them.
+    sh("am force-stop " + P); sh("pm clear " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); start(); press("Get started"); press("All my browsing"); press("Continue"); press("Just show it in Ralkalest"); press("Continue"); press("Do this later")
+    press("Start browsing"); time.sleep(4); call("open", url=SITE + "done.html?name=dot"); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    def button():
+        """Where the button for the tabs is."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*tab_switcher_button"[^>]*>', sh("cat /sdcard/u.xml")); return n and list(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()))
+    place = button(); W, H = (w, h) if w < h else (h, w)
+    def coral(rgb, wide, step, scale):
+        """How many dots of our coral there are on the button."""
+        if not place: return -1
+        a, b, c, d = (int(v * scale) for v in place); at = lambda x, y: rgb[(y * wide + x) * step:][:3]
+        return sum(near(at(x, y), (0xe8, 0x73, 0x7d)) or (at(x, y)[0] - at(x, y)[1] > 70 and abs(at(x, y)[1] - at(x, y)[2]) < 40) for x in range(a, c) for y in range(b, d))
+    def dot():
+        global place
+        # The bar at the bottom can move when the window is made anew.
+        place = button()
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); return coral(raw[len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4:], wide, 4, 1)
+    say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification", message="Look at the dot")
+    say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
+    sh("cmd uimode night yes"); time.sleep(6)
+    # F-Droid's build tells about its bar at the bottom when its window is made anew, and that dims the rest.
+    if "Got it" in (ui("Name was"), sh("cat /sdcard/u.xml"))[1]: tap("Got it"); time.sleep(2)
+    n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
+    # The window made anew, after Android destroyed it: the dot is there from the first frame that isn't the splash, which is one colour.
+    sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(4); frames = leave(film("dot", lambda: sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"))); sh("settings put global always_finish_activities 0")
+    place = button(); counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
+    say("there from the first frame", counts and min(counts) > 0, f"{len(frames)} frames, dot in those of the browser: {counts}")
+    # Claude's tab has the bar to hand it back. Back at the person's own, the dot is gone.
+    call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote")
+    import urllib.request
+    tab = next(t["id"] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:9222/json/activate/{tab}", timeout=10)
+    time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
+    sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
+if "onboarding" in only:
+    # When it goes wrong, the person still gets the browser, after two crashes at most: as it's made, on a later screen, or by a button.
+    def browser():
+        """Whether the browser is in front and can be seen. Our cover has the one colour all over."""
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; pixels = raw[len(raw) - w * h * 4:]
+        ground = sum(near(pixels[n:n + 3], (0xdd, 0xe0, 0xe3)) for n in range(0, len(pixels), 4 * 997)) / (len(pixels) / 4 / 997)
+        return "Onboarding" not in top() and P in top() and ground < .5, f"{ground:.2f} of it is our ground, {top()}"
+    def again(fault=None):
+        sh("am force-stop " + P); sh("pm clear " + P); sh("logcat -b crash -c"); sh("input keyevent HOME"); time.sleep(2)
+        if fault: sh(f"content call --uri content://{P}.harness --method fault --arg {fault}")
+    crashes = lambda: sh("logcat -b crash -d").count("FATAL EXCEPTION")
+    # Android may start the app again by itself after a crash, so both can come in one start. Going home in between changes nothing.
+    for fault in ("create", "later", "button"):
+        again(fault); ends = []
+        for _ in range(4):
+            start()
+            for text in ("Get started", "All my browsing", "Continue"):
+                if "Onboarding" in top(): press(text)
+            time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
+        say(f"the browser after two crashes: {fault}", all(e[0] for e in ends[2:]) and crashes() == 2, (crashes(), ends))
+        check("onboarding", "open", "Test page", url=SITE)
+    # Android can drop a start without a word. Then nothing crashes, and the plain cover has to go.
+    again("drop"); ends = []
+    for _ in range(3): start(); time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
+    say("the browser when Android drops it", all(e[0] for e in ends) and crashes() == 0, (crashes(), ends))
+    # Being stopped is no fault of its own. Once doesn't count, and twice can't be told from one.
+    again(); sh(f"{launch}; sleep 1; am force-stop {P}"); start(); say("comes back after a stop in the first second", ui("Get started"), top())
+    again(); start(); press("Get started"); sh("am force-stop " + P); start(); say("and after one on a later screen", ui("What will you use Ralkalest for?"), top())
+    sh("am force-stop " + P); start(); time.sleep(2); say("but not after two", *browser())
+    # Rouse Context isn't there. Its page opens in an F-Droid app if there is one, and not in a browser, and otherwise it's GitHub's.
+    fdroid = os.environ.get("RUNNER_TEMP", "") + "/in/fdroid.apk"
+    if os.path.exists(fdroid):
+        again(); print(adb("install", "-r", fdroid)[-60:]); start()
+        for text in ("Get started", "Just AI control", "Continue", "Just show it in Ralkalest", "Continue", "Get Rouse Context"): press(text)
+        time.sleep(2); say("gets Rouse Context from F-Droid", "org.fdroid.fdroid" in top(), top()); sh("input keyevent BACK"); time.sleep(2)
+        say("and comes back to the same place", ui("You also need Rouse Context"), top()); adb("uninstall", "org.fdroid.fdroid"); time.sleep(3)
+        press("Get Rouse Context"); time.sleep(6); shot("onboarding-get"); t = top()
+        say("or from GitHub", "Onboarding" not in t and "launcher" not in t.lower() and (P not in t or ui("github.com")), t)
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)
