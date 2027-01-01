@@ -9,6 +9,9 @@ import java.io.OutputStream
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CompletableDeferred
@@ -32,9 +35,29 @@ class Pipe(val input: InputStream, val output: OutputStream, private val onClose
 
 class CdpException(message: String) : IOException(message)
 
+private val clock = Executors.newSingleThreadScheduledExecutor { Thread(it, "cdp-clock").apply { isDaemon = true } }
+
+/** Closes the connection if [block] takes longer than [ms], which ends its reads. A browser that's still starting may never answer. */
+private inline fun <T> Pipe.within(ms: Long, block: () -> T): T {
+    val late = AtomicBoolean()
+    val alarm = clock.schedule({ late.set(true); close() }, ms, TimeUnit.MILLISECONDS)
+    try {
+        return block()
+    } catch (e: IOException) {
+        throw if (late.get()) CdpException("the browser didn't answer in ${ms / 1000} s. It may still be starting; try again") else e
+    } finally {
+        alarm.cancel(false)
+    }
+}
+
+/** For a list of tabs, a new one, or the start of a connection. Commands have limits of their own. */
+private const val ANSWER_MS = 15_000L
+
 /** The HTTP side of the debug socket: listing, opening and activating tabs. */
-class CdpHttp(private val connect: () -> Pipe) {
-    fun request(path: String, method: String = "GET"): String = connect().use { pipe ->
+class CdpHttp(private val connect: () -> Pipe, private val limitMs: Long = ANSWER_MS) {
+    fun request(path: String, method: String = "GET"): String = connect().use { it.within(limitMs) { ask(it, path, method) } }
+
+    private fun ask(pipe: Pipe, path: String, method: String): String {
         pipe.output.write("$method $path HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".toByteArray())
         pipe.output.flush()
         val input = BufferedInputStream(pipe.input)
@@ -43,14 +66,14 @@ class CdpHttp(private val connect: () -> Pipe) {
             ?.substringAfter(':')?.trim()?.toInt()
         val body = String(if (length != null) input.readExactly(length) else input.readBytes())
         if (" 200" !in head.first()) throw CdpException("$method ${path.substringBefore('?')}: ${head.first()} $body")
-        body
+        return body
     }
 
     fun json(path: String, method: String = "GET"): JsonElement = Json.parseToJsonElement(request(path, method))
 }
 
 /** A CDP session with one target, over a hand-written WebSocket client. */
-class CdpSession(private val pipe: Pipe, path: String) : Closeable {
+class CdpSession(private val pipe: Pipe, path: String, limitMs: Long = ANSWER_MS) : Closeable {
     private val input = BufferedInputStream(pipe.input, 1 shl 16)
     private val ids = AtomicInteger()
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<JsonObject>>()
@@ -62,12 +85,14 @@ class CdpSession(private val pipe: Pipe, path: String) : Closeable {
 
     init {
         val key = Base64.getEncoder().encodeToString(ByteArray(16).also(random::nextBytes))
-        pipe.output.write(
-            ("GET $path HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray()
-        )
-        pipe.output.flush()
-        val status = readHead(input).first()
+        val status = pipe.within(limitMs) {
+            pipe.output.write(
+                ("GET $path HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                    "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray()
+            )
+            pipe.output.flush()
+            readHead(input).first()
+        }
         if (" 101" !in status) {
             pipe.close()
             throw CdpException("WebSocket refused: $status")
