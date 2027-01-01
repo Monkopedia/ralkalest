@@ -17,6 +17,7 @@ def clear():
     """What lies over everything: the message of a turn, and Chromium's own word about its bottom bar."""
     t=[n["text"] for n in nodes()]
     if "Your AI needs you" in t: tap("^OK$","text")
+    if any("as your default browser" in x for x in t): tap("^CANCEL$","text")
     if "Got it" in t: tap("^Got it$","text")
 _sw=switcher; _tp=tp; _check=check
 def switcher(): clear(); return _sw()

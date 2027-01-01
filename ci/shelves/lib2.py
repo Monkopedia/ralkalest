@@ -21,8 +21,22 @@ def where(name):
     l=lists(); return " ".join(k for k in ("ai","needs","yours","inc") for x in getattr(l,k) if x[1]==name)
 def events(): return re.findall(r"cr_RalkHarness *: ! (.*)",S.run(["adb","logcat","-d","-s","cr_RalkHarness"],capture_output=True,text=True).stdout)
 def hub(): return bool(find("hub_pane_host|tab_list_recycler","resource-id",1))
-def done():
-    bad=log()[:6]+re.findall(r'Abort message.*|Fatal signal.*',S.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout)[:3]; print(sum(res),"of",len(res),"ok; crashes:",bad)
+sys.path.insert(0,HERE+"/.."); import phone
+meant=set(); _do=do; _sh=sh
+def do(c,*a,**k):
+    if c=="die": meant.update(_sh("pidof",P).split())
+    return _do(c,*a,**k)
+def sh(*a):
+    if a[:2]==("am","force-stop"): meant.update(_sh("pidof",P).split())
+    return _sh(*a)
+def crashes():
+    """Since the last fresh start: what Android has on record, Java or native, a process that ended by a crash's signal, and a browser that went without our doing."""
+    time.sleep(3); t=S.run(["adb","logcat","-b","main,system,crash","-d"],capture_output=True,text=True,errors="replace").stdout; assert len(t)>1000,"no log"
+    bad=list(phone.crashes(_sh,P).values()); ours=set(re.findall(r"Start proc (\d+):"+re.escape(P)+r"[:/]",t))|set(re.findall(r"Process "+re.escape(P)+r"(?::\S+)? \(pid (\d+)\) has died",t))
+    bad+=[m[0] for m in re.finditer(r"Process (\d+) exited due to signal (\d+).*",t) if m[2]!="9" and m[1] in ours]
+    bad+=[m[0] for m in re.finditer(r"Process "+re.escape(P)+r" \(pid (\d+)\) has died.*",t) if m[1] not in meant]
+    return bad
+def done(): check("no crash, and no end of the browser but ours",not (c:=crashes()),c); print(sum(map(bool,res)),"of",len(res),"ok; crashes:",c)
 def names(l): return sorted(x[1] for x in l)
 def idof(name,l): return next((re.match(r"\d+",i)[0] for i,u in l if u==name),None)
 def T(id,m,t=10,**k):

@@ -17,8 +17,7 @@ for k in range(6):
     if o: sh("input","keyevent","4"); time.sleep(2)
     else: tap("(?i)^allow this time$","text") if find("(?i)^allow this time$","text",1) else 0
 check("file chooser 3 of 3, also after the microphone",opened==3,opened)
-if "documentsui" not in sh("pm","list","packages"): print("no file picker on this Android: picking a file not tried")
-else:
-    tp(a,"fi"); tap("^Files$","text"); time.sleep(3); tap("Show roots","content-desc"); time.sleep(2); print("roots",texts()[:12]); tap("^Downloads$","text"); time.sleep(2); print("files",texts()[:12]); tap("ralk","text"); time.sleep(4)
-    check("picked: the page has the file",js(a,"document.querySelector('#fi').files.length")==1,(js(a,"said"),top())); check("  still waiting, in front",do("whose",a)=="WAITING" and where("File")=="yours")
+S.run(["adb","install","-r",HERE+"/picker/picker.apk"],capture_output=True); tp(a,"fi"); picked=tap("^Test picker$","text"); shot("s-chooser"); time.sleep(4)
+r=js(a,"(async()=>{var f=document.querySelector('#fi').files;return f.length+' '+(f[0]?f[0].name+' '+await f[0].text():'')})()")
+check("picked: the page has the file, and can read it",picked and r=="1 ralk.txt picked by hand",(picked,r,js(a,"said"),top())); check("  still waiting, in front",do("whose",a)=="WAITING" and where("File")=="yours")
 done()

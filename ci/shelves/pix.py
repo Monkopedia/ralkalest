@@ -7,6 +7,7 @@ def begins(mode):
 for x in ("window_animation_scale","transition_animation_scale","animator_duration_scale"): sh("settings","put","global",x,"0")
 sh("settings","put","secure","accessibility_interactive_ui_timeout_ms","60000")
 for mode in ("light","dark"):
+    if mode=="dark": check("light: no crash",not (c:=crashes()),c)
     begins(mode); s=lambda n: (time.sleep(2),shot(f"{n}-{mode}"))
     switcher(); b("Needs you"); s("10-needs-you-empty"); b("Your AI"); s("11-your-ai-empty"); b("Yours"); tap("^New tab","content-desc")
     for p in ("trains","soup","news","weather"): open_(V%p)
