@@ -2,6 +2,7 @@ package com.monkopedia.ralkalest
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -29,12 +30,20 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
         runCatching {
             if (a.intent !== seen) { seen = a.intent; wanted = a.intent.normal() }
             if (answers.complete || !wanted) return uncover()
+            hush()
             cover()
             a.startActivity(Intent(a, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         }.onFailure { Log.w(Agent.TAG, "no onboarding", it); uncover() }
     }
 
     private fun Intent?.normal() = this != null && action == Intent.ACTION_MAIN && hasCategory(Intent.CATEGORY_LAUNCHER)
+
+    /**
+     * From the third start on, the browser asks to be the default one, and that would come on top of our own questions. It
+     * counts a start only after this, so it begins again once we're done. Its name is the same in every recent Chromium.
+     */
+    private fun hush() = activity.getSharedPreferences("${activity.packageName}_preferences", Context.MODE_PRIVATE).edit()
+        .putInt("Chrome.DefaultBrowserPromo.SessionCount", 0).apply()
 
     private fun cover() {
         if (cover != null) return

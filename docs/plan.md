@@ -47,7 +47,8 @@ emulators run, differs.
 **How ours starts** (`FirstStart.kt`, a stopgap until the browser's Java is rebuilt): the browser's window starts as always, and when
 it comes forward with the launcher's own intent, before its first frame, it gets a plain cover and our onboarding goes on top. So
 the debug socket is there and the tools work. Its mark is `onboarded` in our own preferences, `ralkalest`. Any other intent,
-such as a link, takes the cover off. That's also how the tests skip it: `am start -n …ChromeTabbedActivity` isn't a start from the
+such as a link, takes the cover off. Chromium asks to be the default browser from the third start from the home screen on, which would
+come on top of ours, so its count (`Chrome.DefaultBrowserPromo.SessionCount`) goes back to 0 each time ours comes up. That's also how the tests skip it: `am start -n …ChromeTabbedActivity` isn't a start from the
 home screen. Cromite's own first run would come after it, without `--disable-fre`.
 
 ## Testing

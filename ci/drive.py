@@ -295,8 +295,9 @@ if "onboarding" in only:
             if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
             if not n.endswith("/>"): holders.append(n)
         return found
-    launch = f"am start -W -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"
-    start = lambda: (sh(launch), time.sleep(3))
+    launch = f"am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"
+    # Without -W: now and then that waits forever for the browser's window, which the onboarding covers.
+    start = lambda: (sh(launch), time.sleep(5))
     def film(name, act):
         """The screen's frames, small, while [act] goes on."""
         f = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 12 --bit-rate 16000000 /data/local/tmp/film.mp4"]); time.sleep(2); act(); f.wait()
@@ -369,11 +370,14 @@ if "onboarding" in only:
     sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
     press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
     say("turning dark keeps the place", 'checked="true"' in line("Just show it in Ralkalest")); shot("onboarding-3-dark-show")
-    sh("am force-stop " + P); start(); say("so does being stopped halfway", 'checked="true"' in line("Just show it in Ralkalest"), top())
+    for _ in range(3): sh("am force-stop " + P); start()
+    say("so does being stopped halfway", 'checked="true"' in line("Just show it in Ralkalest"), top())
+    # From the third start on, the browser would ask to be the default one.
+    time.sleep(10); say("the browser asks nothing meanwhile", "Onboarding" in top(), top())
     press("Send a notification"); shot("onboarding-3-dark"); sh("cmd uimode night no"); time.sleep(4); shot("onboarding-3-light"); press("Continue"); time.sleep(2); shot("onboarding-4-android")
     # Android 12 and older has no such question.
     if int(sh("getprop ro.build.version.sdk")) >= 33:
-        say("Android asks about notifications", "permission" in top().lower(), top()); say("and is refused", refuse()); time.sleep(2)
+        say("Android asks about notifications", "GrantPermissions" in top(), top()); say("and is refused", refuse()); time.sleep(2)
         say("says that they're off", ui("Notifications are off")); shot("onboarding-5-denied"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-5-denied-dark"); sh("cmd uimode night no"); time.sleep(4)
         press("Open Android settings"); time.sleep(2); say("opens Android's settings", "settings" in top().lower(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); sh("input keyevent BACK"); time.sleep(2)
         say("goes on once they're on", not ui("Notifications are off") and (ui("You also need Rouse Context") or ui("Connect your AI")), top())
@@ -407,7 +411,10 @@ if "onboarding" in only:
         raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); return coral(raw[len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4:], wide, 4, 1)
     say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification", message="Look at the dot")
     say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
-    sh("cmd uimode night yes"); time.sleep(6); n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
+    sh("cmd uimode night yes"); time.sleep(6)
+    # F-Droid's build tells about its bar at the bottom when its window is made anew, and that dims the rest.
+    if "Got it" in (ui("Name was"), sh("cat /sdcard/u.xml"))[1]: tap("Got it"); time.sleep(2)
+    n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
     # The window made anew, after Android destroyed it: the dot is there from the first frame that isn't the splash, which is one colour.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(4); frames = leave(film("dot", lambda: sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"))); sh("settings put global always_finish_activities 0")
     counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
