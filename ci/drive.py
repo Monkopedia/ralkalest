@@ -194,7 +194,7 @@ def stays_out(state, page, theirs):
 def incognito(state="incognito"):
     """An Incognito tab at the same address as Claude's, in front. No tool may take it for Claude's, also when Claude's is gone."""
     page = "links.html?incognito"; print(f"\n== {state}: {state_line()}", flush=True); front()
-    if check(state, "open", "Links page", url=SITE + page)["error"]: return
+    if not fresh(state, page): return
     mine = tabs_at(page)
     tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
     tap("or type URL") or tap("or type web address"); time.sleep(3)
@@ -226,7 +226,7 @@ def swipe(state, page):
     now = sh("pidof " + P); listed = tabs_at(page)
     return note(state, "setup: swiped away and opened again", "Still their turn" in got.get("text", "") and task and gone and was == now and listed and all(i.isdigit() for i in listed), f"gone={gone} process {was} {now} {listed} {got.get('text', '')[:20]}")
 def fresh(state, page):
-    """Claude at [page] in a tab it opened itself. One that a link opened keeps its number when it's restored, so it's never looked for."""
+    """Claude at [page] in a tab it opened itself, with no earlier one to go back to. One that a link opened keeps its number when it's restored, so it's never looked for."""
     for t in pages():
         if t["url"].startswith(SITE): devtools("close/" + t["id"])
     # Without any tab left the browser closes its window.
