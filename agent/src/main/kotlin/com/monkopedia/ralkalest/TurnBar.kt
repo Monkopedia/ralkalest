@@ -51,11 +51,15 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     private fun start() {
         activity.registerActivityLifecycleCallbacks(this)
+        assistant.start()
         scope.launch {
             agent.turn.current.collectLatest { turn ->
                 hide()
                 while (turn != null) {
-                    if (visible() && runCatching { agent.browser.showing() }.getOrDefault(false) && visible()) show(turn) else hide()
+                    // If it goes wrong once, it's tried again, and later turns still get their bar.
+                    runCatching {
+                        if (visible() && runCatching { agent.browser.showing() }.getOrDefault(false) && visible()) show(turn) else hide()
+                    }.onFailure { Log.w(Agent.TAG, "no bar for the person's turn", it); runCatching { hide() } }
                     delay(LOOK_MS)
                 }
             }
@@ -165,16 +169,19 @@ class TurnBar private constructor(private val activity: Activity) : Application.
     override fun onActivityDestroyed(a: Activity) {
         if (a !== activity) return
         hide()
+        assistant.stop()
         scope.cancel()
     }
     override fun onActivityCreated(a: Activity, state: Bundle?) = Unit
     override fun onActivityStarted(a: Activity) = Unit
     override fun onActivityResumed(a: Activity) {
         resumed = true
+        assistant.refresh()
         // Light or dark may have changed without the window being rebuilt.
         if (night(a) != night) { night = night(a); look = Look(a); hide() }
     }
     private var night = night(activity)
+    private val assistant = Assistant(activity)
     private fun night(a: Activity) = a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
     override fun onActivityPaused(a: Activity) { resumed = false }
     override fun onActivityStopped(a: Activity) = Unit

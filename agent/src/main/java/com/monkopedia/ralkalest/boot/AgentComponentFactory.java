@@ -33,6 +33,7 @@ public final class AgentComponentFactory extends AppComponentFactory {
     private static final String CHROMIUM =
             "org.chromium.chrome.browser.base.SplitCompatAppComponentFactory";
     private static final String BROWSER = "org.chromium.chrome.browser.ChromeTabbedActivity";
+    private static final String SETTINGS = "org.chromium.chrome.browser.settings.SettingsActivity";
     private static final String OURS = "com.monkopedia.ralkalest.";
 
     private static String sApk;
@@ -116,24 +117,25 @@ public final class AgentComponentFactory extends AppComponentFactory {
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         if (ours(name)) return super.instantiateActivity(agent(), name, intent);
         Activity activity = remember(chromium(cl).instantiateActivity(cl, name, intent));
-        if (name.equals(BROWSER)) new Thread(() -> dress(activity), "ralkalest").start();
+        String part = name.equals(BROWSER) ? "TurnBar" : name.equals(SETTINGS) ? "SettingsLook" : null;
+        if (part != null) new Thread(() -> dress(activity, part), "ralkalest").start();
         return activity;
     }
 
-    /** Adds our own parts to the browser's window. Loading them takes a moment, so not on the main thread. */
-    private static void dress(Activity activity) {
+    /** Adds our own parts to one of the browser's windows. Loading them takes a moment, so not on the main thread. */
+    private static void dress(Activity activity, String part) {
         try {
-            Method attach = agent().loadClass(OURS + "TurnBar").getMethod("attach", Activity.class);
+            Method attach = agent().loadClass(OURS + part).getMethod("attach", Activity.class);
             // By the time the main thread gets to this, the window has been made.
             new Handler(Looper.getMainLooper()).post(() -> {
                 try {
                     attach.invoke(null, activity);
                 } catch (Throwable e) {
-                    Log.w("Ralkalest", "the browser's window stays as it is", e);
+                    Log.w("Ralkalest", "this window stays as it is", e);
                 }
             });
         } catch (Throwable e) {
-            Log.w("Ralkalest", "the browser's window stays as it is", e);
+            Log.w("Ralkalest", "this window stays as it is", e);
         }
     }
 

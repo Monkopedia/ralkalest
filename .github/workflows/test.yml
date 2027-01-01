@@ -30,7 +30,7 @@ jobs:
           {"base":"cromite","states":"off turn"},
           {"base":"cromite","states":"gone long"},
           {"base":"cromite","states":"keyboard"},
-          {"base":"cromite","states":"links"},
+          {"base":"cromite","states":"links settings"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4

@@ -10,20 +10,72 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## December 31, 2026: Settings in our theme, with the person's AI on top
+
+**Decision:** The browser's own settings get the aluminium theme: metal behind them, each group a plate, and our lettering
+for the page's name. A group "Your AI" comes first, with the choice of app for the assistant button.
+
+**Approved by:** Jason, in session. They said of the choice of app: "This should be in settings". They then saw settings
+drawn, and answered "Yes" to "can I build them as in the picture I sent? A 'Your AI' group goes on top, with the choice
+of AI for the assistant button. Chromium's own settings follow below, in our look".
+
+**Context:** Settings looked like Chromium's, and had nothing about the AI.
+
+**Not built yet:** "You and your AI", the other line of that group in the drawing. It holds the answers from onboarding,
+which doesn't exist yet.
+
+**Cost:** Switches keep Android's own colours, which follow the wallpaper. The group on top isn't found by the search in
+settings. A few pages, such as the one for the search engine, have lines that stay flat, on the metal behind them.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
+## December 31, 2026: The button for Gemini opens the person's own AI app
+
+**Decision:** The button in the bottom bar opens an app the person chooses, and carries that app's icon, in one colour if
+the app offers that. The first tap asks which app: known AI apps that are installed come first, then "Another app" with
+every app. After that a tap opens the app, and a long press asks again.
+
+**Approved by:** Jason, in session. They asked for it: "we also need to make the Gemini icon swap to selected AI, also how
+do we filter ai apps? Manual list?" The list and the icon: "Yes to all". The drawing, with the first tap and the long
+press described: "Yes, that selector looks fine".
+
+**Context:** The button opened Gemini, whatever AI the person uses.
+
+"Ask Gemini" in the browser's menu does the same as the button: "should this also change to the AI you picked, like the
+button does?" was answered "Yes probably". The picker is also to be in settings; keeping the long press as well: "I guess".
+
+**No known AI app installed:** the button and the menu's line are hidden. Jason: "I think if none of the AI apps we know
+are installed, we should just disable the button", then of the menu "Can't we just hide the menu item?", and of the
+button "Hide, as if disabled".
+
+**Turning it off:** the browser's own "Show Gemini in the toolbar", under Appearance, is gone. A switch in "Your AI" takes
+its place. Jason: "You can disable it in current chrome and we want to support disabling", and of the two places in
+settings, "keep it separate but remove the other setting".
+
+**Not asked:** The switch says "Show in the toolbar". As in Chrome, it only takes the button out of the bar, and the menu's
+line stays. With no known AI app, the switch is off and can't be used. Settings still offer every app then, and choosing
+one brings the button and the line back. While they show and no app is chosen, the menu says "Choose an AI app". A note in
+the picker, which was in the drawing, says that this is only the app the button opens, and that the AI that can use the
+tabs is the one linked in Rouse Context.
+
+**Cost:** The list of known apps is kept by hand, so a new one is under "Another app" until it's added.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8)
+
 ## December 31, 2026: Our name in the browser's texts
 
 **Decision:** Where Chromium's texts call the browser "Chrome", "Google Chrome" or "Chromium", they say "Ralkalest".
 
-**Asked for by:** Jason, in session: "A bunch of places still say chrome". That named the problem; the choices below are
-still to be confirmed.
+**Approved by:** Jason, in session. They asked for it: "A bunch of places still say chrome". What keeps its name, and the
+names of the files, were then put to them as below, and answered "Yes".
 
 **Context:** Only the app's label and logos had been changed. Settings, menus, dialogs and the browser's own pages still
 had the old names.
 
-**Not asked:** what keeps its name. That's credits ("The Chromium Authors", "the Chromium open source project"), Google's
+**What keeps its name:** credits ("The Chromium Authors", "the Chromium open source project"), Google's
 terms, addresses such as `chrome://version`, and other products such as ChromeOS, the Chrome Web Store, Chrome
-Enterprise and DevTools. Where Google itself recommends Chrome, that stays too. Also not asked: the files the browser
-makes for screenshots and QR codes are named `ralkalest_screenshot_…` and `ralkalest_qrcode_…`.
+Enterprise and DevTools. Where Google itself recommends Chrome, that stays too. The files the browser makes for
+screenshots and QR codes are named `ralkalest_screenshot_…` and `ralkalest_qrcode_…`.
 
 **Turned down:** nothing.
 
@@ -46,9 +98,9 @@ hand-back screens".
 **Turned down:** showing the message anywhere else in the browser. Of the list of tabs that need the person, Jason said
 "feels like it won't fit, we should hold it for the dialog".
 
-**Not asked:** The bar hides while the keyboard is up, since it would cover the page's fields. After handing back, the
-person stays on the page until the tab shelves are built, though the drawing goes to the AI's shelf. Leaving the app or the tab puts the dialog away, and it comes back on return
-until it has been answered.
+**Asked after it was built:** The bar hides while the person types. After handing back, they stay on the page until the
+tab shelves are built, though the drawing goes to the AI's shelf. The dialog comes back until it's answered. Jason, on
+those three: "I think so".
 
 **Cost:** Someone already on the tab gets the dialog over the page they're reading.
 

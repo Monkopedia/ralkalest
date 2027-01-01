@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "settings", "gone", "long"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -143,16 +143,24 @@ if "turn" in only:
         if not tap("New tab"): tap("Customize and control"); time.sleep(1); tap("New tab")
         time.sleep(3)
     got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="Look at the note"))); th.start(); time.sleep(3)
-    away = ui("Hand back"); rows.append(("your turn", "no bar on a new tab page", "FAIL" if away else "pass", 0, str(away)))
+    # A menu left open would hide the bar as well.
+    away = ui("Hand back"); clear = "ChromeTabbedActivity" in state_line() and "app_menu_list" not in sh("cat /sdcard/u.xml")
+    rows.append(("your turn", "no bar on a new tab page", "pass" if clear and not away else "FAIL", 0, f"{away} clear={clear}"))
     sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Look at the note"); time.sleep(5); tap("OK"); time.sleep(1); sh("cmd uimode night yes"); time.sleep(8)
     import urllib.request
-    print("tabs, in the browser's order:", [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))], flush=True)
+    order = [t["url"][:50] for t in json.load(urllib.request.urlopen("http://localhost:9222/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
-    bar = ui("Hand back"); shot("turn-5-rebuilt"); rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, str(bar)))
+    # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
+    bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
+    rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
     # The other way too, or everything after this fails for being the person's turn.
     if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
+    # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
+    check("your turn", "your_turn", "Still their turn", message="Never mind this"); showed = tap("Hand back without"); time.sleep(2)
+    r = check("your turn", "your_turn", "without doing it.*wasn't shown", message="The next thing"); print("dialog showed:", showed, flush=True)
+    check("your turn", "read", "Done page|from-a|Name was")
 def links(state):
     """Links that open a tab of their own. Claude goes along, and not to the person's own tabs."""
     print(f"\n== links, {state}: {state_line()}", flush=True); state = "links, " + state
@@ -168,6 +176,69 @@ if "links" in only:
     check("links, person's tab", "read", "Links page"); links("other tab"); sh("input keyevent HOME"); time.sleep(4)
     links("home screen"); hidden("links, home screen"); r = check("links, home screen", "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("links-home")
+if "app" in only:
+    # Only in F-Droid's build: Cromite has no such button. The button for Gemini, and its line in the menu, open an app the person
+    # chooses. There's no AI app here, so they're hidden until settings choose another app.
+    print(f"\n== assistant: {state_line()}", flush=True); call("open", url=SITE)
+    front = lambda: (sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"), time.sleep(4))
+    front(); w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+    node = lambda text: next((n for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")) if text in n), "")
+    home = ui("Customize and control"); x = sh("cat /sdcard/u.xml"); shot("app-1-off"); rows.append(("assistant", "no button without an AI app", "pass" if home and "extra_button" not in x and "AI app" not in x and "Gemini" not in x else "FAIL", 0, str(home)))
+    tap("Customize and control"); time.sleep(2); ui("Find in page"); x = sh("cat /sdcard/u.xml"); shot("app-2-menu-off")
+    rows.append(("assistant", "nor a line in the menu", "pass" if "app_menu_list" in x and "Share" in x and "AI app" not in x and "Gemini" not in x else "FAIL", 0, ""))
+    sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); shot("app-2-menu-end"); tap("Settings"); time.sleep(4)
+    tap("Assistant button"); time.sleep(3); shot("app-3-picker"); rows.append(("assistant", "settings offer every app", "pass" if ui("Which app should this button open?") else "FAIL", 0, ""))
+    tap("Clock"); time.sleep(3); rows.append(("assistant", "settings show the choice", "pass" if ui("Opens Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(3)
+    now = ui("Open Clock"); shot("app-4-chosen"); rows.append(("assistant", "button carries the app", "pass" if now and 'enabled="true"' in node("Open Clock") else "FAIL", 0, str(now)))
+    tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "button opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    front(); tap("Customize and control"); time.sleep(2); ui("Open Clock"); x = sh("cat /sdcard/u.xml"); shot("app-5-menu")
+    rows.append(("assistant", "menu carries it too", "pass" if "app_menu_list" in x and "Open Clock" in x and "Ask Gemini" not in x else "FAIL", 0, ""))
+    tap("Open Clock"); time.sleep(4); top = state_line(); rows.append(("assistant", "menu opens it", "pass" if "clock" in top.split("topResumedActivity")[-1] else "FAIL", 0, top[:160]))
+    front()
+    # The switch in "Your AI", in place of the browser's own, takes the button out of the bar and leaves the menu's line.
+    settings = lambda: (front(), tap("Customize and control"), time.sleep(2), sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2), tap("Settings"), time.sleep(4))
+    settings(); ui("Show in the toolbar"); on = node("Show in the toolbar"); shot("app-6-switch-on")
+    tap("Show in the toolbar"); time.sleep(2); ui("Show in the toolbar"); x = sh("cat /sdcard/u.xml"); shot("app-7-switch-off"); sh("input keyevent BACK"); time.sleep(3)
+    gone = ui("Customize and control") and not node("Open Clock"); shot("app-8-bar-off"); rows.append(("assistant", "switch takes the button away", "pass" if on and gone else "FAIL", 0, on[:120]))
+    tap("Customize and control"); time.sleep(2); rows.append(("assistant", "menu keeps its line", "pass" if ui("Open Clock") else "FAIL", 0, "")); sh("input keyevent BACK"); time.sleep(1)
+    settings(); sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2); tap("Appearance"); time.sleep(3); ui("Theme"); x = sh("cat /sdcard/u.xml"); shot("app-9-appearance")
+    rows.append(("assistant", "the browser's own switch is gone", "pass" if "Theme" in x and "Homepage" in x and "Gemini" not in x else "FAIL", 0, ""))
+    # The list makes its lines anew and uses old ones again when the bar goes off and on. The browser's switch may not turn up under another name.
+    for _ in range(2): tap("Toolbar"); time.sleep(3)
+    ui("Theme"); x = sh("cat /sdcard/u.xml"); shot("app-9b-appearance"); n = x.count('text="Toolbar"')
+    rows.append(("assistant", "and stays gone when the bar was off", "pass" if n == 1 and "Theme" in x and "Gemini" not in x else "FAIL", 0, f"{n} lines say Toolbar"))
+    sh("input keyevent BACK"); time.sleep(2); tap("Search settings"); time.sleep(2); sh("input text toolbar"); time.sleep(3); ui("Toolbar"); x = sh("cat /sdcard/u.xml"); shot("app-10-search")
+    rows.append(("assistant", "search doesn't find it", "pass" if "SettingsActivity" in state_line() and "Display navigation" in x and "Gemini" not in x else "FAIL", 0, ""))
+    settings(); tap("Show in the toolbar"); time.sleep(2); front(); back = ui("Open Clock"); shot("app-11-back"); rows.append(("assistant", "switch brings the button back", "pass" if back else "FAIL", 0, str(back)))
+if "settings" in only:
+    # Our group is on top of the browser's settings, scrolls with them, and opens the picker.
+    print(f"\n== settings: {state_line()}", flush=True); call("open", url=SITE)
+    sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
+    size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
+    up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
+    enter = lambda: (tap("Customize and control"), time.sleep(2), up(), tap("Settings"), time.sleep(4))
+    def theme(night):
+        # Chromium itself can crash when this changes with settings open: unmodified Cromite did in 7 of 50 changes. Only that crash gets another go.
+        for _ in range(4):
+            sh("logcat -b crash -c"); sh("cmd uimode night " + night); time.sleep(8)
+            if "SettingsActivity" in state_line() or not re.search("MultiColumnSettings.* did not return a View from onCreateView", sh("logcat -b crash -d")): return
+            rows.append(("settings", "Chromium's own crash, once more", "pass", 0, "theme to " + night)); sh("cmd uimode night " + {"yes": "no", "no": "yes"}[night])
+            sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(6); enter()
+    enter(); shot("settings-1")
+    # Ours works before each frame, so a change made every time would keep it drawing for as long as it's open.
+    sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}"))
+    rows.append(("settings", "comes to rest", "pass" if drawn and int(drawn.group(1)) < 10 else "FAIL", 0, drawn.group(0) if drawn else "no count"))
+    # Android keeps the window when it turns dark, and nothing of the light one may go on working in it.
+    theme("yes"); sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}")); shot("settings-dark")
+    rows.append(("settings", "comes to rest after turning dark", "pass" if drawn and int(drawn.group(1)) < 10 and "SettingsActivity" in state_line() else "FAIL", 0, drawn.group(0) if drawn else "no count"))
+    theme("no")
+    row = ui("Assistant button"); below = ui("Search engine"); rows.append(("settings", "our group is on top", "pass" if row and below and row[1] < below[1] else "FAIL", 0, f"{row} {below}"))
+    up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
+    for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)
+    again = ui("Assistant button"); rows.append(("settings", "and comes back to its place", "pass" if row and again == row else "FAIL", 0, str(again)))
+    tap("Assistant button"); time.sleep(3); rows.append(("settings", "opens the picker", "pass" if ui("Which app should this button open?") else "FAIL", 0, "")); shot("settings-3")
+    sh("input keyevent BACK"); time.sleep(1); tap("Privacy and security"); time.sleep(3); shot("settings-4"); rows.append(("settings", "the browser's own still open", "pass" if ui("Delete browsing data") or ui("Clear browsing data") else "FAIL", 0, ""))
+    for _ in range(2): sh("input keyevent BACK"); time.sleep(1)
 if "gone" in only:
     # Android destroys the window as soon as it's left.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(6)
