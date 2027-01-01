@@ -17,4 +17,4 @@ for i in $(seq 90); do
     { sleep 2; echo "Android was done with the install after about $((i - 1)) s"; exit 0; }
   sleep 1
 done
-echo "Android didn't say within 90 s that it was done with the install"
+echo "::warning::Android didn't say within 90 s that it was done with the install"
