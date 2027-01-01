@@ -76,8 +76,9 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             var v: View? = decor.named(name)
             while (v != null && v !== base) { clear(v); v = v.parent as? View }
         }
-        (decor.named("action_bar") as? ViewGroup)?.children()?.filterIsInstance<TextView>()?.forEach {
-            if (it.typeface !== look.heading) { it.typeface = look.heading; it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f) }
+        val bar = decor.named("action_bar") as? ViewGroup
+        bar?.children()?.filterIsInstance<TextView>()?.forEach {
+            if (it.typeface !== look.heading) { it.typeface = look.heading; it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f); fit(bar, it) }
             tint(it, ink)
         }
         // The field to search in, before and after it's opened.
@@ -92,6 +93,15 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         val main = decor.named("preferences_header")?.named("recycler_view") as? ViewGroup
         lists(decor.named("settings_content")) { list(it, it === main) }
         if (main != null) group(main)
+    }
+
+    /** The browser's bar has one height whatever the text size, and cuts off a large title. */
+    private fun fit(bar: View, title: TextView) {
+        val needed = title.paint.fontMetricsInt.run { bottom - top } + look.dp(8)
+        if (bar.layoutParams.height !in 1 until needed) return
+        bar.layoutParams = bar.layoutParams.apply { height = needed }
+        // The bar centres its buttons in this height, and the title in the whole of it.
+        bar.minimumHeight = needed
     }
 
     private fun lists(root: View?, found: (ViewGroup) -> Unit) {
