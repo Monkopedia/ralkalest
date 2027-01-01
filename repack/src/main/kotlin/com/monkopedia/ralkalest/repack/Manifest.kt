@@ -12,6 +12,7 @@ private const val EXPORTED = 0x01010010
 private const val EXCLUDE_FROM_RECENTS = 0x01010017
 private const val AUTHORITIES = 0x01010018
 private const val VALUE = 0x01010024
+private const val CONFIG_CHANGES = 0x0101001f
 private const val COMPONENT_FACTORY = 0x0101057a
 private const val THEME_NO_DISPLAY = 0x01030055
 
@@ -72,6 +73,15 @@ fun editManifest(manifest: AndroidManifestBlock, newPackage: String, label: Stri
         bool("exported", EXPORTED, false)
     }
     if (harness) {
+        // To open the onboarding directly.
+        app.newElement("activity").apply {
+            string("name", NAME, "$OURS.OnboardingActivity")
+            string("permission", PERMISSION, "android.permission.DUMP")
+            bool("exported", EXPORTED, true)
+            string("taskAffinity", 0x01010012, "$OURS.onboarding")
+            // What Chromium's own first run deals with itself: turning, dark and light, sizes and more.
+            createAndroidAttribute("configChanges", CONFIG_CHANGES).setTypeAndData(com.reandroid.arsc.value.ValueType.HEX, 0x40001fb3)
+        }
         app.newElement("provider").apply {
             string("name", NAME, "$OURS.Harness")
             string("authorities", AUTHORITIES, "$newPackage.harness")

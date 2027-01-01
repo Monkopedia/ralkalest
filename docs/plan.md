@@ -27,6 +27,23 @@ Read in source at that tag, not run:
 7. **Scope guard**: tools act only on tabs Claude opened, itself or by a click. CDP itself can reach every tab and cookie in the app, so this is a rule in our code and not a sandbox.
 8. **Cold start**: the socket exists only after an activity has started. With the browser not running, a background activity launch is blocked by Android unless the user grants "display over other apps". Proof A reports this rather than solving it.
 
+## Chromium's first run
+
+Read from the code in F-Droid's 160.0.8195.60, which the phone gets, and not seen running there. Cromite 153, which the
+emulators run, differs.
+
+- **F-Droid's build has no first run.** Nothing in it starts `FirstRunActivity`. Each of the browser's windows and launchers
+  sets `first_run_flow` to true in `<package>_preferences` as it opens, so that says nothing about whether someone is new.
+  An onboarding has to keep a mark of its own, and has to be started by our code.
+- **Cromite does start it**, before its first window, unless `--disable-fre` is given. What the browser was opened for
+  goes along as a `PendingIntent` in the extra `Extra.FreChromeLaunchIntent`, and is sent when first run ends.
+- **The terms:** accepting them sets `EulaAccepted` in the browser's `Local State`. F-Droid's build sets it without asking,
+  each time it loads and finds `first_run_flow` true and this one not. So an onboarding needn't do anything for it.
+- **Statistics and crash reports:** Chromium's own first run stores its answer in
+  `Chrome.Privacy.UsageAndCrashReportingPermittedByUser`. Nobody is asked in F-Droid's build, and without an answer it's no.
+- **What else first run would do there:** offer sign-in, syncing, a search engine and the default browser. At its end it also
+  sets `low_entropy_source_fre_completed` and `skip_welcome_page`.
+
 ## Testing
 
 GitHub's free x86_64 runners with KVM, and a Google APIs image that translates arm64. If translation can't run Chromium, the fallback is the same repackaging and dex on an x86_64 Chromium build.

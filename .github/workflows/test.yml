@@ -31,6 +31,7 @@ jobs:
           {"base":"cromite","states":"gone long"},
           {"base":"cromite","states":"keyboard"},
           {"base":"cromite","states":"links settings"},
+          {"base":"cromite","states":"onboarding"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4

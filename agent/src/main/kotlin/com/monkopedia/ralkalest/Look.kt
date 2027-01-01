@@ -32,10 +32,18 @@ class Look(private val context: Context) {
     private val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val ink = if (dark) 0xffeceef0.toInt() else 0xff1a1d20.toInt()
     val dim = if (dark) 0xffb4babf.toInt() else 0xff474e55.toInt()
-    private val link = if (dark) 0xff5cc8bd.toInt() else 0xff0e5f57.toInt()
+    internal val link = if (dark) 0xff5cc8bd.toInt() else 0xff0e5f57.toInt()
     private val high = if (dark) 0x33ffffff else 0xf2ffffff.toInt()
     private val low = if (dark) 0x8c000000.toInt() else 0x4728323c
     private val edge = if (dark) 0x99000000.toInt() else 0x593c4650
+
+    /** A button that can't be used, a question that's still to come, and the ground of a hollow. The other three are for the onboarding's pictures. */
+    val off = if (dark) 0xff3a3f44.toInt() else 0xffcdd2d6.toInt()
+    val hollow = if (dark) 0xff1b1e21.toInt() else 0xfffbfcfc.toInt()
+    val tab = if (dark) 0xff8d959c.toInt() else 0xff8a939b.toInt()
+    val field = if (dark) 0xff33373b.toInt() else Color.WHITE
+    val card = if (dark) 0xff2b2f33.toInt() else Color.WHITE
+    val disc: Bitmap by lazy { context.assets.open("ralkalest/look/disc.png").use { BitmapFactory.decodeStream(it) } }
     private val metal by lazy { picture(if (dark) "menuq-d" else "menuq-l") }
     private val teal by lazy { picture("teal") }
     private val sora by lazy {
@@ -64,7 +72,7 @@ class Look(private val context: Context) {
 
     /** A hollow in the metal, for lists. */
     fun well(radius: Int): Drawable = GradientDrawable().apply {
-        setColor(if (dark) 0xff1b1e21.toInt() else 0xfffbfcfc.toInt())
+        setColor(hollow)
         cornerRadius = dp(radius).toFloat()
         setStroke(dp(1), low)
     }
@@ -120,6 +128,11 @@ class Look(private val context: Context) {
             }
         }
         setOnClickListener { press() }
+    }
+
+    companion object {
+        const val TEAL = 0xff26a69a.toInt()
+        const val CORAL = 0xffe8737d.toInt()
     }
 }
 

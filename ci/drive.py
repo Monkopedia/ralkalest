@@ -71,7 +71,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "settings", "gone", "long"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "turn", "app", "settings", "gone", "long", "onboarding"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -283,6 +283,59 @@ if "long" in only:
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); call("open", url=SITE)
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
+if "onboarding" in only:
+    # Its screens, opened directly. It starts as on a new phone, so the browser's own data goes too: nothing else can come after this.
+    say = lambda what, ok, more="": (rows.append(("onboarding", what, "pass" if ok else "FAIL", 0, str(more)[:160])), print(*rows[-1], sep=" ; ", flush=True))
+    def line(text):
+        """What the screen says of the thing with this text, or of the one that holds it."""
+        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); found = ""; holders = []
+        for n in re.findall(r"<node [^>]*>|</node>", x):
+            if n == "</node>": holders.pop(); continue
+            if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
+            if not n.endswith("/>"): holders.append(n)
+        return found
+    start = lambda: (sh(f"am start -W -n {P}/com.monkopedia.ralkalest.OnboardingActivity"), time.sleep(2))
+    top = lambda: state_line().split("topResumedActivity")[-1]
+    press = lambda text: (tap(text), time.sleep(1.5))
+    size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night no")
+    sh("am force-stop " + P); sh("pm clear " + P); start()
+    say("starts with a welcome", ui("Get started") and ui("A browser you and your AI share.")); shot("onboarding-1-light")
+    press("Get started"); say("asks what it's for", ui("What will you use Ralkalest for?")); shot("onboarding-2-none")
+    a, b, c = line("Just AI control"), line("All my browsing"), line("Continue")
+    say("nothing is chosen in advance", 'checked="false"' in a and 'checked="false"' in b and 'enabled="false"' in c, a[:60])
+    press("Continue"); say("an answer is needed", ui("What will you use Ralkalest for?"))
+    press("All my browsing"); b, c = line("All my browsing"), line("Continue"); shot("onboarding-2-light")
+    say("an answer can be chosen", 'checked="true"' in b and 'enabled="true"' in c)
+    sh("settings put system user_rotation 1"); time.sleep(4); shot("onboarding-2-wide")
+    sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1); b = line("All my browsing"); press("Continue"); say("works sideways", 'checked="true"' in b and ui("Tell you when a tab is waiting?")); shot("onboarding-3-wide")
+    sh("settings put system user_rotation 0"); time.sleep(4); say("and when turned back", ui("Tell you when a tab is waiting?"))
+    sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
+    press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
+    say("turning dark keeps the place", 'checked="true"' in line("Just show it in Ralkalest")); shot("onboarding-3-dark-show")
+    sh("am force-stop " + P); start(); say("so does being stopped halfway", 'checked="true"' in line("Just show it in Ralkalest"), top())
+    press("Send a notification"); shot("onboarding-3-dark"); sh("cmd uimode night no"); time.sleep(4); shot("onboarding-3-light"); press("Continue"); time.sleep(2); shot("onboarding-4-android")
+    # Android 12 and older has no such question.
+    if int(sh("getprop ro.build.version.sdk")) >= 33:
+        say("Android asks about notifications", "permission" in top().lower(), top()); say("and is refused", tap("Don\u2019t allow") or tap("Don't allow")); time.sleep(2)
+        say("says that they're off", ui("Notifications are off")); shot("onboarding-5-denied"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-5-denied-dark"); sh("cmd uimode night no"); time.sleep(4)
+        press("Open Android settings"); time.sleep(2); say("opens Android's settings", "settings" in top().lower(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); sh("input keyevent BACK"); time.sleep(2)
+        say("goes on once they're on", not ui("Notifications are off") and (ui("You also need Rouse Context") or ui("Connect your AI")), top())
+    shot("onboarding-6-missing"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-6-missing-dark"); sh("cmd uimode night no"); time.sleep(4)
+    rouse = os.environ.get("RUNNER_TEMP", "") + "/in/rouse.apk"
+    if os.path.exists(rouse):
+        say("misses Rouse Context", ui("You also need Rouse Context")); print(adb("install", "-r", rouse)[-60:]); sh("input keyevent HOME"); time.sleep(1); start()
+        say("finds it when it's there", ui("Connect your AI")); shot("onboarding-6-connect"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-6-connect-dark"); sh("cmd uimode night no"); time.sleep(4)
+        press("Open Rouse Context"); time.sleep(2); say("opens it", "com.rousecontext" in top(), top()); start()
+        say("then says how to try it", ui("Open Wikipedia in Ralkalest")); shot("onboarding-7-connected"); sh("input keyevent BACK"); time.sleep(1.5)
+    press("Do this later"); say("ends with the answers", ui("You're all set") and ui("isn't connected yet") and ui("All my browsing") and ui("Notification")); shot("onboarding-7-light")
+    sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-7-dark")
+    press("Used for"); shot("onboarding-2-dark"); press("Just AI control"); shot("onboarding-2-dark-ai"); press("Continue"); shot("onboarding-7-ai")
+    say("an answer can be changed", ui("You're all set") and ui("Just AI control") and ui("Done") and not line("Make this my default browser"))
+    press("Used for"); press("All my browsing"); press("Continue"); press("Make this my default browser"); time.sleep(2); shot("onboarding-8-default"); say("Android asks about the default browser", "permission" in top().lower() or "role" in top().lower(), top())
+    sh("input keyevent BACK"); time.sleep(3); say("and then it's over", "Onboarding" not in top(), top())
+    start(); say("a new start begins at the beginning", ui("Get started")); shot("onboarding-1-dark"); sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", "Onboarding" not in top(), top())
+    sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)

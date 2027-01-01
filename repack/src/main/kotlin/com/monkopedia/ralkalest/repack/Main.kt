@@ -56,6 +56,7 @@ fun main(args: Array<String>) {
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }
             for (name in LOOK) out.add("assets/ralkalest/look/$name", art("look/$name"), ZipEntry.DEFLATED)
+            out.add("assets/ralkalest/look/disc.png", art("icon/disc-390.png"), ZipEntry.STORED)
             println("page texts: dropped $texts languages")
             println("boot dex is ${dexName(dexCount + 1)}; agent dex: ${agent.joinToString { "${it.name} ${it.length()}" }}; harness: $harness")
         }

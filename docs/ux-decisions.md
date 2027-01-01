@@ -10,6 +10,42 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## January 1, 2027: Onboarding (being built)
+
+**Decision:** A new person gets our own screens before the browser: a welcome, questions about how the browser should
+behave, connecting Rouse Context, and a last screen with the answers, each of which can be changed there.
+
+**Approved by:** Jason, in session. The questions are theirs: "first question is are you using ralkalest for just AI control
+or for all browsing", "what access should AI have, full access, granted access (when you say so), or access to just tabs it
+makes", "2 options of share my logins or keep ai tabs separate" and "if you want push notifications when a tab is waiting
+on you". They saw the screens drawn, and answered a list with suggestions: "Otherwise yes to anything I didn't mention".
+Those on the list for onboarding, all with a yes suggested:
+
+- "Just AI control" skips the questions about tabs and logins.
+- If the AI has its own logins, a tab handed to it stays signed in as the person, and the screen says so.
+- Connecting Rouse Context is part of it.
+- No answer is chosen in advance. Until there is one, "Continue" can't be used. Jason: "We need a disabled state for buttons
+  then".
+- The AI stays out of Incognito, even with "Every tab".
+- It says "your AI", not "Claude".
+
+**Built so far:** the welcome, what the browser is for, how to hear about a waiting tab, connecting, and the end. Only test
+builds can open it. It doesn't yet come up by itself. The answers are kept, but only the last screen acts on them:
+how to hear about a waiting tab still has to reach the hand-over, and the dot on the tabs button isn't there.
+
+**Left out, because it would do nothing yet:** the questions about tabs and logins, opening on the AI's tabs, "You can change
+the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as
+the phone tilts is a separate step.
+
+**Not asked:** With two questions, the welcome says "Two questions first". Someone who stops halfway comes back to the same
+question, with their own answers. "Get Rouse Context" opens its latest release on GitHub. Turning notifications on in
+Android's settings after refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle.
+
+**Cost:** With "Just show it in Ralkalest" the AI's message only shows in the browser, so the person doesn't hear of it while
+they're elsewhere.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on Chromium's own first run
+
 ## December 31, 2026: Settings in our theme, with the person's AI on top
 
 **Decision:** The browser's own settings get the aluminium theme: metal behind them, each group a plate, and our lettering
