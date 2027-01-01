@@ -90,7 +90,10 @@ def first_turn():
 def turn(case, field=FIELD, real=False):
     r = []; th = threading.Thread(target=lambda: r.append(tool("your_turn", message="Sign in"))); th.start(); time.sleep(3)
     notification() if real else show("Sign in"); time.sleep(6); answer()
-    if P not in sh("dumpsys window | grep mCurrentFocus"): raise RuntimeError("the browser didn't come to the front, so there's no field to tap")
+    for _ in range(10):  # a slow machine may still be bringing the window up
+        if P in sh("dumpsys window | grep mCurrentFocus"): break
+        time.sleep(1)
+    else: raise RuntimeError("the browser didn't come to the front, so there's no field to tap")
     tries(case, field); th.join()
     give_back(); time.sleep(1); tool("your_turn")
 def url(case, auto=False, host="localhost"): return f"http://{host}:8001/signin.html?n={case}" + ("&auto=1" if auto else "")
