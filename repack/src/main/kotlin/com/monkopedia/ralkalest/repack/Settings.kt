@@ -19,7 +19,7 @@ class GeminiSwitch {
 
     fun replace(name: String, bytes: ByteArray): ByteArray {
         if (!name.startsWith("res/") || !name.endsWith(".xml")) return bytes
-        if (listOf(Charsets.UTF_8, Charsets.UTF_16LE).none { bytes.holds(KEY.toByteArray(it)) }) return bytes
+        if (!bytes.holds(KEY)) return bytes
         val xml = ResXmlDocument().apply { readBytes(ByteArrayInputStream(bytes)) }
         for (element in xml.recursiveElements().asSequence().filter { e -> e.attributes.asSequence().any { it.valueAsString == KEY } }.toList()) {
             for (id in TEXTS) checkNotNull(element.searchAttributeByResourceId(id)) { "$KEY has other texts than expected" }.setValueAsString(MARK)
@@ -31,6 +31,4 @@ class GeminiSwitch {
 
     /** Cromite, which the emulators run, has no such button. */
     fun check(phone: Boolean) = check(found == 1 || !phone && found == 0) { "$found switches for the button for Gemini, not 1; see Settings.kt" }
-
-    private fun ByteArray.holds(part: ByteArray) = (0..size - part.size).any { at -> part.indices.all { this[at + it] == part[it] } }
 }

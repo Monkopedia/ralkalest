@@ -31,6 +31,7 @@ fun main(args: Array<String>) {
         val unwindable = apk.entries().asSequence().map { it.name }.filter { it.startsWith("lib/") && it.endsWith("/libchrome.so") }.toSet()
         val logos = Logos()
         val switch = GeminiSwitch()
+        val menu = MenuWindow(table.listPackages().first().getResource("id", "app_menu_list")!!.resourceId)
         var texts = 0
         val dexCount = generateSequence(1) { it + 1 }.takeWhile { apk.getEntry(dexName(it)) != null }.count()
 
@@ -43,13 +44,14 @@ fun main(args: Array<String>) {
                     "resources.arsc" -> keepEnglish(apk.bytes(entry.name), label).also { renameTablePackage(it, old, newPackage) }
                     in icon -> icon.getValue(entry.name)
                     in unwindable -> cutUnwindTables(apk.bytes(entry.name))
-                    else -> if (isEnglishText(entry.name)) namePak(apk.bytes(entry.name), label) else switch.replace(entry.name, logos.replace(entry.name, apk.bytes(entry.name)))
+                    else -> if (isEnglishText(entry.name)) namePak(apk.bytes(entry.name), label) else menu.mark(entry.name, switch.replace(entry.name, logos.replace(entry.name, apk.bytes(entry.name))))
                 }
                 out.add(entry.name, bytes, entry.method)
             }
             val phone = apk.entries().asSequence().any { it.name.startsWith("lib/arm64-v8a/") }
             logos.check(phone)
             switch.check(phone)
+            menu.check()
             File(bootDir, "classes.dex").let { out.add(dexName(dexCount + 1), it.readBytes(), ZipEntry.STORED) }
             val agent = File(args[5]).listFiles { f -> f.name.endsWith(".dex") }!!.sortedBy { it.name }
             agent.forEach { out.add("assets/ralkalest/${it.name}", it.readBytes(), ZipEntry.DEFLATED) }

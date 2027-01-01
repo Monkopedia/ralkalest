@@ -3,6 +3,7 @@ package com.monkopedia.ralkalest
 import android.app.Activity
 import android.app.Application
 import android.app.Dialog
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Rect
@@ -51,6 +52,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     private fun start() {
         activity.registerActivityLifecycleCallbacks(this)
+        bars += this
         assistant.start()
         scope.launch {
             agent.turn.current.collectLatest { turn ->
@@ -168,6 +170,7 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     override fun onActivityDestroyed(a: Activity) {
         if (a !== activity) return
+        bars -= this
         hide()
         assistant.stop()
         scope.cancel()
@@ -194,12 +197,34 @@ class TurnBar private constructor(private val activity: Activity) : Application.
         /** The browser's list of tabs, which covers the page in the same window. */
         private const val LIST_OF_TABS = "tab_switcher_view_holder"
 
-        /** Called by the boot dex once the browser has made its window. */
+        private val bars = mutableListOf<TurnBar>()
+
+        /** Called by the boot dex once the browser has made its window, and before that's drawn. */
         @JvmStatic
         fun attach(activity: Activity) {
             if (activity.isDestroyed || activity.isFinishing) return
             runCatching { TurnBar(activity).start() }.onFailure { Log.w(Agent.TAG, "no bar for the person's turn", it) }
         }
+
+        /** Called by the boot dex when the browser's menu opens, with a view in it. */
+        @JvmStatic
+        fun menu(mark: View) {
+            val owner = generateSequence(mark.context) { (it as? ContextWrapper)?.baseContext }.firstOrNull { it is Activity }
+            bars.firstOrNull { it.activity === owner }?.assistant?.menu(mark.rootView)
+        }
+    }
+}
+
+/**
+ * Does [work] before each frame of [root]'s window. If that moves things, the frame waits until they're in place, or
+ * the browser's own look would show in it. Not for long, in case it never comes to rest.
+ */
+internal class BeforeFrame(private val root: View, private val work: () -> Unit) : ViewTreeObserver.OnPreDrawListener {
+    private var waited = 0
+    override fun onPreDraw(): Boolean {
+        work()
+        if (!root.isLayoutRequested) { waited = 0; return true }
+        return waited++ >= 5
     }
 }
 

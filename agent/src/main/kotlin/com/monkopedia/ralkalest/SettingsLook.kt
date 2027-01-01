@@ -19,7 +19,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -40,12 +39,16 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     private val dim = shades(look.dim)
     private val wells = mutableMapOf<String, Drawable>()
     private var failed = false
-    private val watch = ViewTreeObserver.OnPreDrawListener {
+    private val watch = BeforeFrame(decor) {
         if (!failed) runCatching { dress() }.onFailure { failed = true; Log.w(Agent.TAG, "settings stay as they are", it) }
-        true
     }
 
+    private val draw = View::class.java.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }
+    private val nowhere = Canvas()
+
     private var ours: LinearLayout? = null
+    /** How far the list has to go back up once it has made room for our group. */
+    private var back = 0
     private var row: View? = null
     private var toggle: View? = null
     private val folded = mutableMapOf<View, Int>()
@@ -89,6 +92,9 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
     }
 
     private fun list(list: ViewGroup, leads: Boolean) {
+        // The list gives its lines their plates while it's drawn, so after this and in the same frame. It does so once for
+        // each change, and if that happens here, on a canvas that leads nowhere, ours are the last.
+        draw.invoke(list, nowhere)
         clear(list)
         (list.parent as? View)?.let(::clear)
         val lines = list.children().filter { it.visibility == View.VISIBLE && !fold(it) }.sortedBy { it.top }
@@ -150,6 +156,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             list.accessibilityTraversalAfter = it.id
             ours = it
             shown = null
+            back = 0
         }
         val app = choice.app
         if (shown != (app?.id ?: "")) fill(app)
@@ -168,9 +175,10 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             list.setPadding(list.paddingLeft, room, list.paddingRight, list.paddingBottom)
             list.clipToPadding = false
             // Not for someone further down, such as after going back.
-            if (atTop) list.post { list.scrollBy(0, -more) }
+            if (atTop) back += more
             return
         }
+        if (back != 0) { list.scrollBy(0, -back); back = 0 }
         val lines = list.children().sortedBy { it.top }
         if (!list.canScrollVertically(-1)) first = lines.firstOrNull()?.let(::says)
         val top = lines.firstOrNull { first != null && says(it) == first }
@@ -266,6 +274,14 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
 
     private val LIST = activity.resources.getIdentifier("recycler_view", "id", activity.packageName)
 
+    /**
+     * When light or dark changes, the browser waits for the next layout to put its search field right. If Android makes the
+     * activity anew before that and keeps the window, the old one hears of the new one's layout and crashes the browser.
+     * So what still waits is told now, while the old one is whole.
+     */
+    override fun onActivityPreDestroyed(a: Activity) {
+        if (a === activity) runCatching { decor.viewTreeObserver.dispatchOnGlobalLayout() }.onFailure { Log.w(Agent.TAG, "something in settings still waits for a layout", it) }
+    }
     override fun onActivityDestroyed(a: Activity) {
         if (a !== activity) return
         // Android can keep the window for the activity that comes after this one, such as when it turns dark.
@@ -285,7 +301,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         /** As in Settings.kt in repack. */
         private const val MARK = "\u2060"
 
-        /** Called by the boot dex once the window has been made. */
+        /** Called by the boot dex once the window has been made, and before it's drawn. */
         @JvmStatic
         fun attach(activity: Activity) {
             if (activity.isDestroyed || activity.isFinishing) return

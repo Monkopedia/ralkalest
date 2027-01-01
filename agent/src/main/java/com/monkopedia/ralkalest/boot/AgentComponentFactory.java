@@ -9,14 +9,13 @@ import android.content.ContentProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
-import android.os.Handler;
-import android.os.Looper;
+import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import dalvik.system.InMemoryDexClassLoader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +37,7 @@ public final class AgentComponentFactory extends AppComponentFactory {
 
     private static String sApk;
     private static ClassLoader sAgent;
+    private static final Object LOADING = new Object();
     private static final List<WeakReference<Activity>> sActivities = new ArrayList<>();
     private AppComponentFactory mChromium;
 
@@ -69,7 +69,14 @@ public final class AgentComponentFactory extends AppComponentFactory {
         return mChromium;
     }
 
-    private static synchronized ClassLoader agent() {
+    /** Has a lock of its own, so that it can load while the browser makes its activities. */
+    private static ClassLoader agent() {
+        synchronized (LOADING) {
+            return load();
+        }
+    }
+
+    private static ClassLoader load() {
         if (sAgent == null) {
             List<ByteBuffer> dex = new ArrayList<>();
             try (ZipFile apk = new ZipFile(sApk)) {
@@ -109,6 +116,8 @@ public final class AgentComponentFactory extends AppComponentFactory {
     @Override
     public Application instantiateApplication(ClassLoader cl, String name)
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
+        // Chromium's other processes have a name of their own, and nothing of ours.
+        if (!Application.getProcessName().contains(":")) new Thread(AgentComponentFactory::warm, "ralkalest").start();
         return chromium(cl).instantiateApplication(cl, name);
     }
 
@@ -118,25 +127,55 @@ public final class AgentComponentFactory extends AppComponentFactory {
         if (ours(name)) return super.instantiateActivity(agent(), name, intent);
         Activity activity = remember(chromium(cl).instantiateActivity(cl, name, intent));
         String part = name.equals(BROWSER) ? "TurnBar" : name.equals(SETTINGS) ? "SettingsLook" : null;
-        if (part != null) new Thread(() -> dress(activity, part), "ralkalest").start();
+        if (part != null) activity.registerActivityLifecycleCallbacks(new Dress(part));
         return activity;
     }
 
-    /** Adds our own parts to one of the browser's windows. Loading them takes a moment, so not on the main thread. */
-    private static void dress(Activity activity, String part) {
+    /** Loading our parts takes a moment, so it starts with the process. By the time a window is made, they're there. */
+    private static void warm() {
         try {
-            Method attach = agent().loadClass(OURS + part).getMethod("attach", Activity.class);
-            // By the time the main thread gets to this, the window has been made.
-            new Handler(Looper.getMainLooper()).post(() -> {
-                try {
-                    attach.invoke(null, activity);
-                } catch (Throwable e) {
-                    Log.w("Ralkalest", "this window stays as it is", e);
-                }
-            });
+            for (String part : new String[] {"TurnBar", "SettingsLook"}) {
+                Class.forName(OURS + part, true, agent());
+            }
+        } catch (Throwable e) {
+            Log.w("Ralkalest", "our parts didn't load early", e);
+        }
+    }
+
+    /** Hands one of our parts something of the browser's. */
+    private static <T> void tell(String part, String what, Class<T> type, T value) {
+        try {
+            agent().loadClass(OURS + part).getMethod(what, type).invoke(null, value);
         } catch (Throwable e) {
             Log.w("Ralkalest", "this window stays as it is", e);
         }
+    }
+
+    /** The browser's menu is about to be shown. See MenuMark. */
+    static void menu(View mark) {
+        tell("TurnBar", "menu", View.class, mark);
+    }
+
+    /** Adds our own parts to one of the browser's windows, before its first frame. Any later and Chromium's look shows first. */
+    private static final class Dress implements Application.ActivityLifecycleCallbacks {
+        private final String mPart;
+
+        Dress(String part) {
+            mPart = part;
+        }
+
+        @Override
+        public void onActivityPostCreated(Activity activity, Bundle state) {
+            tell(mPart, "attach", Activity.class, activity);
+        }
+
+        @Override public void onActivityCreated(Activity activity, Bundle state) {}
+        @Override public void onActivityStarted(Activity activity) {}
+        @Override public void onActivityResumed(Activity activity) {}
+        @Override public void onActivityPaused(Activity activity) {}
+        @Override public void onActivityStopped(Activity activity) {}
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+        @Override public void onActivityDestroyed(Activity activity) {}
     }
 
     @Override

@@ -3,7 +3,7 @@
 Everything goes: adb shell -> harness provider -> bind -> McpProviderService.connect() -> MCP over
 the socket -> tool -> the browser's own debug socket.
 """
-import json, os, re, shlex, subprocess, sys, threading, time
+import collections, json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
 rows = []
@@ -233,15 +233,28 @@ if "settings" in only:
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
-    enter = lambda: (tap("Customize and control"), time.sleep(2), up(), tap("Settings"), time.sleep(4))
-    def theme(night):
-        # Chromium itself can crash when this changes with settings open: unmodified Cromite did in 7 of 50 changes. Only that crash gets another go.
-        for _ in range(4):
-            sh("logcat -b crash -c"); sh("cmd uimode night " + night); time.sleep(8)
-            if "SettingsActivity" in state_line() or not re.search("MultiColumnSettings.* did not return a View from onCreateView", sh("logcat -b crash -d")): return
-            rows.append(("settings", "Chromium's own crash, once more", "pass", 0, "theme to " + night)); sh("cmd uimode night " + {"yes": "no", "no": "yes"}[night])
-            sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(6); enter()
-    enter(); shot("settings-1")
+    def theme(night): sh("cmd uimode night " + night); time.sleep(8)
+    # The browser's own look may not show on the way, not even for one frame. Its lines and backgrounds are one plain colour, and ours are metal.
+    def watch(what, act, page=False):
+        film = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 20 --bit-rate 16000000 /data/local/tmp/film.mp4"]); time.sleep(2); act(); film.wait()
+        adb("pull", "/data/local/tmp/film.mp4", f"{OUT}/film-{what.replace(' ', '-')}.mp4"); wide, high = 108, 240
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{OUT}/film-{what.replace(' ', '-')}.mp4", "-vf", f"scale={wide}:{high}:flags=neighbor,format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], stdout=subprocess.PIPE).stdout
+        size = wide * high * 3; before, theirs = 0, []
+        for n in range(len(raw) // size):
+            # With a pink page to start from, everything counts from the first frame without it. That page has to have been in the film.
+            if page and before == n:
+                whole = raw[n * size:(n + 1) * size]
+                if sum(x > y + 80 and z > y + 80 for x, y, z in zip(whole[::3], whole[1::3], whole[2::3])) > wide * high // 50: before += 1; continue
+            part = raw[n * size + wide * 60 * 3:n * size + wide * 225 * 3]
+            colour, count = collections.Counter(zip(part[::3], part[1::3], part[2::3])).most_common(1)[0]
+            # Look.ground, light and dark, and how a film shows them.
+            ground = any(max(abs(x - y) for x, y in zip(colour, it)) <= 8 for it in ((0xdb, 0xe0, 0xe2), (0x16, 0x18, 0x1a))); share = count * 3 / len(part)
+            if not ground and share > .4: theirs.append(f"{n}: #%02x%02x%02x" % colour)
+        count = len(raw) // size - before; good = count > 0 and not theirs and (before > 0 or not page)
+        if good: os.remove(f"{OUT}/film-{what.replace(' ', '-')}.mp4")
+        rows.append(("settings", f"only our look: {what}", "pass" if good and "SettingsActivity" in state_line() else "FAIL", 0, f"{len(theirs)} of {count} frames aren't ours {theirs[:5]}" + (f", after {before} of the page" if page else "")))
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    tap("Customize and control"); time.sleep(2); up(); watch("opening", lambda: tap("Settings"), page=True); shot("settings-1")
     # Ours works before each frame, so a change made every time would keep it drawing for as long as it's open.
     sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}"))
     rows.append(("settings", "comes to rest", "pass" if drawn and int(drawn.group(1)) < 10 else "FAIL", 0, drawn.group(0) if drawn else "no count"))
@@ -249,6 +262,12 @@ if "settings" in only:
     theme("yes"); sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}")); shot("settings-dark")
     rows.append(("settings", "comes to rest after turning dark", "pass" if drawn and int(drawn.group(1)) < 10 and "SettingsActivity" in state_line() else "FAIL", 0, drawn.group(0) if drawn else "no count"))
     theme("no")
+    watch("turning dark and back", lambda: (sh("cmd uimode night yes"), time.sleep(4), sh("cmd uimode night no")))
+    # Without onActivityPreDestroyed in SettingsLook.kt, the browser crashes in about one of six.
+    sh("logcat -b crash -c")
+    for n in range(10): sh("cmd uimode night " + ("no" if n % 2 else "yes")); time.sleep(3)
+    rows.append(("settings", "still open after ten changes", "pass" if "SettingsActivity" in state_line() and "FATAL" not in sh("logcat -b crash -d") else "FAIL", 0, ""))
+    watch("a page and back", lambda: (tap("Privacy and security"), time.sleep(2), sh("input keyevent BACK")))
     row = ui("Assistant button"); below = ui("Search engine"); rows.append(("settings", "our group is on top", "pass" if row and below and row[1] < below[1] else "FAIL", 0, f"{row} {below}"))
     up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
     for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)

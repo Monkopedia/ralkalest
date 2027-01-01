@@ -40,7 +40,7 @@ jobs:
       - name: Start Android
         env: { TAG: "${{ inputs.android }}" }
         run: |
-          uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils 2>&1 | tail -1
+          uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils ffmpeg 2>&1 | tail -1
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; lsmod | grep binder
           docker run -d --name android --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=720 androidboot.redroid_height=1600 androidboot.redroid_dpi=280 androidboot.redroid_gpu_mode=guest
           echo ANDROID_SERIAL=localhost:5555 >> "$GITHUB_ENV"; export ANDROID_SERIAL=localhost:5555
