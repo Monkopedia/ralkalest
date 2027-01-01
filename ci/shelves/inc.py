@@ -1,0 +1,13 @@
+import os,sys; HERE=os.path.dirname(os.path.abspath(sys.argv[0])); exec(open(HERE+"/head.py").read())
+# Incognito, DevTools
+open_(U+"One"); a=do("open",url=U+"Alpha"); time.sleep(3)
+switcher(); check("no Incognito shelf without Incognito tabs","Incognito" not in bar_(),bar_())
+do("show",a); time.sleep(2); check("the AI's tab is in the window",where("Alpha")=="yours"); tap("menu_button|Customize|More options"); tap("New Incognito tab","content-desc|text") or tap("New Incognito tab","text"); time.sleep(4); check("went to Incognito: the AI's tab went home",where("Alpha")=="ai",lists().raw)
+switcher(); time.sleep(2); print(bar_(),chosen()); b("Incognito"); shot("i-shelf"); check("Incognito shelf on the bar, last",list(bar_())==["Yours","Needs you","Your AI","Incognito"],(bar_(),chosen()))
+i=lists().inc and re.match(r"\d+",lists().inc[0][0])[0]; print("incognito id",i)
+check("whose: Incognito",do("whose",i)=="INCOGNITO"); check("Incognito refuses everything",[do(c,i,"x") for c in ("move","turn","back","end","show","close","draw")]==["false"]*7); check("  follow too",do("follow",i,a)=="false"); check("not among the AI's",do("mine")==f"[{a}]",do("mine"))
+tap("New tab, Tab|, Tab$|Incognito tab","content-desc"); time.sleep(2); n=len(events()); print("current",lists().raw); check("assistant on Incognito only opens the app",do("assistant",url="Claude")=="false" and events()[-1]=="app" and do("whose",i)=="INCOGNITO")
+p=pages(); ids=[x["id"] for x in p]; print("devtools lists",[(x["id"],x["url"][-20:]) for x in p]); print("DevTools lists Incognito:",str(i) in ids)
+mine=json.loads(do("mine")); check("DevTools lists the person's and Incognito too; only the AI's are ours",[x for x in ids if do("whose",x) in ("AI","WAITING")]==[str(x) for x in mine],(ids,mine))
+switcher(); b("Your AI"); shot("i-ai"); b("Incognito"); [tap("^Close .*tab$","content-desc") for _ in lists().inc]; time.sleep(3); shot("i-closed"); print(bar_(),chosen(),lists().raw); check("last Incognito closed: shelf gone, no crash","Incognito" not in bar_(),(bar_(),chosen()))
+done()

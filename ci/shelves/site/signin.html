@@ -1,0 +1,17 @@
+<!doctype html><meta name=viewport content="width=device-width"><title>Sign-in page</title>
+<style>body{margin:0;font:18px sans-serif}input{position:absolute;top:80px;left:0;width:100%;height:120px;font-size:28px;box-sizing:border-box}#d{position:absolute;top:220px;font-size:14px;white-space:pre-wrap}#pad{position:absolute;top:1200px}</style>
+<h2>Sign in</h2><input id=email type=email aria-label="Email"><div id=d></div><div id=pad>end</div>
+<script>
+// Reports what the page itself sees, to the test's own web server, so nothing else has to look at the page.
+const q=new URLSearchParams(location.search),log=[];
+if(q.has('auto'))email.focus();
+function say(e){
+  const s=`${e} focus=${document.hasFocus()} vis=${document.visibilityState} active=${document.activeElement.id||document.activeElement.tagName} vh=${visualViewport.height|0}`;
+  log.push(s);d.textContent=log.slice(-12).join('\n');fetch('/say?'+encodeURIComponent((q.get('n')||'')+': '+s));
+}
+say('load');
+for(const t of['focus','blur'])addEventListener(t,()=>say('window '+t));
+document.addEventListener('visibilitychange',()=>say('visibility'));
+for(const t of['focus','blur','pointerdown','click','input'])email.addEventListener(t,()=>say('field '+t));
+visualViewport.addEventListener('resize',()=>say('viewport'));
+</script>
