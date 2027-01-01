@@ -181,8 +181,9 @@ class Assistant(private val activity: Activity) {
             ours.tooltipText = ours.contentDescription
         }
         // The bar's colour follows the page and the theme.
-        val tint = if (coloured) null else theirs.imageTintList
-        if (ours.imageTintList != tint) ours.imageTintList = tint
+        // Chromium fades its own, since Gemini isn't there in this build. Ours works, so it gets that colour at full strength.
+        val tint = if (coloured) null else theirs.imageTintList?.getColorForState(theirs.drawableState, theirs.imageTintList!!.defaultColor)?.or(0xff000000.toInt())
+        if (ours.imageTintList?.defaultColor != tint) ours.imageTintList = tint?.let(ColorStateList::valueOf)
     }
 
     private var coloured = false
