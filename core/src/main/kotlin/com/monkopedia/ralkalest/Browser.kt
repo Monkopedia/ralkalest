@@ -238,7 +238,7 @@ class Browser(
         offScreen.release()
     }
 
-    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { look() != null }
+    suspend fun hasTab(): Boolean = withContext(Dispatchers.IO) { lookAgain() != null }
 
     /** The session for using a ref. If this isn't the tab that was read, the ref would hit something else in it. */
     private suspend fun sessionRead(): CdpSession = session().also {
@@ -286,20 +286,37 @@ class Browser(
      * Only if there's a single one at that address, whatever is known about the others, it's in Claude's profile,
      * and it was never there beside Claude's own.
      * [unsure] also takes one that doesn't answer, as a restored tab doesn't before it's shown.
+     * Without [moved] a tab is only found under the id it had.
      */
-    private suspend fun look(unsure: Boolean = false): Place? {
+    private suspend fun look(unsure: Boolean = false, moved: Boolean = true): Place? {
         val was = place ?: return null
         val tabs = pages()
         for (i in was.tabs.indices.reversed()) {
             val tab = was.tabs[i]
             val here = tabs.any { it.str("id") == tab.id }
             if (here) beside += tabs.map { it.str("id")!! } - was.tabs.map { it.id }.toSet()
-            val id = if (here) tab.id else if (tab.followed) null else
+            val id = if (here) tab.id else if (tab.followed || !moved) null else
                 tabs.singleOrNull { it.str("url") == tab.url && it.str("id")!!.all(Char::isDigit) && it.str("id") !in was.others }
                     ?.str("id")?.takeIf { it !in beside && ours(it) ?: unsure }
             if (id != null) return Place(was.tabs.take(i) + tab.copy(id = id), was.others)
         }
         return null
+    }
+
+    /**
+     * While Android rebuilds the window, no tab is listed for a moment (0.07 to 0.18 s on an emulator), and then they're back
+     * under the same ids. So if Claude's are all gone, this waits for the same one, and takes no other that turns up meanwhile.
+     */
+    private suspend fun lookAgain(): Place? {
+        look()?.let { return it }
+        val newest = place?.tabs?.last()?.id ?: return null
+        val end = System.nanoTime() + AGAIN_MS * 1_000_000
+        var now: Place? = null
+        while (now?.tabs?.last()?.id != newest && System.nanoTime() < end) {
+            delay(50)
+            now = look(moved = false)
+        }
+        return now
     }
 
     /** Whether a tab is in Claude's profile, or null if it doesn't say. */
@@ -308,7 +325,7 @@ class Browser(
 
     /** The id of Claude's tab now. If the newest is gone, this goes back to the one before. */
     private suspend fun findTab(): String? {
-        val now = look() ?: return null
+        val now = lookAgain() ?: return null
         if (now.tabs.size < place!!.tabs.size) note = "That tab is gone, so this is the one it was opened from."
         place = now
         return now.tabs.last().id
@@ -488,6 +505,7 @@ class Browser(
         const val OPEN_MS = 3_000L
         const val FRAMES_MS = 2_000L
         const val ASK_MS = 2_000L
+        const val AGAIN_MS = 1_000L
         const val READ_CHARS = 40_000
 
         /** What Enter does: the page's own key handler first, and the form's submit if it had no objection. */

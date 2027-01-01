@@ -349,6 +349,56 @@ class FollowTest {
         assertContains(browser.read(0), "Page: Links page")
     }
 
+    /** Claude's tab is off the list, as while Android rebuilds the window, and [then] runs when it's looked for the third time. */
+    private suspend fun missing(then: () -> Unit) {
+        browser.open(url + "links.html")
+        browser.letGo()
+        val mine = id("links.html")
+        hidden = { it.str("id") == mine }
+        var asked = 0
+        onRequest = { if (it == "/json/list" && ++asked == 3) then() }
+    }
+
+    @Test fun `waits for its tab when that is missing for a moment`() = runBlocking<Unit> {
+        missing { hidden = { false } }
+        assertContains(browser.read(0), "Page: Links page")
+        missing { hidden = { false } }
+        assertTrue(browser.hasTab())
+        // And opens the next page in it, not in a new one.
+        missing { hidden = { false } }
+        val before = list().size
+        assertContains(browser.open(url + "done.html"), "Page: Done page")
+        assertEquals(before, list().size)
+    }
+
+    @Test fun `says after a second that its tab was closed`() = runBlocking<Unit> {
+        browser.open(url + "links.html")
+        browser.letGo()
+        close("links.html")
+        val start = System.nanoTime()
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertTrue((System.nanoTime() - start) / 1_000_000 in 1_000..3_000)
+    }
+
+    @Test fun `takes no other tab that turns up while its own is missing`() = runBlocking<Unit> {
+        var theirs = ""
+        missing { theirs = personOpensIncognito("links.html"); numbers["7"] = theirs }
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+        assertEquals(url + "links.html", list().single { it.str("id") == theirs }.str("url"))
+    }
+
+    @Test fun `nor one of the person's in its own profile`() = runBlocking<Unit> {
+        missing { numbers["7"] = personOpens("links.html") }
+        assertContains(assertFails { browser.read(0) }.message!!, "use open again")
+    }
+
+    @Test fun `finds its own beside an Incognito one that turned up meanwhile`() = runBlocking<Unit> {
+        missing { numbers["7"] = personOpensIncognito("links.html"); hidden = { false } }
+        val mine = list().first { it.str("url") == url + "links.html" }.str("id")!!
+        assertContains(browser.click(ref("\"Script opens\"")), "Page: Done page")
+        assertTrue(list().any { it.str("id") == mine })
+    }
+
     @Test fun `doesn't use a ref from a closed tab on the one behind it`() = runBlocking<Unit> {
         browser.open(url + "links.html")
         clickBlank()
