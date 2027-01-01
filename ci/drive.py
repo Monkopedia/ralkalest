@@ -36,6 +36,17 @@ def state_line():
     return sh("dumpsys power | grep mWakefulness= | head -1; dumpsys activity activities 2>/dev/null | grep topResumedActivity | head -1; pidof " + P).replace("\n", " ")
 def note(state, what, ok, detail=""):
     rows.append((state, what, "pass" if ok else "FAIL", 0, str(detail).replace("\n", " | ")[:160])); print(*rows[-1], sep=" ; ", flush=True); return ok
+def wipe():
+    """
+    Stops the app and clears its data. Android then gives its old task a second to go, and after that kills the app's process, also if
+    that has just started anew. Nothing starts it again, so this waits until the task is gone and then twice as long.
+    """
+    sh(f"input keyevent HOME; am force-stop {P}; pm clear {P}"); gone = 0
+    for _ in range(40):
+        time.sleep(.5); tasks, running = sh("am stack list"), sh("pidof " + P)
+        gone = gone + 1 if "taskId=" in tasks and P not in tasks and not running else 0
+        if gone == 4: return
+    raise RuntimeError(f"Android still has the app's old task or process after 20 s: {running} {tasks[-600:]}")
 def battery(state):
     # With the person's own tab showing, Chromium doesn't always draw Claude's. Then it has to say so.
     refusal = "another tab may be showing" if state == "other tab" else None
@@ -428,15 +439,17 @@ if "onboarding" in only:
         frames = leave(film(name, lambda: sh(launch))); kinds = []
         if not frames: return False, "nothing but the home screen"
         points = [i for top, bottom in ((22, 125), (245, 320)) for i in range(top * 540, bottom * 540, 3) if i // 3 % 3 == 0]; end = frames[-1]; splash = None
+        # The welcome can still move by a pixel or two as it settles, which is a line here. Its metal and words are fine enough for that to show.
+        ends = end, end[540:] + end[-540:], end[:540] + end[:-540]
         def strays(f, *of):
             """How much of a frame is neither like one of these, nor in between."""
             return sum(any(not min(o[i + c] for o in of) - 14 <= f[i + c] <= max(o[i + c] for o in of) + 14 for c in range(3)) for i in points) / len(points)
         for f in frames:
             (low, much), (high, all) = plain(f, 260, 335), plain(f, 25, 50); flat = much > .99 and all > .99 and near(low, high)
             if splash is None and flat: splash = f
-            kinds.append("welcome" if strays(f, end) < .003 else "splash" if splash and strays(f, splash) < .003 else
+            kinds.append("welcome" if strays(f, *ends) < .003 else "splash" if splash and strays(f, splash) < .003 else
                 "cover" if flat and plain(f, 20, 400)[1] > .98 and any(near(low, g) for g in ((0xdd, 0xe0, 0xe3), (0x17, 0x19, 0x1b))) else
-                "fade" if splash and strays(f, splash, end) < .003 else "other")
+                "fade" if splash and strays(f, splash, *ends) < .003 else "other")
         order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]
         # The last frame counts as the welcome because the next check finds it on the screen.
         return "other" not in order and order[0] == "splash" and order.count("splash") == 1, f"{len(kinds)} frames: {order}"
@@ -452,13 +465,13 @@ if "onboarding" in only:
     sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000"); time.sleep(2); say("the screen is on", "mWakefulness=Awake" in state_line(), state_line())
     sh("settings put system accelerometer_rotation 0; settings put system user_rotation 0; cmd uimode night no")
     # Someone who had the browser before, with a page open, and then the update.
-    sh("am force-stop " + P); sh("pm clear " + P); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(8)
+    wipe(); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(8)
     say("a link doesn't wait for it", "ChromeTabbed" in top() or "chrome.Main" in top(), top()); sh("am force-stop " + P); sh("input keyevent HOME"); time.sleep(2)
     say("nothing of the browser shows first", *first("first-start")); say("comes up for someone who updates", ui("Get started"), top()); shot("onboarding-1-updated")
     check("onboarding", "open", "Test page", url=SITE); check("onboarding", "click", "Test page", ref=ref('"Press me"')); check("onboarding", "read", "Pressed 1")
     check("onboarding", "screenshot", r"image/jpeg \d{4,}"); pull("onboarding-tool")
     say("the AI's tools leave it in front", "Onboarding" in top(), top())
-    sh("am force-stop " + P); sh("pm clear " + P); sh("cmd uimode night yes"); sh("input keyevent HOME"); time.sleep(3)
+    wipe(); sh("cmd uimode night yes"); sh("input keyevent HOME"); time.sleep(3)
     say("nor in the dark, on a new phone", *first("first-start-dark")); shot("onboarding-1-dark"); sh("cmd uimode night no"); time.sleep(4)
     sh("input keyevent BACK"); time.sleep(2); say("back leaves from there", P not in top(), top()); start()
     say("starts with a welcome", ui("Get started") and ui("A browser you and your AI share.")); shot("onboarding-1-light")
@@ -506,7 +519,7 @@ if "onboarding" in only:
     sh("input keyevent BACK"); time.sleep(3); say("and then it's over", "Onboarding" not in top() and ui("Customize and control"), top()); shot("onboarding-9-browser")
     sh("am force-stop " + P); start(); say("for good", "Onboarding" not in top() and ui("Customize and control"), top()); sh("cmd uimode night no"); time.sleep(4)
     # Once more, for who wants no notification. The person has a tab of their own in front, where nothing but the dot tells them.
-    sh("am force-stop " + P); sh("pm clear " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); start(); press("Get started"); press("All my browsing"); press("Continue"); press("Just show it in Ralkalest"); press("Continue"); press("Do this later")
+    wipe(); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); start(); press("Get started"); press("All my browsing"); press("Continue"); press("Just show it in Ralkalest"); press("Continue"); press("Do this later")
     press("Start browsing"); time.sleep(4); call("open", url=SITE + "done.html?name=dot"); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=person -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
     def button():
         """Where the button for the tabs is."""
@@ -546,7 +559,7 @@ if "onboarding" in only:
         ground = sum(near(pixels[n:n + 3], (0xdd, 0xe0, 0xe3)) for n in range(0, len(pixels), 4 * 997)) / (len(pixels) / 4 / 997)
         return "Onboarding" not in top() and P in top() and ground < .5, f"{ground:.2f} of it is our ground, {top()}"
     def again(fault=None):
-        sh("am force-stop " + P); sh("pm clear " + P); sh("logcat -b crash -c"); sh("input keyevent HOME"); time.sleep(2)
+        wipe(); sh("logcat -b crash -c"); sh("input keyevent HOME"); time.sleep(2)
         if fault: sh(f"content call --uri content://{P}.harness --method fault --arg {fault}")
     crashes = lambda: sh("logcat -b crash -d").count("FATAL EXCEPTION")
     # Android may start the app again by itself after a crash, so both can come in one start. Going home in between changes nothing.
@@ -587,7 +600,7 @@ if "answers" in only:
     def restart(): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P); start(); time.sleep(6)
     def answer(tell, grant):
         """Through the onboarding as on a new phone, to the browser."""
-        sh("am force-stop " + P); sh("pm clear " + P)
+        wipe()
         if grant: sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
         call("settled"); sh("am force-stop " + P); start()
         for text in ("Get started", "All my browsing", "Continue", tell, "Continue", "Do this later"): tap(text); time.sleep(1.5)
