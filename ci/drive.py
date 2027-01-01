@@ -235,21 +235,26 @@ if "settings" in only:
     up = lambda: (sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"), time.sleep(2))
     def theme(night): sh("cmd uimode night " + night); time.sleep(8)
     # The browser's own look may not show on the way, not even for one frame. Its lines and backgrounds are one plain colour, and ours are metal.
-    def watch(what, act):
+    def watch(what, act, page=False):
         film = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 20 --bit-rate 16000000 /data/local/tmp/film.mp4"]); time.sleep(2); act(); film.wait()
         adb("pull", "/data/local/tmp/film.mp4", f"{OUT}/film-{what.replace(' ', '-')}.mp4"); wide, high = 108, 240
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{OUT}/film-{what.replace(' ', '-')}.mp4", "-vf", f"scale={wide}:{high}:flags=neighbor,format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], stdout=subprocess.PIPE).stdout
-        size = wide * high * 3; seen, theirs = False, []
+        size = wide * high * 3; before, theirs = 0, []
         for n in range(len(raw) // size):
+            # With a pink page to start from, everything counts from the first frame without it. That page has to have been in the film.
+            if page and before == n:
+                whole = raw[n * size:(n + 1) * size]
+                if sum(x > y + 80 and z > y + 80 for x, y, z in zip(whole[::3], whole[1::3], whole[2::3])) > wide * high // 50: before += 1; continue
             part = raw[n * size + wide * 60 * 3:n * size + wide * 225 * 3]
             colour, count = collections.Counter(zip(part[::3], part[1::3], part[2::3])).most_common(1)[0]
             # Look.ground, light and dark, and how a film shows them.
             ground = any(max(abs(x - y) for x, y in zip(colour, it)) <= 8 for it in ((0xdb, 0xe0, 0xe2), (0x16, 0x18, 0x1a))); share = count * 3 / len(part)
-            seen = seen or ground or share < .2  # before that it's still the page
-            if seen and not ground and share > .4: theirs.append(f"{n}: #%02x%02x%02x" % colour)
-        if seen and not theirs: os.remove(f"{OUT}/film-{what.replace(' ', '-')}.mp4")
-        rows.append(("settings", f"only our look: {what}", "pass" if seen and not theirs and "SettingsActivity" in state_line() else "FAIL", 0, f"{len(theirs)} of {len(raw) // size} frames aren't ours {theirs[:5]}"))
-    tap("Customize and control"); time.sleep(2); up(); watch("opening", lambda: tap("Settings")); shot("settings-1")
+            if not ground and share > .4: theirs.append(f"{n}: #%02x%02x%02x" % colour)
+        count = len(raw) // size - before; good = count > 0 and not theirs and (before > 0 or not page)
+        if good: os.remove(f"{OUT}/film-{what.replace(' ', '-')}.mp4")
+        rows.append(("settings", f"only our look: {what}", "pass" if good and "SettingsActivity" in state_line() else "FAIL", 0, f"{len(theirs)} of {count} frames aren't ours {theirs[:5]}" + (f", after {before} of the page" if page else "")))
+    sh(f"am start -W -a android.intent.action.VIEW -d {SITE}pink.html -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    tap("Customize and control"); time.sleep(2); up(); watch("opening", lambda: tap("Settings"), page=True); shot("settings-1")
     # Ours works before each frame, so a change made every time would keep it drawing for as long as it's open.
     sh(f"dumpsys gfxinfo {P} reset"); time.sleep(4); drawn = re.search(r"Total frames rendered: (\d+)", sh(f"dumpsys gfxinfo {P}"))
     rows.append(("settings", "comes to rest", "pass" if drawn and int(drawn.group(1)) < 10 else "FAIL", 0, drawn.group(0) if drawn else "no count"))
