@@ -140,11 +140,12 @@ class TurnBar private constructor(private val activity: Activity) : Application.
 
     private fun instruct(turn: Turn.Request) {
         dialog?.dismiss()
+        val title = "${turn.from ?: "Your AI"} needs you"
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(look.dp(22), look.dp(26), look.dp(22), look.dp(14))
             background = look.plate(26)
-            addView(look.title("Your AI needs you"))
+            addView(look.title(title))
         }
         dialog = Dialog(activity).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -159,9 +160,9 @@ class TurnBar private constructor(private val activity: Activity) : Application.
             window?.apply {
                 setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
                 setDimAmount(.6f)
-                setTitle("Your AI needs you")
-                // The name the system lists the window under, which the tests look for.
-                attributes = attributes.apply { title = "Your AI needs you" }
+                setTitle(title)
+                // The name the system lists the window under, which the tests look for, so without the AI's own.
+                attributes = attributes.apply { this.title = "Your AI needs you" }
                 val room = Rect().also(content::getWindowVisibleDisplayFrame)
                 setLayout(minOf(room.width() - look.dp(48), look.dp(420)), wrap)
             }

@@ -426,7 +426,7 @@ class OnboardingActivity : Activity() {
                 addView(heading("You're all set"), LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = look.dp(16) })
             }, 36)
             add(row("Used for", if (all) "All my browsing" else "Just AI control", true) { go(now.edit(Step.USE)) }, 24)
-            add(row("When a tab is waiting", if (now.tell == Tell.NOTIFY) "Notification" else "Only in Ralkalest", false) { go(now.edit(Step.TELL)) }, 2)
+            add(row("When a tab is waiting", if (now.tell == Tell.NOTIFY) "Send a notification" else "Just show it in Ralkalest", false) { go(now.edit(Step.TELL)) }, 2)
             add(words(if (now.later) "Your AI isn't connected yet." else "To try it, ask your AI: “Open Wikipedia in Ralkalest.”", 15, look.ink).apply { setPadding(look.dp(6), 0, look.dp(6), 0) }, 18)
             space()
         }

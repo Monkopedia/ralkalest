@@ -12,12 +12,11 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 
 /**
- * A dot on the browser's button for its tabs while one of them waits for the person, for those who don't want a
- * notification. Before each frame, since the browser makes that button when it likes. It lies over the button and
+ * A dot on the browser's button for its tabs while one of them waits for the person, whether they get a
+ * notification or not. Before each frame, since the browser makes that button when it likes. It lies over the button and
  * doesn't change it.
  */
 internal class Waiting(private val activity: Activity, private val turn: Turn) : ViewTreeObserver.OnPreDrawListener {
-    private val answers = Answers(activity)
     private var button: View? = null
     private var dot: Drawable? = null
     private var said: CharSequence? = null
@@ -34,7 +33,7 @@ internal class Waiting(private val activity: Activity, private val turn: Turn) :
     fun refresh() = activity.window.decorView.invalidate()
 
     override fun onPreDraw(): Boolean {
-        val now = if (turn.asked != null && answers.tell == Tell.SHOW) shown(activity.window.decorView) else null
+        val now = if (turn.asked != null) shown(activity.window.decorView) else null
         if (now !== button) mark(now)
         // Its bounds are the button's, which can change. The button isn't drawn again by itself.
         val dot = dot

@@ -32,6 +32,7 @@ import kotlinx.serialization.json.putJsonObject
  */
 class Harness : ContentProvider() {
     private var link: Link? = null
+    private var ai: String? = null
 
     private class Link(val connection: ServiceConnection, val socket: ParcelFileDescriptor) {
         val output = ParcelFileDescriptor.AutoCloseOutputStream(socket.dup())
@@ -70,7 +71,7 @@ class Harness : ContentProvider() {
             it.request("initialize", buildJsonObject {
                 put("protocolVersion", "2025-06-18")
                 putJsonObject("capabilities") {}
-                putJsonObject("clientInfo") { put("name", "harness"); put("version", "1") }
+                putJsonObject("clientInfo") { put("name", "Rouse Context"); put("version", "1") }
             })
             it.send(buildJsonObject { put("jsonrpc", "2.0"); put("method", "notifications/initialized") })
             link = it
@@ -92,9 +93,14 @@ class Harness : ContentProvider() {
                 "fault" -> { kept(context).edit().putString("fault", arg).commit(); OnboardingActivity.fault = arg }
                 // Keeps the light still, in later processes too, or lets it move again.
                 "tilt" -> { kept(context).edit().putBoolean("tilt", arg != "off").commit(); TiltLight.on = arg != "off" }
+                // The AI's name from now on, as Rouse passes it on if the person lets it. None at first, as with Rouse.
+                "name" -> ai = Json.parseToJsonElement(arg ?: "{}").jsonObject.str("name")
+                // F-Droid's build marks its first run as done by itself. Others don't with --disable-fre, and then never ask to be the default browser.
+                "settled" -> context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE).edit().putBoolean("first_run_flow", true).commit()
                 "tools" -> out.putString("result", link(context).request("tools/list", JsonObject(emptyMap())).toString())
                 else -> {
                     val reply = link(context).request("tools/call", buildJsonObject {
+                        ai?.let { putJsonObject("_meta") { putJsonObject("com.rousecontext/caller") { put("client_id", "0".repeat(32)); put("client_name", it) } } }
                         put("name", method)
                         put("arguments", Json.parseToJsonElement(arg ?: "{}"))
                     })

@@ -32,7 +32,7 @@ class RalkalestProviderService : McpProviderService() {
 class Agent private constructor(private val app: Context) {
     val turn = Turn()
     val browser = Browser(::connect, ::onScreen, OffScreen(app), ::cropPicture)
-    val tools = Tools(browser, turn, ::notifyPerson) { Answers(app).tell == Tell.SHOW }
+    val tools = Tools(browser, turn, ::notifyPerson, ::unseen)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
@@ -68,11 +68,21 @@ class Agent private constructor(private val app: Context) {
             app.getSystemService(PowerManager::class.java).isInteractive
     }
 
-    private fun notifyPerson(message: String): String? {
+    /** Whether Android shows ours. The person can turn off all of them, or only this kind. */
+    private fun allowed(manager: NotificationManager) = manager.areNotificationsEnabled() &&
+        manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+
+    private fun unseen(turn: Turn.Request): String? = when {
+        Answers(app).tell == Tell.SHOW -> "They chose not to get a notification."
+        !allowed(app.getSystemService(NotificationManager::class.java)) -> "They didn't get a notification, since those are off for Ralkalest on their phone."
+        !turn.notified -> "They didn't get a notification."
+        else -> null
+    }
+
+    /** Without a notification there's still the dot in the browser: see [Waiting]. */
+    private fun notifyPerson(turn: Turn.Request) {
         val manager = app.getSystemService(NotificationManager::class.java)
-        // They'd rather see it in the browser: see Waiting.
-        if (Answers(app).tell == Tell.SHOW) return null
-        if (!manager.areNotificationsEnabled()) return "notifications are off for Ralkalest, so the person can't be told it's their turn"
+        if (Answers(app).tell == Tell.SHOW || !allowed(manager)) return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Your turn", NotificationManager.IMPORTANCE_HIGH)
         )
@@ -84,15 +94,15 @@ class Agent private constructor(private val app: Context) {
             Notification.Builder(app, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_edit)
                 .setContentTitle("Your turn")
-                .setContentText(message)
-                .setStyle(Notification.BigTextStyle().bigText(message))
+                .setContentText(turn.message)
+                .setStyle(Notification.BigTextStyle().bigText(turn.message))
                 .setContentIntent(show)
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
-                .addAction(Notification.Action.Builder(null, "Give back to Claude", back).build())
+                .addAction(Notification.Action.Builder(null, "Give back to ${turn.ai}", back).build())
                 .build()
         )
-        return null
+        turn.notified = true
     }
 
     fun handBack(undone: Boolean = false) {

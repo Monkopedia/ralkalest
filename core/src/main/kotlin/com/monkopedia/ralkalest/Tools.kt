@@ -17,12 +17,12 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * The six MCP tools. [askPerson] posts the "your turn" notification, or says why it couldn't. [quiet] is whether the
- * person chose not to get one. That's no error, but Claude should know that they may not have noticed.
+ * The six MCP tools. [askPerson] posts the "your turn" notification if it may. [unseen] is why the person has none, or
+ * null if they do. That's no error, since the browser shows it too, but Claude should know that they may not have noticed.
  */
 class Tools(
-    private val browser: Browser, private val turn: Turn, private val askPerson: (String) -> String?,
-    private val quiet: () -> Boolean = { false }
+    private val browser: Browser, private val turn: Turn, private val askPerson: (Turn.Request) -> Unit,
+    private val unseen: (Turn.Request) -> String? = { null }
 ) {
 
     fun server(): Server = Server(
@@ -44,26 +44,31 @@ class Tools(
         tool("screenshot", "Takes a picture of the page in Claude's tab. Works off screen too.",
             emptyList()) { listOf(ImageContent(data = browser.screenshot(), mimeType = "image/jpeg")) }
         addTool(
-            "your_turn", "Hands the tab to the person for a step only they can do, such as signing in, and notifies them unless they chose not to be. " +
+            "your_turn", "Hands the tab to the person for a step only they can do, such as signing in, and notifies them unless that's off. " +
                 "message says what to do. Waits up to 20 seconds for them to hand it back; if they're not done, " +
                 "call it again without a message to keep waiting. No other tool works during their turn.",
             schema(emptyList(), "message" to "string")
-        ) { request -> guard { listOf(TextContent(yourTurn(request.args().str("message")))) } }
+        ) { request ->
+            guard {
+                val client = this@apply.sessions[sessionId]?.clientVersion
+                listOf(TextContent(yourTurn(request.args().str("message")) { AiName.of(request.meta?.json, client) }))
+            }
+        }
     }
 
-    private suspend fun yourTurn(message: String?): String {
+    private suspend fun yourTurn(message: String?, name: () -> String?): String {
         if (turn.asked == null) {
             if (message == null) return if (turn.declined) declined() else "It's already Claude's turn."
             // They did that while Claude wasn't waiting. It should know before it asks for anything else.
             if (turn.unheard) return declined() + " This message wasn't shown to them; call your_turn again if they still need to see it."
             if (!browser.hasTab()) throw CdpException("no page is open to hand over; use open first")
-            turn.give(message)
+            turn.give(message, name())
             browser.letGo()
-            askPerson(message)?.let { turn.handBack(); throw CdpException(it) }
+            turn.current.value?.let(askPerson)
         }
         return when {
             !turn.awaitHandBack(WAIT_MS) -> "Still their turn. Call your_turn again without a message to keep waiting." +
-                if (quiet()) " They chose not to get a notification and see it only in Ralkalest, so tell them yourself that a tab is waiting there." else ""
+                (turn.current.value?.let(unseen)?.let { " $it They see it only in Ralkalest, so tell them yourself that a tab is waiting there." } ?: "")
             turn.declined -> declined()
             else -> "They handed it back. Read the page again, since it may have changed."
         }

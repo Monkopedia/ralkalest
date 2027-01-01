@@ -34,6 +34,8 @@ def pull(name):
     with open(f"{OUT}/{name}.jpg", "wb") as f: subprocess.run(["adb", "exec-out", "content", "read", "--uri", f"content://{P}.harness/shot"], stdout=f, timeout=30)
 def state_line():
     return sh("dumpsys power | grep mWakefulness= | head -1; dumpsys activity activities 2>/dev/null | grep topResumedActivity | head -1; pidof " + P).replace("\n", " ")
+def note(state, what, ok, detail=""):
+    rows.append((state, what, "pass" if ok else "FAIL", 0, str(detail).replace("\n", " | ")[:160])); print(*rows[-1], sep=" ; ", flush=True); return ok
 def battery(state):
     # With the person's own tab showing, Chromium doesn't always draw Claude's. Then it has to say so.
     refusal = "another tab may be showing" if state == "other tab" else None
@@ -72,7 +74,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -126,7 +128,7 @@ if "turn" in only:
     print("the field shows:", typed, flush=True)
     got = {}
     th = threading.Thread(target=lambda: got.update(call("your_turn"))); th.start(); time.sleep(3)
-    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); tap("Give back to Claude"); th.join(); sh("cmd statusbar collapse")
+    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("turn-4-give-back"); note("your turn", "an AI without a name is yours", ui("Give back to your AI")); tap("Give back to"); th.join(); sh("cmd statusbar collapse")
     rows.append(("your turn", "give back", "pass" if "handed it back" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
     r = check("your turn", "read", re.escape(typed) + r"\b"); print("read in full:", r["text"].replace("\n", " | "), flush=True)
     # And once more with the buttons in the browser itself.
@@ -137,6 +139,12 @@ if "turn" in only:
     got = {}; th = threading.Thread(target=lambda: got.update(call("your_turn", message="And again"))); th.start(); time.sleep(3)
     tap("Hand back without"); th.join()
     rows.append(("your turn", "hand back undone", "pass" if "without doing it" in got.get("text", "") else "FAIL", got.get("ms"), got.get("text", "")[:160]))
+    # An AI that gives its name, and then a name made to mislead: right to left, on two lines, and far too long.
+    for name, shown in (("claude-ai", "Claude"), ("\u202eEvil\nname " + "x" * 300, "Evil name " + "x" * 19 + "…")):
+        call("name", name=name); check("your turn", "your_turn", "Still their turn", message="By name"); short = shown.split()[0].lower()
+        note("your turn", "the dialog names the AI: " + short, ui(shown + " needs you")); shot("turn-4-named-" + short)
+        sh("cmd statusbar expand-notifications"); time.sleep(2); note("your turn", "and so does the notification", ui("Give back to " + shown)); shot("turn-4-button-" + short); tap("Give back to"); sh("cmd statusbar collapse"); time.sleep(2)
+    call("name")
     # Android rebuilds the window for the dark theme. Chromium then makes new tab pages anew, and lists them before the tab in view.
     adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
     for _ in range(2):
@@ -156,7 +164,7 @@ if "turn" in only:
     bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
     rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
     # The other way too, or everything after this fails for being the person's turn.
-    if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse")
+    if not tap("Hand back"): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to"); sh("cmd statusbar collapse")
     th.join(); sh("cmd uimode night no"); time.sleep(3)
     # They say they didn't do it while Claude isn't waiting. Claude hears it before it can ask for the next thing.
     check("your turn", "your_turn", "Still their turn", message="Never mind this"); showed = tap("Hand back without"); time.sleep(2)
@@ -183,8 +191,6 @@ def devtools(path):
     return urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/" + path, timeout=10).read().decode()
 def pages(): return [t for t in json.loads(devtools("list")) if t["type"] == "page"]
 def tabs_at(page): return sorted(t["id"] for t in pages() if t["url"] == SITE + page)
-def note(state, what, ok, detail=""):
-    rows.append((state, what, "pass" if ok else "FAIL", 0, str(detail).replace("\n", " | ")[:160])); print(*rows[-1], sep=" ; ", flush=True); return ok
 def front(): sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
 def view(page): sh(f"am start -W -a android.intent.action.VIEW -d '{SITE}{page}' -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
 def stays_out(state, page, theirs):
@@ -229,7 +235,7 @@ def incognito(state="incognito"):
     check(state, "open", "Pink", url=SITE + "pink.html"); r = check(state, "screenshot", r"image/jpeg \d{4,}")
     if not r["error"]: pull("incognito-home")
     hidden(state); first = pages()[0]["id"]; note(state, "theirs is selected again", [first] == theirs, first)
-def give_back(): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to Claude"); sh("cmd statusbar collapse"); time.sleep(2)
+def give_back(): sh("cmd statusbar expand-notifications"); time.sleep(2); tap("Give back to"); sh("cmd statusbar collapse"); time.sleep(2)
 def swipe(state, page):
     """
     During the person's turn, the browser is swiped away and opened again, while its process lives on. Tabs not shown since
@@ -491,7 +497,7 @@ if "onboarding" in only:
         say("finds it when it's there", ui("Connect your AI")); shot("onboarding-6-connect"); sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-6-connect-dark"); sh("cmd uimode night no"); time.sleep(4)
         press("Open Rouse Context"); time.sleep(2); say("opens it", "com.rousecontext" in top(), top()); start()
         say("then says how to try it", ui("Open Wikipedia in Ralkalest")); shot("onboarding-7-connected"); sh("input keyevent BACK"); time.sleep(1.5)
-    press("Do this later"); say("ends with the answers", ui("You're all set") and ui("isn't connected yet") and ui("All my browsing") and ui("Notification")); shot("onboarding-7-light")
+    press("Do this later"); say("ends with the answers", ui("You're all set") and ui("isn't connected yet") and ui("All my browsing") and ui("Send a notification")); shot("onboarding-7-light")
     sh("cmd uimode night yes"); time.sleep(4); shot("onboarding-7-dark")
     press("Used for"); shot("onboarding-2-dark"); press("Just AI control"); shot("onboarding-2-dark-ai"); press("Continue"); shot("onboarding-7-ai")
     say("an answer can be changed", ui("You're all set") and ui("Just AI control") and ui("Done") and not line("Make this my default browser"))
@@ -515,7 +521,7 @@ if "onboarding" in only:
         # The bar at the bottom can move when the window is made anew.
         place = button()
         raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide = int.from_bytes(raw[:4], "little"); return coral(raw[len(raw) - wide * int.from_bytes(raw[4:8], "little") * 4:], wide, 4, 1)
-    say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification", message="Look at the dot")
+    say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "Still their turn.*chose not to get a notification.*tell them yourself", message="Look at the dot")
     say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
     sh("cmd uimode night yes"); time.sleep(6)
     # F-Droid's build tells about its bar at the bottom when its window is made anew, and that dims the rest.
@@ -530,7 +536,7 @@ if "onboarding" in only:
     import urllib.request
     tab = next(t["id"] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10)) if "name=dot" in t["url"]); urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/activate/{tab}", timeout=10)
     time.sleep(3); tap("OK"); time.sleep(1); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
-    sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", "FATAL" not in sh("logcat -b crash -d | grep -A3 FATAL | grep " + P), "")
+    sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", P not in sh("logcat -b crash -d | grep -A3 FATAL"), "")
 if "onboarding" in only:
     # When it goes wrong, the person still gets the browser, after two crashes at most: as it's made, on a later screen, or by a button.
     def browser():
@@ -569,6 +575,63 @@ if "onboarding" in only:
         say("and comes back to the same place", ui("You also need Rouse Context"), top()); adb("uninstall", "org.fdroid.fdroid"); time.sleep(3)
         press("Get Rouse Context"); time.sleep(6); shot("onboarding-get"); t = top()
         say("or from GitHub", "Onboarding" not in t and "launcher" not in t.lower() and (P not in t or ui("github.com")), t)
+if "answers" in only:
+    # What the answers of the onboarding do afterwards. Each time as on a new phone, so nothing else can come after this.
+    state = "answers"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000")
+    sdk = int(sh("getprop ro.build.version.sdk")); top = lambda: state_line().split("topResumedActivity")[-1]
+    # After a start from the home screen it goes by the name of Main. Android's own questions are another app's.
+    here = lambda s: P + "/" in s and "Onboarding" not in s
+    def start(): sh(f"am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"); time.sleep(9)
+    # Chromium only counts a start that lasts ten seconds.
+    def restart(): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P); start(); time.sleep(6)
+    def answer(tell, grant):
+        """Through the onboarding as on a new phone, to the browser."""
+        sh("am force-stop " + P); sh("pm clear " + P)
+        if grant: sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
+        call("settled"); sh("am force-stop " + P); start()
+        for text in ("Get started", "All my browsing", "Continue", tell, "Continue", "Do this later"): tap(text); time.sleep(1.5)
+        ends = ui(tell); shot("answers-end-" + tell.split()[0].lower()); tap("Start browsing"); time.sleep(4)
+        return note(state, f"setup: answered, {tell}", ends and here(top()) and ui("Customize and control"), top())
+    def asked():
+        """Chromium's two questions: Android's, which another app shows, or the browser's words before it. Its tips, such as on its toolbar, are fine."""
+        front = top(); sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        return None if here(front) and "default browser" not in x and not re.search("(?i)notifications", x) else front + " ".join(re.findall(r' text="([^"]+)"', x))[:90]
+    def dot():
+        """How much of our coral there is on the button for the tabs."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*tab_switcher_button"[^>]*>', sh("cat /sdcard/u.xml"))
+        if not n: return -1
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups())
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=30).stdout; wide, high = (int.from_bytes(raw[i:i + 4], "little") for i in (0, 4)); rgb = raw[len(raw) - wide * high * 4:]
+        return sum(max(abs(p - q) for p, q in zip(rgb[(y * wide + x) * 4:][:3], (0xe8, 0x73, 0x7d))) <= 8 for x in range(a, c) for y in range(b, d))
+    def theirs(name): call("open", url=SITE + f"done.html?name={name}"); view("done.html?name=person"); time.sleep(1)
+    posted = lambda: "your_turn" in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")
+    # Chromium doesn't ask to replace Google Chrome, which some emulators have, so the person has another browser.
+    other = os.environ.get("RUNNER_TEMP", "") + "/in/browser.apk"
+    if os.path.exists(other): print(adb("install", "-r", other)[-60:]); print("its browser:", sh("cmd role add-role-holder android.app.role.BROWSER org.example.browser; cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d http://example.com/"))
+    # No notifications, and the permission not given, so the browser could ask for it. From the third start on, it would ask to be the default one.
+    if answer("Just show it in Ralkalest", False):
+        seen = [asked()]
+        for _ in range(6): restart(); seen.append(asked())
+        note(state, "the browser asks neither for notifications nor to be the default one", not any(seen), seen); shot("answers-no-question")
+    # With notifications there's the dot as well.
+    if answer("Send a notification", True):
+        theirs("both"); before = dot(); check(state, "your_turn", "waiting.$", message="Look at the dot"); note(state, "a notification", posted())
+        n = dot(); note(state, "and a dot", before == 0 and n > 20, f"{before} {n}"); shot("answers-both"); give_back(); n = dot(); note(state, "which goes with the turn", n == 0 and not posted(), n)
+        # Only this kind turned off in Android, and then all of them.
+        off = ["this kind"] + (["all of them"] if sdk >= 33 else [])
+        for which in off:
+            if which == "this kind": sh(f"cmd notification set_importance {P} 0") if sdk < 33 else sh(f"am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE {P} --es android.provider.extra.CHANNEL_ID your_turn"); time.sleep(3); tap("Show notifications") or tap("Allow notifications") or tap("Your turn"); time.sleep(1); shot("answers-channel"); sh("input keyevent BACK"); time.sleep(1); front()
+            else:
+                sh(f"pm revoke {P} android.permission.POST_NOTIFICATIONS"); time.sleep(3); start(); q = asked(); shot("answers-asked"); print("the browser asks:", q, flush=True)
+                # This one chose notifications, so the browser may still ask. It also shows that the checks above can see such a question.
+                # Cromite never asks, so there they prove nothing.
+                if os.environ.get("BASE") == "snapshot": note(state, "setup: the browser can ask", q and "launcher" not in q, q)
+                if q: sh("input keyevent BACK"); time.sleep(3)
+                front()
+            name = "off-" + which.split()[0]; theirs(name); check(state, "your_turn", "Still their turn.*off for Ralkalest on their phone.*tell them yourself", message="Look at the dot")
+            n = dot(); note(state, f"the dot alone, with {which} off", n > 20 and not posted(), n); shot("answers-off-" + which.split()[0])
+            devtools("activate/" + tabs_at("done.html?name=" + name)[0]); time.sleep(3); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
+    note(state, "no crash", P not in sh("logcat -b crash -d | grep -A3 FATAL"))
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)
