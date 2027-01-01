@@ -333,6 +333,8 @@ if "onboarding" in only:
         order = [k for i, k in enumerate(kinds) if i == 0 or kinds[i - 1] != k]
         # The last frame counts as the welcome because the next check finds it on the screen.
         return "other" not in order and order[0] == "splash" and order.count("splash") == 1, f"{len(kinds)} frames: {order}"
+    top = lambda: state_line().split("topResumedActivity")[-1]
+    press = lambda text: (tap(text), time.sleep(1.5))
     size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]; w, h = map(int, size)
     # The state before this one may have left the screen off, and this takes longer than a phone keeps it on.
     sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000"); time.sleep(2); say("the screen is on", "mWakefulness=Awake" in state_line(), state_line())
