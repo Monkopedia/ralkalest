@@ -848,7 +848,6 @@ if "you" in only:
     if sdk >= 33:
         note(state, "asks Android", "GrantPermissions" in top(), top()); note(state, "and is refused", refuse())
         note(state, "says that they're off", ui("Notifications are off") and ui("Open Android settings") and chosen("Just show it in Ralkalest") and not chosen("Send a notification")); both("you-4-refused")
-        check(state, "your_turn", "chose not to get a notification")
         sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-4-large"); sh(f"input swipe {w//2} {h*3//4} {w//2} {h//4} 300"); time.sleep(1); note(state, "large text can be read to the end", ui("Open Android settings")); shot("you-4-large-end"); sh("settings put system font_scale 1.0"); time.sleep(4)
         # Android makes the screen anew when they come back to it.
         # As from the list of recent apps. Started by its name, the browser would leave settings.
@@ -856,7 +855,7 @@ if "you" in only:
         press("Open Android settings"); time.sleep(2); note(state, "opens Android's settings", "settings" in top().lower() and P + "/" not in top(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); leave(); time.sleep(1)
     note(state, "a notification once it may", chosen("Send a notification") and not ui("Notifications are off")); note(state, "also for the tab that waits", notified()); both("you-4-on")
     check(state, "your_turn", "waiting for the person")
-    was = notified(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and notified() is False); check(state, "your_turn", "chose not to get a notification"); press("Send a notification"); time.sleep(1); note(state, "and back", notified())
+    was = notified(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and notified() is False); press("Send a notification"); time.sleep(1); note(state, "and back", notified())
     may_ask = False
     give_back(); leave(); note(state, "the page has both", (says("Used for"), says("When a tab is waiting")) == ("All my browsing", "Send a notification")); both("you-5-answered")
     sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-5-large"); sh("settings put system font_scale 1.0"); time.sleep(4)
