@@ -129,6 +129,9 @@ def ui(text):
         time.sleep(1)
 def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
+    if not p:
+        x = sh("cat /sdcard/u.xml"); print("  not there. The tree has", x.count("<node"), "nodes:", re.findall(r'(?:text|content-desc)="([^"]+)"', x)[:25], sorted(set(re.findall(r'class="([^"]+)"', x)))[:12], flush=True)
+        print("  windows:", sh("dumpsys accessibility | grep -iE 'AccessibilityWindowInfo|touchExploration|Active Window|Focused Window' | cut -c1-330 | head -14"), flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
 only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you"]
