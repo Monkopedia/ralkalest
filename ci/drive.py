@@ -85,6 +85,22 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
+def bounds_of(node):
+    """Where the screen has this: left, top, right and bottom. Nothing if it isn't there."""
+    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node); return m and tuple(map(int, m.groups()))
+def reach(line, text, swipe, tall):
+    """
+    Swipes until the thing with this text is there at its full height and has stopped moving. Returns its middle, or nothing and the reason.
+    One swipe can stop anywhere, and a cut-off button may lie under Android's bar. [line] returns what the screen says of a text.
+    """
+    for n in range(6):
+        if n: swipe(); time.sleep(1)
+        at = bounds_of(line(text))
+        for _ in range(5):
+            if not at or at[3] - at[1] < tall - 2: break
+            last, at = at, bounds_of(line(text))
+            if at == last: return ((at[0] + at[2]) // 2, (at[1] + at[3]) // 2), ""
+    return None, f"{text!r} wasn't all on the screen after {n} swipes. " + (f"Last it was at {at}, and it's {tall} high" if at else "Last there was nothing of it")
 only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "toolbar"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
@@ -406,7 +422,9 @@ if "onboarding" in only:
     say = lambda what, ok, more="": (rows.append(("onboarding", what, "pass" if ok else "FAIL", 0, str(more)[:160])), print(*rows[-1], sep=" ; ", flush=True))
     def line(text):
         """What the screen says of the thing with this text, or of the one that holds it."""
-        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); found = ""; holders = []
+        for _ in range(4):
+            x = sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml; cat /sdcard/u.xml"); found = ""; holders = []  # never what an earlier look said
+            if "<node" in x: break
         for n in re.findall(r"<node [^>]*>|</node>", x):
             if n == "</node>": holders.pop(); continue
             if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
@@ -486,8 +504,12 @@ if "onboarding" in only:
     press("All my browsing"); b, c = line("All my browsing"), line("Continue"); shot("onboarding-2-light")
     say("an answer can be chosen", 'checked="true"' in b and 'enabled="true"' in c)
     sh("settings put system user_rotation 1"); time.sleep(4); shot("onboarding-2-wide")
-    sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1); b = line("All my browsing"); press("Continue"); say("works sideways", 'checked="true"' in b and ui("Tell you when a tab is waiting?")); shot("onboarding-3-wide")
+    upright = bounds_of(c) or (0, 0, 0, 0)
+    at, why = reach(line, "Continue", lambda: sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"), upright[3] - upright[1]); b = line("All my browsing"); shot("onboarding-2-wide-end")
+    if at: sh(f"input tap {at[0]} {at[1]}"); time.sleep(1.5)
+    say("works sideways", at and 'checked="true"' in b and ui("Tell you when a tab is waiting?"), why or b[:160]); shot("onboarding-3-wide")
     sh("settings put system user_rotation 0"); time.sleep(4); say("and when turned back", ui("Tell you when a tab is waiting?"))
+    if not at: press("Continue")  # so that the checks after this still say something of their own
     sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
     press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
     say("turning dark keeps the place", 'checked="true"' in line("Just show it in Ralkalest")); shot("onboarding-3-dark-show")
@@ -658,13 +680,25 @@ if "toolbar" in only:
     def link(): view("done.html?name=person"); time.sleep(3)
     def new():
         """Up to the end of the first start. That one never has any pop-ups of Chromium's."""
-        wipe(); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); call("settled"); sh("am force-stop " + P); start(); texts, bar = seen()
+        # Nobody answered our onboarding here, so Chromium asks to be the default browser, at any moment from the third start on. Not if it is.
+        wipe(); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); print("default browser:", sh(f"cmd role add-role-holder android.app.role.BROWSER {P}; cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d http://example.com | tail -1"), flush=True)
+        call("settled"); sh("am force-stop " + P); start(); texts, bar = seen()
         note(state, "setup: the first start has the toolbar", bar, texts); stop()
     def quiet(what, on=True):
         texts, bar = seen(); shot("toolbar-" + re.sub(r"\W+", "-", what)); return note(state, what, bar == on and not re.search("(?i)new look|bottom toolbar|Switch back|Got it", texts), f"toolbar: {bar}, {texts}")
     new(); start(); quiet("no pop-up at the second start"); link(); quiet("nor over a link"); note(state, "the link is open", tabs_at("done.html?name=person")); stop(); start(); quiet("nor at the third start")
     # The AI's tools start the browser's process first, and the person opens it later.
     new(); call("open", url=SITE); first = sh("pidof " + P); time.sleep(6); start(); note(state, "setup: still the process the AI's tools started", first and first == sh("pidof " + P), first); quiet("nor after the AI was there first")
+    def back_out():
+        """Back until settings are gone. Each time only once the last one has done something, since one too many would leave the browser."""
+        where = lambda: (state_line().split("topResumedActivity")[-1], seen()[0]); now = where(); backs = 0
+        out = lambda: re.search(re.escape(P) + r"/\S*(ChromeTabbedActivity|chrome\.Main)\b", now[0])
+        while not out() and backs < 5:
+            before = now; sh("input keyevent BACK"); backs += 1
+            for _ in range(5):
+                time.sleep(2); now = where()
+                if now != before: break
+        return note(state, "setup: settings are gone", out(), f"after {backs} times Back: {now[0]} {now[1]}")
     def switch():
         """Turns the toolbar on or off, as the person does in settings, and goes back to the page."""
         tap("Customize and control"); time.sleep(2)
@@ -674,8 +708,7 @@ if "toolbar" in only:
                 sh("input swipe 500 1100 500 500 300"); time.sleep(2)
             tap(name); time.sleep(3)
         tap("Display navigation and tools"); time.sleep(2); shot("toolbar-switch")
-        for _ in range(2): sh("input keyevent BACK"); time.sleep(2)
-        time.sleep(4)
+        back_out(); time.sleep(4)
     for on in (False, True):
         word = "on" if on else "off"; switch(); quiet(f"turned {word} in settings", on); stop(); start(); quiet(f"still {word} at the next start", on)
     note(state, "no crash", P not in sh("logcat -b crash -d | grep -A3 FATAL"))
