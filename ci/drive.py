@@ -668,6 +668,7 @@ if "onboarding" in only:
     crashes = lambda: sh("logcat -b crash -d").count("FATAL EXCEPTION")
     # A fault while it's being made is caught, and the browser opens at once, so that isn't a crash.
     # Android may start the app again by itself after a crash, so both can come in one start. Going home in between changes nothing.
+    # On the later screen, one crash can already count as two, when Android brings the app back first. Either way two is the most.
     for fault in ("create", "later", "button"):
         again(fault); ends = []
         for _ in range(4):
@@ -675,7 +676,7 @@ if "onboarding" in only:
             for text in ("Get started", "All my browsing", "Continue"):
                 if "Onboarding" in top(): press(text)
             time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
-        say(f"the browser after two crashes: {fault}", all(e[0] for e in ends[2:]) and crashes() == {"create": 0, "later": 1, "button": 2}[fault], (crashes(), [(e[0], e[1][:9]) for e in ends]))
+        say(f"the browser after two crashes: {fault}", all(e[0] for e in ends[2:]) and crashes() in {"create": (0,), "later": (1, 2), "button": (2,)}[fault], (crashes(), [(e[0], e[1][:9]) for e in ends]))
         check("onboarding", "open", "Test page", url=SITE)
     # Chromium's own notices wait: not over or under the onboarding, and not as it ends. The one about its bar at the bottom, due from
     # the second start on in F-Droid's 160, never shows.
