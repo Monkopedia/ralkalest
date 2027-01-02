@@ -94,4 +94,28 @@ jobs:
           sha256sum "$APK"
           TAG=proof-a-$GITHUB_RUN_NUMBER
           gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Proof A, build $GITHUB_RUN_NUMBER" \
-            --notes "An experiment, not a supported browser. This is the current build and replaces the earlier ones. Repackaged from F-Droid's Chromium 160.0.8195.60 (arm64). About 120 MB smaller once installed than proof-a-9: the browser's own menus are English only, and native crash reports have no usable stack. New in this build: the light on the brushed metal moves as you tilt the phone, in settings and in the introduction. It stays still with battery saver or Android's 'remove animations' on, and after 2 minutes without a touch, until you touch the screen again. It uses the phone's motion sensor only on those screens. Also fixed: your AI could be told that its tab was closed when the tab was only gone for a moment. New since proof-a-14: a short introduction, shown once when you open the app from your home screen, also if you already had Ralkalest. If you choose 'Just show it in Ralkalest' there, a dot sits on the tabs button while a tab waits for you, and you get no notification. All of this was tested on stand-ins. Not tried yet on a real phone: how the moving light feels in the hand and what it costs in battery on these screens, and the introduction and the dot, also with a screen reader. Known problem: the keyboard may not come up in Claude's tab. Installs over proof-a-8 and later. Builds up to proof-a-6 had a throwaway key: uninstall one of those first."
+            --notes "An experiment, not a supported browser. This is the current build and replaces the earlier ones. It's repackaged from F-Droid's Chromium 160.0.8195.60 (arm64).
+
+          **New in this build**
+
+          - **Settings has a new page, 'You and your AI'.** You can change what you answered in the introduction there. You can also get to Rouse Context from it, to connect your AI.
+          - **Your AI's name.** When a tab waits for you, the notification and the message can say 'Claude' instead of 'your AI'. That needs Rouse Context to share the name, which is off until you turn it on there.
+          - **The dot on the tabs button** now shows whenever a tab waits for you, also if you get notifications. If you turned notifications off in Android, your AI can still ask for you, and the dot shows it.
+          - **Fewer questions.** Once you've finished the introduction, the browser no longer asks to be your default browser. If you chose 'Just show it in Ralkalest', it doesn't ask at the start to send notifications either. Websites still can.
+          - **The pop-up 'A new look for easy access to your essentials' is gone.** The toolbar it was about is still there, and so is its switch in settings.
+          - **The introduction** is one sentence shorter.
+          - **Fixed:** the introduction's button to open or get Rouse Context could crash the app if the other app wouldn't open. Now it tries the next way: an F-Droid app, then GitHub.
+          - **Fixed:** the title in settings was cut off if you use large text.
+
+          **New since proof-a-15:** the light on the brushed metal moves as you tilt the phone, in settings and in the introduction. It stays still with battery saver or Android's 'remove animations' on, and after 2 minutes without a touch. It uses the motion sensor only on those screens.
+
+          **New since proof-a-14:** a short introduction, shown once when you open the app from your home screen, also if you already had Ralkalest.
+
+          **Not tried on a real phone yet:** all the changes above, also with a screen reader. It was tested on emulators and in a container that runs the phone's version of the app. How the moving light feels in the hand, and what it costs in battery, isn't known.
+
+          **Known problems**
+
+          - The keyboard may not come up in your AI's tab.
+          - If your phone has the three navigation buttons, the toolbar at the bottom can sit too high after the phone switches between light and dark, until you restart the app. That's a fault in Chromium itself.
+
+          **Installing:** it installs over proof-a-8 and later. Builds up to proof-a-6 had a throwaway key, so uninstall one of those first. Once installed, it's about 120 MB smaller than proof-a-9. For that, the browser's own menus are in English only, and reports of some crashes say less."
