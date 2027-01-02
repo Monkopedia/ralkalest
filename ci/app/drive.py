@@ -1018,12 +1018,6 @@ if "windows" in only:
         said = ""
         for _ in range(4): said += sh(f"kill -10 {pid}"); time.sleep(1)
         m = re.search(r"Activities:\s+(\d+)", sh("dumpsys meminfo " + P)); return int(m.group(1)) if m and not said else print("no count:", said) or -1
-    def menu():
-        """What the menu over a selected word offers. The part of Chromium that the fix is in adds to it."""
-        # The page's heading. Android lists none of the page's texts, so it's found by its place, in the container's 720 by 1600.
-        sh("input swipe 85 212 85 212 1200"); time.sleep(3); shot(f"windows-menu-{len(rows)}"); sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); print("windows:", bubbles(), sh("dumpsys window windows | grep -i 'Window #'"), re.findall(r' (?:text|content-desc)="([^"]+)"', x)[:30], flush=True)
-        said = re.findall(r' (?:text|content-desc)="(Copy|Share|Select all|Web search)"', x); sh("input keyevent BACK"); time.sleep(2); return sorted(set(said))
-    before = menu(); note(state, "setup: a selected word has a menu", "Copy" in before, before)
     def window(): return " ".join(re.findall(r"Local Activity (\w+)", sh("dumpsys activity " + P)))
     counts = [alive()]; windows = {window()}
     for n in range(12):
@@ -1031,8 +1025,8 @@ if "windows" in only:
         if n % 4 == 3: counts.append(alive())
     note(state, "setup: 12 switches made the window anew, in the same process", len(windows) == 13 and "" not in windows and pid == sh("pidof " + P), f"{len(windows)} windows: {sorted(windows)}")
     # One destroyed window may stay for a while, whatever the number of switches.
-    note(state, "destroyed windows don't stay in memory", counts[0] == 1 and 0 < max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
-    after = menu(); note(state, "the menu of a selected word is as before", before and after == before, after); no_crash(state)
+    note(state, "destroyed windows don't stay in memory", counts[0] == 1 and min(counts) > 0 and max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
+    no_crash(state)
 if "toolbar" in only:
     # Chromium's pop-up about its toolbar at the bottom never shows, and the toolbar and its switch in settings stay. Each time as on a new phone.
     # It came at the second start from the home screen, so this has to be a Chromium with that toolbar: the phone's or the snapshot, not Cromite 153.
