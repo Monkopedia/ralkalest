@@ -1,0 +1,253 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: d0aa9b95c9b9c576b6f21ffc0b50e14c7f8007b5e588f5d12ac16d164b1cb8c4
+V3.0 Signer: certificate SHA-1 digest: 668a9558fff7c711b08b5f9296176d05745b1cf7
+V3.0 Signer: certificate MD5 digest: 5a6d12496cab0e7b3cc2177b34c0d8bd
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:27 /home/runner/x64/test.apk
+53db4e8787eac8e2e4a8bc2e32c093c1b9eb528661a068971a9fca17056128f6  /home/runner/x64/test.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:27 /home/runner/work/_temp/in/rouse.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:27 /home/runner/work/_temp/in/rouse-locked.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:27 /home/runner/work/_temp/in/fdroid.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:27 /home/runner/work/_temp/in/fdroid-locked.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 4937 ms
+Android was done with the install after about 11 s
+installed size, KB:
+197594	/data/app/~~HXGoJ6LbnoRbnigWAwlX-A==/com.monkopedia.ralkalest-VF09einrOKFtwITv1zZz_w==
+197592	/data/app/~~HXGoJ6LbnoRbnigWAwlX-A==/com.monkopedia.ralkalest-VF09einrOKFtwITv1zZz_w==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6992
+socket after about 4 s
+states: you
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== you and your AI: mWakefulness=Awake     topResumedActivity=ActivityRecord{9dfeff9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5091
+default browser: 
+tap Customize and control (678, 91)
+tap Settings None
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{6245d1d u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709
+you and your AI ; nothing is chosen for who never answered ; pass ; 0 ; ('Not chosen yet', 'Not chosen yet')
+you and your AI ; says that Rouse Context is missing ; pass ; 0 ; Rouse Context isn't on this phone yet
+e in 83 ms
+All files should be loaded. Notifying the device.
+tap Connect your AI (334, 448)
+you and your AI ; opens org.fdroid.fdroid ; pass ; 0 ; =ActivityRecord{788adec u0 org.fdroid.fdroid/android.app.Activity t9} 5709
+you and your AI ; and knows what's there ; pass ; 0 ; Rouse Context isn't on this phone yet
+e in 77 ms
+All files should be loaded. Notifying the device.
+tap Connect your AI (334, 448)
+you and your AI ; opens com.rousecontext ; pass ; 0 ; =ActivityRecord{f07830c u0 com.rousecontext/android.app.Activity t10} 5709
+you and your AI ; and knows what's there ; pass ; 0 ; Opens Rouse Context
+e in 74 ms
+All files should be loaded. Notifying the device.  in 177 ms
+All files should be loaded. Notifying the device.
+tap Connect your AI (334, 448)
+you and your AI ; F-Droid if Rouse Context won't open ; pass ; 0 ; =ActivityRecord{71b9075 u0 org.fdroid.fdroid/android.app.Activity t9} 5709
+ in 443 ms
+All files should be loaded. Notifying the device.
+tap Connect your AI (334, 448)
+you and your AI ; and GitHub if F-Droid won't either ; pass ; 0 ; =ActivityRecord{361b01b u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 5709
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{4af74c2 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709
+tap Connect your AI (334, 448)
+you and your AI ; or gets it from GitHub ; pass ; 0 ; =ActivityRecord{361b01b u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 5709
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{d716371 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709
+tap Used for (334, 204)
+you and your AI ; no answer there either ; pass ; 0 ; <node index="1" text="" resource-id="" class="android.widget
+tap Just AI control (328, 274)
+you and your AI ; can be chosen: Just AI control ; pass ; 0 ; 
+you and your AI ; read ; pass ; 18 ; Page: Done page | URL: http://localhost:8000/done.html?name=mine |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was mine |   Note |   
+tap All my browsing (328, 466)
+you and your AI ; can be chosen: All my browsing ; pass ; 0 ; 
+you and your AI ; read ; pass ; 14 ; Page: Done page | URL: http://localhost:8000/done.html?name=mine |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was mine |   Note |   
+you and your AI ; TalkBack hears a choice and the way back ; pass ; 0 ; <node index="0" text="" resource-id="" class="android.widget.Button" package="com.monkopedia.ralkalest" content-desc="Back" checkable="false" checked="false" cl
+you and your AI ; and the page says so ; pass ; 0 ; All my browsing
+tap When a tab is waiting (334, 326)
+tap Just show it in Ralkalest (328, 514)
+you and your AI ; only in Ralkalest ; pass ; 0 ; 
+you and your AI ; your_turn ; pass ; 20006 ; Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your
+you and your AI ; no notification ; pass ; 0 ; 
+tap Send a notification (328, 359)
+you and your AI ; asks Android ; pass ; 0 ; =ActivityRecord{5140f05 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t9} 5709
+you and your AI ; and is refused ; pass ; 0 ; 
+you and your AI ; says that they're off ; pass ; 0 ; 
+you and your AI ; your_turn ; pass ; 20003 ; Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your
+you and your AI ; large text can be read to the end ; pass ; 0 ; 
+you and your AI ; still says so when the page was made anew ; pass ; 0 ; True =ActivityRecord{d716371 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709
+tap Open Android settings (200, 852)
+you and your AI ; opens Android's settings ; pass ; 0 ; =ActivityRecord{aa15e63 u0 com.android.settings/.Settings$AppNotificationSettingsActivity t9} 5709
+you and your AI ; a notification once it may ; pass ; 0 ; 
+you and your AI ; also for the tab that waits ; pass ; 0 ; 
+you and your AI ; your_turn ; pass ; 20004 ; Still their turn. Call your_turn again without a message to keep waiting.
+tap Just show it in Ralkalest (328, 514)
+you and your AI ; and gone when they'd rather not ; pass ; 0 ; 
+you and your AI ; your_turn ; pass ; 20003 ; Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your
+tap Send a notification (328, 359)
+you and your AI ; and back ; pass ; 0 ; 
+tap Give back to (231, 541)
+you and your AI ; the page has both ; pass ; 0 ; 
+tap Customize and control (678, 91)
+tap Settings (495, 1401)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{def337 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 10573
+you and your AI ; says so when they're turned off in Android ; pass ; 0 ; Notifications are off
+tap When a tab is waiting (334, 326)
+you and your AI ; with the way to Android's settings ; pass ; 0 ; 
+you and your AI ; your_turn ; pass ; 20008 ; Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They
+tap Open Android settings (200, 852)
+you and your AI ; on again, for the tab that waits too ; pass ; 0 ; 
+tap Give back to (231, 601)
+you and your AI ; back goes to the page, and then to settings ; pass ; 0 ; (334, 448) =ActivityRecord{8ae177f u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.settings.SettingsActivity t9} 10573
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Customize and control (678, 91)
+tap Settings (495, 1295)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{8241535 u0 com.monkopedia.ralkalest/.AnswersActivity t11} 11575
+you and your AI ; has the answers so far ; pass ; 0 ; ('All my browsing', 'Not chosen yet')
+tap Used for (334, 204)
+tap Just AI control (328, 274)
+you and your AI ; the onboarding goes on where it was ; pass ; 0 ; =ActivityRecord{29a5185 u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 11575
+tap Just show it in Ralkalest (328, 974)
+tap Continue (360, 1462)
+tap Do this later (360, 1467)
+you and your AI ; with the changed answer ; pass ; 0 ; =ActivityRecord{29a5185 u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 11575
+tap Done (360, 1462)
+tap Customize and control (678, 91)
+tap Settings (495, 1295)
+tap You and your AI (377, 367)
+you and your AI ; settings lead to it ; pass ; 0 ; =ActivityRecord{69ea5f1 u0 com.monkopedia.ralkalest/.AnswersActivity t11} 11575
+you and your AI ; the same as at the onboarding's end ; pass ; 0 ; ('Just AI control', 'Just show it in Ralkalest')
+you and your AI ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{6245d1d u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709 |
+| you and your AI | nothing is chosen for who never answered | pass | 0 | ('Not chosen yet', 'Not chosen yet') |
+| you and your AI | says that Rouse Context is missing | pass | 0 | Rouse Context isn't on this phone yet |
+| you and your AI | opens org.fdroid.fdroid | pass | 0 | =ActivityRecord{788adec u0 org.fdroid.fdroid/android.app.Activity t9} 5709 |
+| you and your AI | and knows what's there | pass | 0 | Rouse Context isn't on this phone yet |
+| you and your AI | opens com.rousecontext | pass | 0 | =ActivityRecord{f07830c u0 com.rousecontext/android.app.Activity t10} 5709 |
+| you and your AI | and knows what's there | pass | 0 | Opens Rouse Context |
+| you and your AI | F-Droid if Rouse Context won't open | pass | 0 | =ActivityRecord{71b9075 u0 org.fdroid.fdroid/android.app.Activity t9} 5709 |
+| you and your AI | and GitHub if F-Droid won't either | pass | 0 | =ActivityRecord{361b01b u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 5709 |
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{4af74c2 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709 |
+| you and your AI | or gets it from GitHub | pass | 0 | =ActivityRecord{361b01b u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 5709 |
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{d716371 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709 |
+| you and your AI | no answer there either | pass | 0 | <node index="1" text="" resource-id="" class="android.widget |
+| you and your AI | can be chosen: Just AI control | pass | 0 |  |
+| you and your AI | read | pass | 18 | Page: Done page / URL: http://localhost:8000/done.html?name=mine /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was mine /   Note /    |
+| you and your AI | can be chosen: All my browsing | pass | 0 |  |
+| you and your AI | read | pass | 14 | Page: Done page / URL: http://localhost:8000/done.html?name=mine /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was mine /   Note /    |
+| you and your AI | TalkBack hears a choice and the way back | pass | 0 | <node index="0" text="" resource-id="" class="android.widget.Button" package="com.monkopedia.ralkalest" content-desc="Back" checkable="false" checked="false" cl |
+| you and your AI | and the page says so | pass | 0 | All my browsing |
+| you and your AI | only in Ralkalest | pass | 0 |  |
+| you and your AI | your_turn | pass | 20006 | Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your |
+| you and your AI | no notification | pass | 0 |  |
+| you and your AI | asks Android | pass | 0 | =ActivityRecord{5140f05 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t9} 5709 |
+| you and your AI | and is refused | pass | 0 |  |
+| you and your AI | says that they're off | pass | 0 |  |
+| you and your AI | your_turn | pass | 20003 | Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your |
+| you and your AI | large text can be read to the end | pass | 0 |  |
+| you and your AI | still says so when the page was made anew | pass | 0 | True =ActivityRecord{d716371 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 5709 |
+| you and your AI | opens Android's settings | pass | 0 | =ActivityRecord{aa15e63 u0 com.android.settings/.Settings$AppNotificationSettingsActivity t9} 5709 |
+| you and your AI | a notification once it may | pass | 0 |  |
+| you and your AI | also for the tab that waits | pass | 0 |  |
+| you and your AI | your_turn | pass | 20004 | Still their turn. Call your_turn again without a message to keep waiting. |
+| you and your AI | and gone when they'd rather not | pass | 0 |  |
+| you and your AI | your_turn | pass | 20003 | Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your |
+| you and your AI | and back | pass | 0 |  |
+| you and your AI | the page has both | pass | 0 |  |
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{def337 u0 com.monkopedia.ralkalest/.AnswersActivity t9} 10573 |
+| you and your AI | says so when they're turned off in Android | pass | 0 | Notifications are off |
+| you and your AI | with the way to Android's settings | pass | 0 |  |
+| you and your AI | your_turn | pass | 20008 | Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They |
+| you and your AI | on again, for the tab that waits too | pass | 0 |  |
+| you and your AI | back goes to the page, and then to settings | pass | 0 | (334, 448) =ActivityRecord{8ae177f u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.settings.SettingsActivity t9} 10573 |
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{8241535 u0 com.monkopedia.ralkalest/.AnswersActivity t11} 11575 |
+| you and your AI | has the answers so far | pass | 0 | ('All my browsing', 'Not chosen yet') |
+| you and your AI | the onboarding goes on where it was | pass | 0 | =ActivityRecord{29a5185 u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 11575 |
+| you and your AI | with the changed answer | pass | 0 | =ActivityRecord{29a5185 u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 11575 |
+| you and your AI | settings lead to it | pass | 0 | =ActivityRecord{69ea5f1 u0 com.monkopedia.ralkalest/.AnswersActivity t11} 11575 |
+| you and your AI | the same as at the onboarding's end | pass | 0 | ('Just AI control', 'Just show it in Ralkalest') |
+| you and your AI | no crash | pass | 0 |  |
+
+49 of 49 passed
+installed size, KB:
+197594	/data/app/~~HXGoJ6LbnoRbnigWAwlX-A==/com.monkopedia.ralkalest-VF09einrOKFtwITv1zZz_w==
+197592	/data/app/~~HXGoJ6LbnoRbnigWAwlX-A==/com.monkopedia.ralkalest-VF09einrOKFtwITv1zZz_w==/base.apk
+app data, KB:
+68	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+72	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+112	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+236	/data/user/0/com.monkopedia.ralkalest/cache
+404	/data/user/0/com.monkopedia.ralkalest/app_textures
+23676	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+170688	/data/user/0/com.monkopedia.ralkalest/app_chrome
+171660	/data/user/0/com.monkopedia.ralkalest
