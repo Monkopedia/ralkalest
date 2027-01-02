@@ -14,11 +14,11 @@ def tp(tab,id):
     bot=max([box(n)[3] for n in nodes() if re.search("toolbar$|control_container|url_bar",n["resource-id"]) and box(n)[1]<400] or [331]); sh("input","tap",str(int(x*d*z)),str(int(y*d*z+bot))); time.sleep(3)
 
 def clear():
-    """What lies over everything: the message of a turn, and Chromium's own word about its bottom bar."""
+    """What lies over everything: the message of a turn. Chromium's pop-up about its bottom toolbar never shows, so that's a failure."""
     t=[n["text"] for n in nodes()]
     if "Your AI needs you" in t: tap("^OK$","text")
     if any("as your default browser" in x for x in t): tap("^CANCEL$","text")
-    if "Got it" in t: tap("^Got it$","text")
+    if "Got it" in t: check("no pop-up about the bottom toolbar",False); tap("^Got it$","text")
 _sw=switcher; _tp=tp; _check=check
 def switcher():
     clear(); r=_sw()

@@ -61,9 +61,9 @@ def bubbles():
     """Chromium's notices: small windows of the browser's, also one that's under another window."""
     return [re.search(r"PopupWindow\S*", w).group(0) for w in re.split(r"\n\s*Window #", sh("dumpsys window windows")) if "PopupWindow" in w.split("\n")[0] and P in w]
 def got_it():
-    """F-Droid's build tells about its bar at the bottom when its window is made anew, in front of everything else."""
+    """Chromium's pop-up about its bottom toolbar never shows, so this is a failure. Closed all the same, since it lies in front of everything."""
     there = ui("Got it")
-    if there: tap("Got it"); time.sleep(2)
+    if there: shot("toolbar-pop-up"); note("pop-up", "none about the bottom toolbar", False, state_line()); tap("Got it"); time.sleep(2)
     return there
 def note(state, what, ok, detail=""):
     rows.append((state, what, "pass" if ok else "FAIL", 0, str(detail).replace("\n", " | ")[:160])); print(*rows[-1], sep=" ; ", flush=True); return ok
@@ -163,7 +163,7 @@ def tap(text):
         print("  windows:", sh("dumpsys accessibility | grep -iE 'AccessibilityWindowInfo|touchExploration|Active Window|Focused Window' | cut -c1-330 | head -14"), flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you", "ids"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you", "ids", "toolbar"]
 tools = direct("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "wait_for_person" not in tools: sys.exit("no tools: " + tools[:300])
 print("sensors:", sh("dumpsys sensorservice | grep -c gravity"), flush=True)
@@ -253,8 +253,7 @@ if "turn" in only:
     adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote"); order = [t["url"][:50] for t in json.load(urllib.request.urlopen(f"http://localhost:{DEVTOOLS}/json/list", timeout=10))]; print("tabs, in the browser's order:", order, flush=True)
     # Chromium may ask to be the default browser when it starts anew. That's in front of the bar.
     if "ChromeTabbedActivity" not in state_line(): sh("input keyevent BACK"); time.sleep(3)
-    # Or tell about its bottom toolbar, in front of the bar as well.
-    if ui("Got it"): tap("Got it"); time.sleep(2)
+    got_it()
     # Not every build lists the new tab pages first, so the table says whether this one did. The dialog has a "Hand back" too.
     bar = ui("Show instructions"); shot("turn-5-rebuilt"); first = "new tab pages" if order[:1] and "done.html" not in order[0] else "Claude's tab"
     rows.append(("your turn", "bar shows after the window is rebuilt", "pass" if bar else "FAIL", 0, f"{bar}, {first} first"))
@@ -471,6 +470,13 @@ if "long" in only:
     sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4); call("open", url=SITE)
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
+if "toolbar" in only:
+    # From the second start on, a link that's opened with the toolbar on would bring Chromium's pop-up about it. Chromium's own builds don't.
+    sh("am force-stop " + P); sh("pm clear " + P); link = lambda name: (view(f"done.html?name={name}"), time.sleep(12)); link("first"); call("promos")
+    for name in ("second", "third"):
+        sh("am force-stop " + P); time.sleep(2); link(name); page = ui("Name was " + name); menu = ui("Customize and control"); high = int(re.search(r"x(\d+)", sh("wm size")).group(1))
+        note("toolbar", f"a link at the {name} start, with no pop-up over it", not got_it() and page, page); note("toolbar", "the toolbar is there", menu and menu[1] > high * .85, menu); shot("toolbar-" + name)
+    note("toolbar", "no crash", not crashed(), crashed())
 if "onboarding" in only:
     may_ask = False
     # It comes up at a start from the home screen, and not as the other states start the browser: by name, which is how they skip it.
@@ -614,13 +620,11 @@ if "onboarding" in only:
     say("no dot before", dot() == 0, f"{place} {dot()}"); r = check("onboarding", "your_turn", "chose not to get a notification.*tell them yourself.*waiting for the person", message="Look at the dot")
     say("no notification", "your_turn" not in sh(f"dumpsys notification --noredact | grep 'NotificationRecord.*{P}'")); time.sleep(1); n = dot(); say("a dot on the tabs button", n > 20, n); shot("dot-light")
     sh("cmd uimode night yes"); time.sleep(6)
-    # F-Droid's build tells about its bar at the bottom when its window is made anew, and that dims the rest.
-    if "Got it" in (ui("Name was"), sh("cat /sdcard/u.xml"))[1]: tap("Got it"); time.sleep(2)
+    got_it()
     n = dot(); say("in the dark too", n > 20, n); shot("dot-dark"); sh("cmd uimode night no"); time.sleep(6)
     # The window made anew, after Android destroyed it: the dot is there from the first frame that isn't the splash, which is one colour.
     sh("settings put global always_finish_activities 1"); sh("input keyevent HOME"); time.sleep(4); anew = lambda: leave(film("dot", lambda: sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"))); frames = anew()
-    # Once more without that notice, which dims the dot.
-    if got_it(): sh("input keyevent HOME"); time.sleep(4); frames = anew()
+    got_it()
     sh("settings put global always_finish_activities 0")
     place = button(); counts = [coral(f, 180, 3, 180 / W) for f in frames if plain(f, 25, 50)[1] < .99]; shot("dot-anew")
     say("there from the first frame", counts and min(counts) > 0, f"{len(frames)} frames, dot in those of the browser: {counts}")
@@ -652,15 +656,14 @@ if "onboarding" in only:
             time.sleep(2); ends.append(browser()); sh("input keyevent HOME"); time.sleep(2)
         say(f"the browser after two crashes: {fault}", all(e[0] for e in ends[2:]) and crashes() == {"create": 0, "later": 1, "button": 2}[fault], (crashes(), [(e[0], e[1][:9]) for e in ends]))
         check("onboarding", "open", "Test page", url=SITE)
-    # Chromium's own notices wait: not over or under the onboarding, and not as it ends, but at a later start. F-Droid's 160 has one on
-    # its bar at the bottom, which is due from the second start on. Chromium's own builds don't show it, so they prove nothing.
+    # Chromium's own notices wait: not over or under the onboarding, and not as it ends. The one about its bar at the bottom, due from
+    # the second start on in F-Droid's 160, never shows.
     again(); sh(f"am start -W -a android.intent.action.VIEW -d {SITE}done.html?name=before -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5); call("promos"); sh("am force-stop " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS")
     start(); time.sleep(12); seen = bubbles(); say("no notice of the browser's with the onboarding", ui("Get started") and not seen, seen)
     for text in ("Get started", "All my browsing", "Continue", "Just show it in Ralkalest", "Continue", "Do this later", "Start browsing"): press(text)
     time.sleep(12); seen = bubbles(); shot("onboarding-end"); say("nor as it ends", "Onboarding" not in top() and ui("Customize and control") and not seen, seen)
     sh("am force-stop " + P); start(); time.sleep(12); seen = bubbles(); shot("onboarding-notice")
-    if "arm64" in sh("getprop ro.product.cpu.abi"): say("but at the next start", seen and ui("Got it"), seen)
-    else: print("notices at the next start:", seen, flush=True)
+    print("notices at the next start:", seen, flush=True); say("nor the one about the bottom toolbar at the next start", not got_it() and ui("Customize and control"), seen)
     # Being stopped is no fault of its own. Once doesn't count, and twice can't be told from one.
     again(); sh(f"{launch}; sleep 1; am force-stop {P}"); start(); say("comes back after a stop in the first second", ui("Get started"), top())
     again(); start(); press("Get started"); sh("am force-stop " + P); start(); say("and after one on a later screen", ui("What will you use Ralkalest for?"), top())
