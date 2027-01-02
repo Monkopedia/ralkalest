@@ -51,7 +51,7 @@ jobs:
         run: |
           uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils ffmpeg 2>&1 | tail -1
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; lsmod | grep binder
-          case "$CASES" in drive*|update*) W=720 H=1600 D=280 ;; *) W=1080 H=2400 D=420 ;; esac
+          case "${CASES#new }" in drive*|update*) W=720 H=1600 D=280 ;; *) W=1080 H=2400 D=420 ;; esac
           docker run -d --name android --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=$W androidboot.redroid_height=$H androidboot.redroid_dpi=$D androidboot.redroid_gpu_mode=guest
           echo ANDROID_SERIAL=localhost:5555 >> "$GITHUB_ENV"; export ANDROID_SERIAL=localhost:5555
           for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
