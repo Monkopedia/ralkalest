@@ -96,7 +96,9 @@ jobs:
           gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Proof A, build $GITHUB_RUN_NUMBER" \
             --notes "An experiment, not a supported browser. This is the current build and replaces the earlier ones. It's repackaged from F-Droid's Chromium 160.0.8195.60 (arm64).
 
-          **New in this build**
+          **New in this build:** the light on the brushed metal moves half as far when you tilt the phone. It was too sensitive.
+
+          **New since proof-a-16**
 
           - **Settings has a new page, 'You and your AI'.** You can change what you answered in the introduction there. You can also get to Rouse Context from it, to connect your AI.
           - **Your AI's name.** When a tab waits for you, the notification and the message can say 'Claude' instead of 'your AI'. That needs Rouse Context to share the name, which is off until you turn it on there. Until then, the notification's button, which always said 'Claude', says 'your AI'.
@@ -111,7 +113,7 @@ jobs:
 
           **New since proof-a-14:** a short introduction, shown once when you open the app from your home screen, also if you already had Ralkalest.
 
-          **Not tried on a real phone yet:** all the changes above, also with a screen reader. It was tested on emulators and in a container that runs the phone's version of the app. How the moving light feels in the hand, and what it costs in battery, isn't known.
+          **On a real phone:** the moving light was tried there before this change, and that's how we know it was too sensitive. Nobody has reported yet how the smaller movement feels, what the light costs in battery, or how the other changes above do there, also with a screen reader. They were tested on emulators, and most of them in a container that runs the phone's version of the app.
 
           **Known problems**
 
