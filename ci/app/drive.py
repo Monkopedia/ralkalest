@@ -1020,16 +1020,17 @@ if "windows" in only:
         m = re.search(r"Activities:\s+(\d+)", sh("dumpsys meminfo " + P)); return int(m.group(1)) if m and not said else print("no count:", said) or -1
     def menu():
         """What the menu over a selected word offers. The part of Chromium that the fix is in adds to it."""
-        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*text="Name was person"[^>]*>', sh("cat /sdcard/u.xml"))
-        if not n: return []
+        there = ui("Name was person"); n = re.search(r'<node [^>]*(?:text|content-desc)="Name was person[^>]*>', sh("cat /sdcard/u.xml"))
+        if not n: shot("windows-no-text"); print("no text to select:", there, state_line(), flush=True); return []
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); x, y = a + 30, (b + d) // 2
         sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(3); sh("uiautomator dump /sdcard/u.xml"); said = re.findall(r' (?:text|content-desc)="(Copy|Share|Select all|Web search)"', sh("cat /sdcard/u.xml")); shot("windows-menu"); sh("input keyevent BACK"); time.sleep(2); return sorted(set(said))
     before = menu(); note(state, "setup: a selected word has a menu", "Copy" in before, before)
-    sh("logcat -b events -c"); counts = [alive()]
+    def window(): return " ".join(re.findall(r"Local Activity (\w+)", sh("dumpsys activity " + P)))
+    counts = [alive()]; windows = {window()}
     for n in range(12):
-        sh("cmd uimode night " + ("no" if n % 2 else "yes")); time.sleep(4)
+        sh("cmd uimode night " + ("no" if n % 2 else "yes")); time.sleep(4); windows.add(window())
         if n % 4 == 3: counts.append(alive())
-    anew = len(re.findall(r"relaunch\w*_activity.*ChromeTabbedActivity", sh("logcat -b events -d"))); note(state, "setup: 12 switches made the window anew, in the same process", anew >= 12 and pid == sh("pidof " + P), f"{anew} times")
+    note(state, "setup: 12 switches made the window anew, in the same process", len(windows) == 13 and "" not in windows and pid == sh("pidof " + P), f"{len(windows)} windows: {sorted(windows)}")
     # One destroyed window may stay for a while, whatever the number of switches.
     note(state, "destroyed windows don't stay in memory", counts[0] == 1 and 0 < max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
     after = menu(); note(state, "the menu of a selected word is as before", before and after == before, after); no_crash(state)
