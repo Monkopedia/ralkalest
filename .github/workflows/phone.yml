@@ -96,7 +96,9 @@ jobs:
           gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Proof A, build $GITHUB_RUN_NUMBER" \
             --notes "An experiment, not a supported browser. This is the current build and replaces the earlier ones. It's repackaged from F-Droid's Chromium 160.0.8195.60 (arm64).
 
-          **New in this build:** the light on the brushed metal moves half as far when you tilt the phone. It was too sensitive.
+          **New in this build:** the light on the brushed metal moves only a quarter as far as in proof-a-18 when you tilt the phone. It still moved too much.
+
+          **New since proof-a-17:** that light already moved half as far as before.
 
           **New since proof-a-16**
 
@@ -113,7 +115,7 @@ jobs:
 
           **New since proof-a-14:** a short introduction, shown once when you open the app from your home screen, also if you already had Ralkalest.
 
-          **On a real phone:** the moving light was tried there before this change, and that's how we know it was too sensitive. Nobody has reported yet how the smaller movement feels, what the light costs in battery, or how the other changes above do there, also with a screen reader. They were tested on emulators, and most of them in a container that runs the phone's version of the app.
+          **On a real phone:** the moving light was tried there in proof-a-18 and earlier, and that's how we know it moved too much. Nobody has reported yet how the smaller movement feels, what the light costs in battery, or how the other changes above do there, also with a screen reader. They were tested on emulators, and most of them in a container that runs the phone's version of the app.
 
           **Known problems**
 

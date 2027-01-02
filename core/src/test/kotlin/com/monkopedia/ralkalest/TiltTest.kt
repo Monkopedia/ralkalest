@@ -32,17 +32,19 @@ class TiltTest {
         tilt.reading(0f, 9f, 0)
         assertTrue(tilt.reading(-4.9f, 9f, 0))
         val path = listOf(0f) + tilt.settle()
-        assertEquals(.5f, path.last(), .002f)
-        assertTrue(path.zipWithNext().all { (a, b) -> b > a && b - a < .1f })
+        assertEquals(.125f, path.last(), .002f)
+        assertTrue(path.zipWithNext().all { (a, b) -> b > a && b - a < .025f })
         assertTrue(path.size < 60, "${path.size} frames")
         assertFalse(tilt.frame(now + 20_000_000))
     }
 
     @Test
-    fun `goes no further than a whole width`() {
+    fun `a quarter of a width on its side, and never more than a whole one`() {
         val tilt = Tilt()
-        tilt.reading(-9.8f, 0f, 0)
+        tilt.reading(0f, 0f, 0)
         tilt.reading(9.8f, 0f, 0)
+        assertEquals(-.25f, tilt.settle().last(), .002f)
+        tilt.reading(100f, 0f, 0)
         assertEquals(-1f, tilt.settle().last(), .002f)
     }
 
@@ -63,7 +65,7 @@ class TiltTest {
         val tilt = Tilt()
         tilt.reading(0f, 9.8f, 0)
         assertTrue(tilt.reading(-.0855f, 9.8f, 0))
-        assertEquals(.0087f, tilt.settle().last(), .0015f)
+        assertEquals(.0022f, tilt.settle().last(), .0011f)
     }
 
     @Test
@@ -75,7 +77,7 @@ class TiltTest {
             var drawn = 0
             repeat(hertz / 5) { now += 1_000_000_000L / hertz; if (tilt.frame(now)) drawn++ }
             assertTrue(drawn <= 13, "$drawn in a fifth of a second at $hertz Hz")
-            assertTrue(abs(tilt.at - .9f) < .05f, "${tilt.at} at $hertz Hz")
+            assertTrue(abs(tilt.at - .225f) < .0125f, "${tilt.at} at $hertz Hz")
         }
     }
 
@@ -86,7 +88,7 @@ class TiltTest {
         tilt.reading(-4.9f, 9.5f, 0)
         tilt.settle()
         assertTrue(tilt.reading(9.8f, 0f, 1))
-        assertEquals(.5f, tilt.at, .002f)
+        assertEquals(.125f, tilt.at, .002f)
         assertEquals(0f, tilt.settle().last(), .002f)
     }
 
@@ -97,7 +99,7 @@ class TiltTest {
             val tilt = Tilt()
             tilt.reading(0f, 0f, quarters)
             tilt.reading(x, y, quarters)
-            assertEquals(.5f, tilt.settle().last(), .002f, "$quarters quarters")
+            assertEquals(.125f, tilt.settle().last(), .002f, "$quarters quarters")
         }
     }
 
@@ -114,6 +116,6 @@ class TiltTest {
         tilt.reading(0f, 0f, 0)
         now += 16_666_667
         assertTrue(tilt.frame(now))
-        assertTrue(before - tilt.at in 0f.. .1f)
+        assertTrue(before - tilt.at in 0f.. .025f)
     }
 }

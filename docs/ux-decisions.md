@@ -214,8 +214,10 @@ all". The 60 frames, battery saver and "remove animations" were part of the ques
 **Built so far:** onboarding and settings. The tab switcher of our own gets it once there is one.
 
 **Changed on January 2, 2027:** Leaning 30 degrees to the side moves the light half a width of the screen. Until then it was a whole
-width. Jason, from their phone: "Tilt is too sensitive". They didn't say by how much. Halving it was our choice, and they haven't
-judged it yet.
+width. Jason, from their phone: "Tilt is too sensitive". They didn't say by how much. Halving it was our choice.
+
+**Changed again on January 2, 2027:** Leaning 30 degrees now moves it an eighth of a width, a quarter of what proof-a-18 did. Jason,
+after trying that build: "Still too much movement". A quarter was our choice, and they haven't judged it yet.
 
 **Not asked**, and for Jason to judge on the phone:
 
