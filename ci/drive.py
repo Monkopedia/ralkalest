@@ -94,7 +94,9 @@ def tap(text):
 PARTS = [["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long"], ["onboarding", "answers"], ["toolbar", "you"]]
 ALL = sum(PARTS, [])
 part = re.fullmatch(r"(\d+)/(\d+)", " ".join(sys.argv[3:]))
-if part and not (int(part[2]) == len(PARTS) and 1 <= int(part[1]) <= len(PARTS)): sys.exit(f"::error::There are {len(PARTS)} parts, so {part[0]} would leave some out")
+if part:
+    asked = re.findall(r'"(\d+/\d+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.github/workflows/arm.yml")).read()); parts = [f"{n + 1}/{len(PARTS)}" for n in range(len(PARTS))]
+    if sorted(asked) != parts or part[0] not in parts: sys.exit(f"::error::The parts are {' '.join(parts)}, but this is {part[0]}, and arm.yml starts {' '.join(asked)}")
 only = PARTS[int(part[1]) - 1] if part else phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return"]) or ALL
 print("states:", *only, flush=True)
 # The stand-ins for other apps, from stub.sh.

@@ -13,7 +13,7 @@ It isn't affiliated with or endorsed by Google, the Chromium project or F-Droid.
 - **Known problems:** the keyboard doesn't come up for the person in Claude's tab during their turn, and up to build 10 links that open a new tab aren't followed.
 - **Not tested on a phone:** screenshots with the screen off, and hours with the screen off.
 
-The current phone build is [proof-a-10](https://github.com/Monkopedia/ralkalest/releases/tag/proof-a-10); the earlier releases are superseded. It takes about 254 MB installed, 120 MB less than `proof-a-9`, and installs over `proof-a-8` and later. It hasn't been tried on a phone yet.
+The current phone build is the newest one on the [releases page](https://github.com/Monkopedia/ralkalest/releases); the earlier ones are superseded. Its notes say what's new, what hasn't been tried on a phone and which builds it installs over.
 
 [docs/results.md](docs/results.md) has the details and [docs/plan.md](docs/plan.md) the plan.
 
