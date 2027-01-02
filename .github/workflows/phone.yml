@@ -99,7 +99,7 @@ jobs:
           **New in this build**
 
           - **Settings has a new page, 'You and your AI'.** You can change what you answered in the introduction there. You can also get to Rouse Context from it, to connect your AI.
-          - **Your AI's name.** When a tab waits for you, the notification and the message can say 'Claude' instead of 'your AI'. That needs Rouse Context to share the name, which is off until you turn it on there.
+          - **Your AI's name.** When a tab waits for you, the notification and the message can say 'Claude' instead of 'your AI'. That needs Rouse Context to share the name, which is off until you turn it on there. Until then, the notification's button, which always said 'Claude', says 'your AI'.
           - **The dot on the tabs button** now shows whenever a tab waits for you, also if you get notifications. If you turned notifications off in Android, your AI can still ask for you, and the dot shows it.
           - **Fewer questions.** Once you've finished the introduction, the browser no longer asks to be your default browser. If you chose 'Just show it in Ralkalest', it doesn't ask at the start to send notifications either. Websites still can.
           - **The pop-up 'A new look for easy access to your essentials' is gone.** The toolbar it was about is still there, and so is its switch in settings.
