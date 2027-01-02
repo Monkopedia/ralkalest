@@ -85,7 +85,7 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers"]
+only = sys.argv[3:] or ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "toolbar"]
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
 if "foreground" in only: battery("foreground"); shot("screen-foreground")
@@ -645,6 +645,40 @@ if "answers" in only:
             name = "off-" + which.split()[0]; theirs(name); check(state, "your_turn", "Still their turn.*off for Ralkalest on their phone.*tell them yourself", message="Look at the dot")
             n = dot(); note(state, f"the dot alone, with {which} off", n > 20 and not posted(), n); shot("answers-off-" + which.split()[0])
             devtools("activate/" + tabs_at("done.html?name=" + name)[0]); time.sleep(3); tap("OK"); time.sleep(1); handed = tap("Hand back"); time.sleep(2); r = call("read"); note(state, "and it can be handed back", handed and not r["error"], r["text"])
+    note(state, "no crash", P not in sh("logcat -b crash -d | grep -A3 FATAL"))
+if "toolbar" in only:
+    # Chromium's pop-up about its toolbar at the bottom never shows, and the toolbar and its switch in settings stay. Each time as on a new phone.
+    # It came at the second start from the home screen, so this has to be a Chromium with that toolbar: the phone's or the snapshot, not Cromite 153.
+    state = "toolbar"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000")
+    def seen():
+        """The texts on the screen, and whether the toolbar is there. While the pop-up shows, there's nothing else."""
+        sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); return " ".join(re.findall(r' text="([^"]+)"', x)), "bottom_bar_menu_image_button" in x
+    def start(): front(); time.sleep(10)
+    def stop(): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P)
+    def link(app=""): sh(f"am start -W -a android.intent.action.VIEW -d '{SITE}done.html?name=person' {app} {P}"); time.sleep(8)
+    def new():
+        """Up to the end of the first start. That one never has any pop-ups of Chromium's."""
+        wipe(); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); call("settled"); sh("am force-stop " + P); start(); texts, bar = seen()
+        note(state, "setup: the first start has the toolbar", bar, texts); stop()
+    def quiet(what, on=True):
+        texts, bar = seen(); shot("toolbar-" + re.sub(r"\W+", "-", what)); return note(state, what, bar == on and not re.search("(?i)new look|bottom toolbar|Switch back|Got it", texts), f"toolbar: {bar}, {texts}")
+    new(); start(); quiet("no pop-up at the second start"); link(); quiet("nor over a link"); note(state, "the link is open", tabs_at("done.html?name=person")); stop(); start(); quiet("nor at the third start")
+    # The browser's process first runs for a page inside another app, and goes on for the browser's own window.
+    new(); link("--esn android.support.customtabs.extra.SESSION"); note(state, "setup: a page inside another app", "CustomTab" in state_line(), state_line()); first = sh("pidof " + P)
+    sh("input keyevent HOME"); time.sleep(2); start(); note(state, "setup: still the same process", first and first == sh("pidof " + P), first); quiet("nor after a page inside another app")
+    def switch():
+        """Turns the toolbar on or off, as the person does in settings, and goes back to the page."""
+        tap("Customize and control"); time.sleep(2)
+        for name in ("Settings", "Appearance"):
+            for _ in range(4):
+                if name in seen()[0]: break
+                sh("input swipe 500 1100 500 500 300"); time.sleep(2)
+            tap(name); time.sleep(3)
+        tap("Display navigation and tools"); time.sleep(2); shot("toolbar-switch")
+        for _ in range(2): sh("input keyevent BACK"); time.sleep(2)
+        time.sleep(4)
+    for on in (False, True):
+        word = "on" if on else "off"; switch(); quiet(f"turned {word} in settings", on); stop(); start(); quiet(f"still {word} at the next start", on)
     note(state, "no crash", P not in sh("logcat -b crash -d | grep -A3 FATAL"))
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")

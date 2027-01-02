@@ -35,6 +35,7 @@ jobs:
           {"base":"cromite","states":"tilt"},
           {"base":"cromite","states":"answers"},
           {"base":"snapshot","states":"answers"},
+          {"base":"snapshot","states":"toolbar"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4

@@ -10,6 +10,14 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## January 1, 2027: No pop-up about the bottom toolbar
+
+**Approved** by Jason in session on January 1, 2027: "Sure", to "can we never show Chromium's 'A new look' pop-up?"
+
+Chromium's pop-up "A new look for easy access to your essentials", about its bottom toolbar, never shows. It came up over a page from the
+second start on, until someone pressed "Got it" or "Switch back". The toolbar, its switch in settings and Chromium's other pop-ups at
+the start stay.
+
 ## January 1, 2027: After the onboarding: names, questions and the dot
 
 Six follow-ups to [the onboarding](#january-1-2027-onboarding-its-first-two-questions). **Approved by:** Jason, in session, each

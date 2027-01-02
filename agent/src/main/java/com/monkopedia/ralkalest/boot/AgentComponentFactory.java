@@ -35,7 +35,11 @@ public final class AgentComponentFactory extends AppComponentFactory {
     private static final String SETTINGS = "org.chromium.chrome.browser.settings.SettingsActivity";
     private static final String OURS = "com.monkopedia.ralkalest.";
 
+    /** Whether Chromium shows off its toolbar at the bottom, "A new look for easy access to your essentials". */
+    private static final String SHOW_OFF = "Chrome.Flags.FeatureParamCached.AndroidBottomBar:education_enabled";
+
     private static String sApk;
+    private static Application sBrowser;
     private static ClassLoader sAgent;
     private static final Object LOADING = new Object();
     private static final List<WeakReference<Activity>> sActivities = new ArrayList<>();
@@ -117,8 +121,26 @@ public final class AgentComponentFactory extends AppComponentFactory {
     public Application instantiateApplication(ClassLoader cl, String name)
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         // Chromium's other processes have a name of their own, and nothing of ours.
-        if (!Application.getProcessName().contains(":")) new Thread(AgentComponentFactory::warm, "ralkalest").start();
-        return chromium(cl).instantiateApplication(cl, name);
+        boolean main = !Application.getProcessName().contains(":");
+        if (main) new Thread(AgentComponentFactory::warm, "ralkalest").start();
+        Application app = chromium(cl).instantiateApplication(cl, name);
+        if (main) sBrowser = app;
+        return app;
+    }
+
+    /**
+     * Keeps Chromium from showing off its toolbar. It sets this back at every start, for the next one, but only after it has read it.
+     * Android makes the providers before anything else of the app runs, whatever the process was started for.
+     */
+    private static synchronized void dontShowOff() {
+        if (sBrowser == null) return;
+        try {
+            sBrowser.getSharedPreferences(sBrowser.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                    .edit().putBoolean(SHOW_OFF, false).apply();
+        } catch (Throwable e) {
+            Log.w("Ralkalest", "the browser may show off its toolbar", e);
+        }
+        sBrowser = null;
     }
 
     @Override
@@ -195,6 +217,7 @@ public final class AgentComponentFactory extends AppComponentFactory {
     @Override
     public ContentProvider instantiateProvider(ClassLoader cl, String name)
             throws ClassNotFoundException, IllegalAccessException, InstantiationException {
+        dontShowOff();
         return ours(name) ? super.instantiateProvider(agent(), name)
                 : chromium(cl).instantiateProvider(cl, name);
     }
