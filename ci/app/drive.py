@@ -177,7 +177,7 @@ def tap(text):
         print("  windows:", sh("dumpsys accessibility | grep -iE 'AccessibilityWindowInfo|touchExploration|Active Window|Focused Window' | cut -c1-330 | head -14"), flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-ALL = ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you", "ids", "toolbar"]
+ALL = ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "you", "ids", "toolbar", "windows"]
 only = phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return", "handback", "stuck"]) or ALL
 # The stand-ins for other apps, from stub.sh.
 IN = os.environ.get("RUNNER_TEMP", "") + "/in/"
@@ -848,6 +848,7 @@ if "you" in only:
     if sdk >= 33:
         note(state, "asks Android", "GrantPermissions" in top(), top()); note(state, "and is refused", refuse())
         note(state, "says that they're off", ui("Notifications are off") and ui("Open Android settings") and chosen("Just show it in Ralkalest") and not chosen("Send a notification")); both("you-4-refused")
+        check(state, "your_turn", "chose not to get a notification")
         sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-4-large"); sh(f"input swipe {w//2} {h*3//4} {w//2} {h//4} 300"); time.sleep(1); note(state, "large text can be read to the end", ui("Open Android settings")); shot("you-4-large-end"); sh("settings put system font_scale 1.0"); time.sleep(4)
         # Android makes the screen anew when they come back to it.
         # As from the list of recent apps. Started by its name, the browser would leave settings.
@@ -855,7 +856,9 @@ if "you" in only:
         press("Open Android settings"); time.sleep(2); note(state, "opens Android's settings", "settings" in top().lower() and P + "/" not in top(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); leave(); time.sleep(1)
     note(state, "a notification once it may", chosen("Send a notification") and not ui("Notifications are off")); note(state, "also for the tab that waits", notified()); both("you-4-on")
     check(state, "your_turn", "waiting for the person")
-    was = notified(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and notified() is False); press("Send a notification"); time.sleep(1); note(state, "and back", notified())
+    was = notified(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and notified() is False); check(state, "your_turn", "chose not to get a notification")
+    r = direct("tabs"); note(state, "the list of tabs says so too", "chose not to get a notification" in r["text"], r["text"])
+    press("Send a notification"); time.sleep(1); note(state, "and back", notified()); r = check(state, "your_turn", "waiting for the person"); note(state, "then Claude hears nothing of it", "notification" not in r["text"] + direct("tabs")["text"], r["text"])
     may_ask = False
     give_back(); leave(); note(state, "the page has both", (says("Used for"), says("When a tab is waiting")) == ("All my browsing", "Send a notification")); both("you-5-answered")
     sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-5-large"); sh("settings put system font_scale 1.0"); time.sleep(4)
@@ -1006,6 +1009,30 @@ if "ids" in only:
     r = direct("close", tab=b); say("once they've left it, it can", not r["error"] and id_of("bea") == "0", r["text"]); r = direct("close", tab=c); say("also one that a click opened", not r["error"] and c not in listed(), r["text"])
     direct("close", tab=a); highest = max(a, b, c, m, busy); shelf("die"); time.sleep(3); front(); time.sleep(5); again = new("again"); say("an id is never used again", again > highest, (highest, again)); direct("close", tab=again)
     no_crash(state)
+if "windows" in only:
+    # Each switch between light and dark makes the browser's window anew. Chromium 160 kept every old one in memory (#43).
+    state = "windows"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000; cmd uimode night no")
+    phone.wipe(sh, P); call("settled"); view("done.html?name=person"); time.sleep(5); pid = sh("pidof " + P)
+    def alive():
+        """Android's own count of the windows in the app's memory, destroyed ones too. The signal has the app clear away what nothing holds, and only root may send it."""
+        said = ""
+        for _ in range(4): said += sh(f"kill -10 {pid}"); time.sleep(1)
+        m = re.search(r"Activities:\s+(\d+)", sh("dumpsys meminfo " + P)); return int(m.group(1)) if m and not said else print("no count:", said) or -1
+    def menu():
+        """What the menu over a selected word offers. The part of Chromium that the fix is in adds to it."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*text="Name was person"[^>]*>', sh("cat /sdcard/u.xml"))
+        if not n: return []
+        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); x, y = a + 30, (b + d) // 2
+        sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(3); sh("uiautomator dump /sdcard/u.xml"); said = re.findall(r' (?:text|content-desc)="(Copy|Share|Select all|Web search)"', sh("cat /sdcard/u.xml")); shot("windows-menu"); sh("input keyevent BACK"); time.sleep(2); return sorted(set(said))
+    before = menu(); note(state, "setup: a selected word has a menu", "Copy" in before, before)
+    sh("logcat -b events -c"); counts = [alive()]
+    for n in range(12):
+        sh("cmd uimode night " + ("no" if n % 2 else "yes")); time.sleep(4)
+        if n % 4 == 3: counts.append(alive())
+    anew = len(re.findall(r"relaunch\w*_activity.*ChromeTabbedActivity", sh("logcat -b events -d"))); note(state, "setup: 12 switches made the window anew, in the same process", anew >= 12 and pid == sh("pidof " + P), f"{anew} times")
+    # One destroyed window may stay for a while, whatever the number of switches.
+    note(state, "destroyed windows don't stay in memory", counts[0] == 1 and 0 < max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
+    after = menu(); note(state, "the menu of a selected word is as before", before and after == before, after); no_crash(state)
 if "toolbar" in only:
     # Chromium's pop-up about its toolbar at the bottom never shows, and the toolbar and its switch in settings stay. Each time as on a new phone.
     # It came at the second start from the home screen, so this has to be a Chromium with that toolbar: the phone's or the snapshot, not Cromite 153.
