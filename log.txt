@@ -1,0 +1,255 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: ca840e0cd57c3ce5c5de279d894c6bc9f36d66174163cf5bbcf0c3b8245b16dd
+V3.0 Signer: certificate SHA-1 digest: c73ba79a2ca7ad3dc2dbf6dfe4aa8ac266294229
+V3.0 Signer: certificate MD5 digest: 706706a35b24c15992643ebb8c22115f
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:26 /home/runner/x64/test.apk
+dba66706984a24a2037edd55d0429d227f40610bf2ff4452208bab262d3cec42  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 3284 ms
+awk: cmd. line:2: (FILENAME=- FNR=25534) warning: Invalid multibyte data detected. There may be a mismatch between your data and your locale
+awk: cmd. line:2: (FILENAME=- FNR=21349) warning: Invalid multibyte data detected. There may be a mismatch between your data and your locale
+awk: cmd. line:2: (FILENAME=- FNR=25534) warning: Invalid multibyte data detected. There may be a mismatch between your data and your locale
+awk: cmd. line:2: (FILENAME=- FNR=15474) warning: Invalid multibyte data detected. There may be a mismatch between your data and your locale
+awk: cmd. line:2: (FILENAME=- FNR=21639) warning: Invalid multibyte data detected. There may be a mismatch between your data and your locale
+Android was done with the install after about 4 s
+installed size, KB:
+197594	/data/app/~~cTNtKltt4Y2YkV1z4Zs1bA==/com.monkopedia.ralkalest-cLuIjfxkrLFYO3nnEepPIg==
+197592	/data/app/~~cTNtKltt4Y2YkV1z4Zs1bA==/com.monkopedia.ralkalest-cLuIjfxkrLFYO3nnEepPIg==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 4142
+socket after about 4 s
+states: gone long incognito swiped
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== incognito: mWakefulness=Awake     topResumedActivity=ActivityRecord{c0221e9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5043
+incognito ; open ; pass ; 3136 ; Page: Links page | URL: http://localhost:8000/links.html?incognito
+incognito ; setup: a tab of Claude's own ; pass ; 0 ; ['DD46917F65AEAA7DE1610389F4459747']
+tap Customize and control (678, 91)
+tap New Incognito tab (474, 291)
+tap or type URL (304, 91)
+incognito ; setup: the address bar holds the address ; pass ; 0 ; localhost:8000/links.html?incognito
+incognito ; setup: an Incognito tab is there ; pass ; 0 ; ['DD46917F65AEAA7DE1610389F4459747'] ['2'] ['http://localhost:8000/links.html?incognito', 'http://localhost:8000/links.html?incognito', 'chrome-native://newtab/
+incognito ; setup: only theirs is left ; pass ; 0 ; ['2']
+incognito ; read stays out ; pass ; 0 ; the tab was closed; use open again
+incognito ; screenshot stays out ; pass ; 0 ; the tab was closed; use open again
+incognito ; open ; pass ; 2365 ; Page: Done page | URL: http://localhost:8000/done.html?name=claude
+incognito ; open leaves theirs alone ; pass ; 0 ; ['2']
+incognito ; open ; pass ; 95 ; Page: Links page | URL: http://localhost:8000/links.html
+incognito ; click ; pass ; 2031 ; Clicked. | It opened a new tab, and this is that one. | Page: Done page | URL: http://localhost:8000/done.html?name=blank
+incognito ; read ; pass ; 9 ; Page: Done page | URL: http://localhost:8000/done.html?name=blank |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was blank |   Note | 
+incognito ; open ; pass ; 89 ; Page: Pink page | URL: http://localhost:8000/pink.html
+incognito ; screenshot ; pass ; 164 ; image/jpeg 6768 bytes
+incognito ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+incognito ; stays behind ; pass ; 0 ; com.google.android.apps.nexuslauncher
+incognito ; theirs is selected again ; pass ; 0 ; 2
+incognito ; no crash ; pass ; 0 ; 
+
+== swiped away: mWakefulness=Awake       topResumedActivity=ActivityRecord{cf91858 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 5043
+swiped away ; open ; pass ; 1986 ; Page: Links page | URL: http://localhost:8000/links.html?swiped
+swiped away ; setup: a tab of Claude's own ; pass ; 0 ; ['ACB11346F868FE242FA78C32E5BBD263']
+remove task: 
+swiped away ; setup: swiped away and opened again ; pass ; 0 ; gone=True process 5043 5043 ['5', '6'] Still their turn. Ca
+tap Give back to (228, 601)
+swiped away ; setup: their tab is back ; pass ; 0 ; ['6'] ['5', '6']
+swiped away ; read stays out ; pass ; 0 ; the tab was closed; use open again
+swiped away ; screenshot stays out ; pass ; 0 ; the tab was closed; use open again
+swiped away ; open ; pass ; 1878 ; Page: Done page | URL: http://localhost:8000/done.html?name=claude
+swiped away ; open leaves theirs alone ; pass ; 0 ; ['5', '6']
+swiped away, your turn ; open ; pass ; 1921 ; Page: Links page | URL: http://localhost:8000/links.html?shown
+swiped away, your turn ; setup: a tab of Claude's own ; pass ; 0 ; ['AF180ED28899C87ED34CD7AA135CE532']
+remove task: 
+swiped away, your turn ; setup: swiped away and opened again ; pass ; 0 ; gone=True process 5043 5043 ['9'] Still their turn. Ca
+tap Look at the links (391, 532)
+tap OK (360, 853)
+tabs: ['http://localhost:8000/links.html?shown', 'chrome-native://newtab/', 'http://localhost:8000/done.html?name=person']
+swiped away, your turn ; notification shows its restored tab ; pass ; 0 ; (304, 91)
+swiped away, your turn ; with the bar ; pass ; 0 ; (591, 1475)
+tap Hand back (591, 1475)
+swiped away, your turn ; read ; pass ; 15 ; Page: Links page | URL: http://localhost:8000/links.html?shown |  | RootWebArea "Links page" focused |   heading "Links" level=1 |   link "Blank link" [ref=12] 
+swiped away ; no crash ; pass ; 0 ; 
+
+== window destroyed: mWakefulness=Awake       topResumedActivity=ActivityRecord{cf91858 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 5043
+window destroyed ; open ; pass ; 81 ; Page: Test page | URL: http://localhost:8000/
+window destroyed ; read ; pass ; 36 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=44] |   
+window destroyed ; click ; pass ; 421 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+window destroyed ; read ; pass ; 29 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+window destroyed ; click ; pass ; 412 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+window destroyed ; read ; pass ; 30 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+window destroyed ; type ; pass ; 114 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+window destroyed ; type ; pass ; 740 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+window+destroyed
+window destroyed ; read ; pass ; 25 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+window+destroyed |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ad
+window destroyed ; open ; pass ; 480 ; Page: Example Domain | URL: https://example.com/
+window destroyed ; open ; pass ; 158 ; Page: Pink page | URL: http://localhost:8000/pink.html
+window destroyed ; screenshot ; pass ; 79 ; image/jpeg 6768 bytes
+window destroyed ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+window destroyed ; open ; pass ; 92 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+window destroyed ; read ; pass ; 49 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+window destroyed ; screenshot ; pass ; 125 ; image/jpeg 57663 bytes
+window destroyed ; the picture shows lazy.html ; pass ; 0 ; 0.861 of it has the page's colour
+window destroyed ; read ; pass ; 70 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+window destroyed ; no crash ; pass ; 0 ; 
+
+== screen off 150 s, unbound first: mWakefulness=Asleep 5043
+screen off 150 s, unbound first ; open ; pass ; 86 ; Page: Test page | URL: http://localhost:8000/
+screen off 150 s, unbound first ; read ; pass ; 32 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=824] |  
+screen off 150 s, unbound first ; click ; pass ; 413 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off 150 s, unbound first ; read ; pass ; 37 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off 150 s, unbound first ; click ; pass ; 413 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off 150 s, unbound first ; read ; pass ; 26 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off 150 s, unbound first ; type ; pass ; 21 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+screen off 150 s, unbound first ; type ; pass ; 718 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off+150+s%2C+unbound+first
+screen off 150 s, unbound first ; read ; pass ; 27 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off+150+s%2C+unbound+first |  | RootWebArea "Done page" focused |   heading "Done" level=
+screen off 150 s, unbound first ; open ; pass ; 170 ; Page: Example Domain | URL: https://example.com/
+screen off 150 s, unbound first ; open ; pass ; 141 ; Page: Pink page | URL: http://localhost:8000/pink.html
+screen off 150 s, unbound first ; screenshot ; pass ; 40 ; image/jpeg 6768 bytes
+screen off 150 s, unbound first ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+screen off 150 s, unbound first ; open ; pass ; 65 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+screen off 150 s, unbound first ; read ; pass ; 59 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+screen off 150 s, unbound first ; screenshot ; pass ; 206 ; image/jpeg 57087 bytes
+screen off 150 s, unbound first ; the picture shows lazy.html ; pass ; 0 ; 0.862 of it has the page's colour
+screen off 150 s, unbound first ; read ; pass ; 43 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+screen off 150 s ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| incognito | open | pass | 3136 | Page: Links page / URL: http://localhost:8000/links.html?incognito |
+| incognito | setup: a tab of Claude's own | pass | 0 | ['DD46917F65AEAA7DE1610389F4459747'] |
+| incognito | setup: the address bar holds the address | pass | 0 | localhost:8000/links.html?incognito |
+| incognito | setup: an Incognito tab is there | pass | 0 | ['DD46917F65AEAA7DE1610389F4459747'] ['2'] ['http://localhost:8000/links.html?incognito', 'http://localhost:8000/links.html?incognito', 'chrome-native://newtab/ |
+| incognito | setup: only theirs is left | pass | 0 | ['2'] |
+| incognito | read stays out | pass | 0 | the tab was closed; use open again |
+| incognito | screenshot stays out | pass | 0 | the tab was closed; use open again |
+| incognito | open | pass | 2365 | Page: Done page / URL: http://localhost:8000/done.html?name=claude |
+| incognito | open leaves theirs alone | pass | 0 | ['2'] |
+| incognito | open | pass | 95 | Page: Links page / URL: http://localhost:8000/links.html |
+| incognito | click | pass | 2031 | Clicked. / It opened a new tab, and this is that one. / Page: Done page / URL: http://localhost:8000/done.html?name=blank |
+| incognito | read | pass | 9 | Page: Done page / URL: http://localhost:8000/done.html?name=blank /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was blank /   Note /  |
+| incognito | open | pass | 89 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| incognito | screenshot | pass | 164 | image/jpeg 6768 bytes |
+| incognito | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| incognito | stays behind | pass | 0 | com.google.android.apps.nexuslauncher |
+| incognito | theirs is selected again | pass | 0 | 2 |
+| incognito | no crash | pass | 0 |  |
+| swiped away | open | pass | 1986 | Page: Links page / URL: http://localhost:8000/links.html?swiped |
+| swiped away | setup: a tab of Claude's own | pass | 0 | ['ACB11346F868FE242FA78C32E5BBD263'] |
+| swiped away | setup: swiped away and opened again | pass | 0 | gone=True process 5043 5043 ['5', '6'] Still their turn. Ca |
+| swiped away | setup: their tab is back | pass | 0 | ['6'] ['5', '6'] |
+| swiped away | read stays out | pass | 0 | the tab was closed; use open again |
+| swiped away | screenshot stays out | pass | 0 | the tab was closed; use open again |
+| swiped away | open | pass | 1878 | Page: Done page / URL: http://localhost:8000/done.html?name=claude |
+| swiped away | open leaves theirs alone | pass | 0 | ['5', '6'] |
+| swiped away, your turn | open | pass | 1921 | Page: Links page / URL: http://localhost:8000/links.html?shown |
+| swiped away, your turn | setup: a tab of Claude's own | pass | 0 | ['AF180ED28899C87ED34CD7AA135CE532'] |
+| swiped away, your turn | setup: swiped away and opened again | pass | 0 | gone=True process 5043 5043 ['9'] Still their turn. Ca |
+| swiped away, your turn | notification shows its restored tab | pass | 0 | (304, 91) |
+| swiped away, your turn | with the bar | pass | 0 | (591, 1475) |
+| swiped away, your turn | read | pass | 15 | Page: Links page / URL: http://localhost:8000/links.html?shown /  / RootWebArea "Links page" focused /   heading "Links" level=1 /   link "Blank link" [ref=12]  |
+| swiped away | no crash | pass | 0 |  |
+| window destroyed | open | pass | 81 | Page: Test page / URL: http://localhost:8000/ |
+| window destroyed | read | pass | 36 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=44] /    |
+| window destroyed | click | pass | 421 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| window destroyed | read | pass | 29 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| window destroyed | click | pass | 412 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| window destroyed | read | pass | 30 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| window destroyed | type | pass | 114 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| window destroyed | type | pass | 740 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+window+destroyed |
+| window destroyed | read | pass | 25 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+window+destroyed /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ad |
+| window destroyed | open | pass | 480 | Page: Example Domain / URL: https://example.com/ |
+| window destroyed | open | pass | 158 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| window destroyed | screenshot | pass | 79 | image/jpeg 6768 bytes |
+| window destroyed | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| window destroyed | open | pass | 92 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| window destroyed | read | pass | 49 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| window destroyed | screenshot | pass | 125 | image/jpeg 57663 bytes |
+| window destroyed | the picture shows lazy.html | pass | 0 | 0.861 of it has the page's colour |
+| window destroyed | read | pass | 70 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| window destroyed | no crash | pass | 0 |  |
+| screen off 150 s, unbound first | open | pass | 86 | Page: Test page / URL: http://localhost:8000/ |
+| screen off 150 s, unbound first | read | pass | 32 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=824] /   |
+| screen off 150 s, unbound first | click | pass | 413 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off 150 s, unbound first | read | pass | 37 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off 150 s, unbound first | click | pass | 413 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off 150 s, unbound first | read | pass | 26 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off 150 s, unbound first | type | pass | 21 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| screen off 150 s, unbound first | type | pass | 718 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off+150+s%2C+unbound+first |
+| screen off 150 s, unbound first | read | pass | 27 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off+150+s%2C+unbound+first /  / RootWebArea "Done page" focused /   heading "Done" level= |
+| screen off 150 s, unbound first | open | pass | 170 | Page: Example Domain / URL: https://example.com/ |
+| screen off 150 s, unbound first | open | pass | 141 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| screen off 150 s, unbound first | screenshot | pass | 40 | image/jpeg 6768 bytes |
+| screen off 150 s, unbound first | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| screen off 150 s, unbound first | open | pass | 65 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| screen off 150 s, unbound first | read | pass | 59 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| screen off 150 s, unbound first | screenshot | pass | 206 | image/jpeg 57087 bytes |
+| screen off 150 s, unbound first | the picture shows lazy.html | pass | 0 | 0.862 of it has the page's colour |
+| screen off 150 s, unbound first | read | pass | 43 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| screen off 150 s | no crash | pass | 0 |  |
+
+71 of 71 passed
+installed size, KB:
+197594	/data/app/~~cTNtKltt4Y2YkV1z4Zs1bA==/com.monkopedia.ralkalest-cLuIjfxkrLFYO3nnEepPIg==
+197592	/data/app/~~cTNtKltt4Y2YkV1z4Zs1bA==/com.monkopedia.ralkalest-cLuIjfxkrLFYO3nnEepPIg==/base.apk
+app data, KB:
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+160	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+356	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+424	/data/user/0/com.monkopedia.ralkalest/cache
+796	/data/user/0/com.monkopedia.ralkalest/app_textures
+23824	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171124	/data/user/0/com.monkopedia.ralkalest/app_chrome
+172704	/data/user/0/com.monkopedia.ralkalest
