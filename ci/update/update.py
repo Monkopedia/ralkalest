@@ -234,6 +234,12 @@ elif what == "waiting":
         note("it can open it again", "Form page" in (r := ai("open", url=SITE + "form")), r); n = int(re.search(r"Tab (\d+)", r)[1]); note("and ask again", "rror" not in (r := ai("your_turn", tab=n, message="Please fill in your name.")), r); time.sleep(3); shot("asked-again"); ai("close", tab=n); time.sleep(2)
     # The AI opened the form once more, and that tab is the person's until they hand it back.
     compare(CASE, before if control else sorted(before + [x for x in before if "/form" in x]), was, front=None); control or answers(CASE)
+elif what in ("newest", "restart"):
+    # The tabs opened last, one of them with an address that's open already. "restart" only stops and starts the app.
+    begin(new); view("tab/newest"); view("account"); print("    ", urls()); before, was = leave()
+    if what == "restart": sh("am force-stop " + P); start()
+    else: install(new if control else "old"); start()
+    now = urls(); say("lost:", [x for x in set(before) if now.count(x) < before.count(x)], len(before), len(now)); note("the newest tab is there", find(SITE + "tab/newest")); note("every address is", set(now) == set(before)); note("and every tab", now == before)
 elif what == "incognito":
     begin("old", tabs=False); view("tab/1"); tap("Customize and control"); tap("New Incognito tab"); time.sleep(4); shot("incognito"); say("here:", urls(), "tabs", len(pages())); sh("input keyevent HOME"); time.sleep(20); n = len(pages())
     install(new); sh("logcat -b crash -c"); start(); shot("incognito-after"); say("pages before", n, "after", len(pages()), [t["url"] for t in pages()]); note("the person's own tab", find(SITE + "tab/1")); note("no crash", not crashes(), crashes()); note("no introduction", not ui("Get started", 1))
@@ -242,8 +248,8 @@ elif what == "higher":
 elif what == "back":
     begin("old"); before, was = leave(); over("to the new", "test", before, was)
     sh(f"am start -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(4)
-    for p in ("tab/ai", "form"): say("the AI opens", ai("open", url=SITE + p)[:120])
-    tabs = ai("tabs"); n = int(re.search(r"(?m)^\D*(\d+)[^\n]*form", tabs)[1]); say("the AI asks:", ai("your_turn", tab=n, message="Please fill in your name.")[:200]); tabs = ai("tabs"); say("the AI's:", tabs); theirs = [x for x in urls() if "/form" not in x and "tab/ai" not in x]
+    for p in ("tab/ai", "form"): r = ai("open", url=SITE + p); say("the AI opens", r[:120])
+    n = int(re.search(r"Tab (\d+)", r)[1]); say("the AI asks:", ai("your_turn", tab=n, message="Please fill in your name.")[:200]); sh("input keyevent HOME"); time.sleep(20); sh("am force-stop " + P); start(); tabs = ai("tabs"); say("the AI's, after a restart:", tabs); theirs = [x for x in urls() if "/form" not in x and "tab/ai" not in x]
     sh("input keyevent HOME"); time.sleep(20); was = kept(); install("old"); sh("logcat -b crash -c"); start(); say("all tabs in the old app:", urls()); say("files:", kept()["files"]); shot("back-old")
     for t in pages():
         if "/form" in t["url"] or "tab/ai" in t["url"]: say("also there:", t["url"])
