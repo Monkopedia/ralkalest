@@ -3,7 +3,7 @@
 Everything goes: adb shell -> harness provider -> bind -> McpProviderService.connect() -> MCP over
 the socket -> tool -> the browser's own debug socket.
 """
-import collections, json, os, re, shlex, subprocess, sys, threading, time
+import collections, html, json, os, re, shlex, subprocess, sys, threading, time
 P, OUT = sys.argv[1], sys.argv[2]
 SITE = "http://localhost:8000/"  # through adb reverse: Cromite only opens plain http on localhost
 DEVTOOLS = os.environ.get("DEVTOOLS_PORT", "9222")  # on this machine; another emulator here needs another one
@@ -296,6 +296,18 @@ def stays_out(state, page, theirs):
     for tool in ("read", "screenshot"):
         r = call(tool); note(state, tool + " stays out", r["error"] and "there's no tab" in r["text"], r["text"])
     check(state, "open", "Done page", url=SITE + "done.html?name=claude"); note(state, "open leaves theirs alone", tabs_at(page) == theirs, tabs_at(page))
+def type_address(address):
+    """Types into the address bar, which has to have the focus, and returns what it holds then. An emulator can lose keys, so it's typed again if that differs."""
+    for i in range(4):
+        # A space in front, since the first key gets lost most often.
+        sh(f"input text '%s{address}'"); time.sleep(2)
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
+        bar = [n for n in re.findall(r"<node [^>]*>", x) if "id/url_bar" in n]
+        holds = html.unescape(re.search(r' text="([^"]*)"', bar[0]).group(1)).strip() if bar else "no address bar seen"
+        if holds == address: break
+        print(f"address bar, attempt {i + 1}: {holds!r}", flush=True)
+        if i < 3: sh("input keyevent KEYCODE_MOVE_END" + " KEYCODE_DEL" * 80); time.sleep(1)
+    return holds
 def incognito(state="incognito"):
     """An Incognito tab at the same address as Claude's, in front. No tool may take it for Claude's, also when Claude's is gone."""
     page = "links.html?incognito"; handed_back(state); print(f"\n== {state}: {state_line()}", flush=True); front()
@@ -303,8 +315,10 @@ def incognito(state="incognito"):
     mine = tabs_at(page)
     tap("Customize and control"); time.sleep(1); tap("New Incognito tab"); time.sleep(4)
     tap("or type URL") or tap("or type web address"); time.sleep(3)
-    # A space in front, since the first key can get lost. Android allows no pictures of Incognito, so there are none of the screen here.
-    sh(f"input text '%slocalhost:8000/{page}'"); time.sleep(1); sh("input keyevent ENTER"); time.sleep(5)
+    # Android allows no pictures of Incognito, so there are none of the screen here.
+    typed = type_address("localhost:8000/" + page)
+    if not note(state, "setup: the address bar holds the address", typed == "localhost:8000/" + page, typed): return
+    sh("input keyevent ENTER"); time.sleep(5)
     theirs = [i for i in tabs_at(page) if i not in mine]
     if not note(state, "setup: an Incognito tab is there", len(mine) == 1 and len(theirs) == 1, f"{mine} {theirs} {[t['url'] for t in pages()][:3]} {state_line()}"): return
     # Before any other tool: each one notes which tabs are there, and those are never taken.
@@ -457,6 +471,12 @@ if "settings" in only:
     up(); up(); gone = "Assistant button" not in (ui("About"), sh("cat /sdcard/u.xml"))[1]; shot("settings-2"); rows.append(("settings", "it scrolls away", "pass" if gone else "FAIL", 0, ""))
     for _ in range(3): sh(f"input swipe {w*7//10} {h*4//10} {w*7//10} {h*9//10} 200"); time.sleep(1)
     again = ui("Assistant button"); rows.append(("settings", "and comes back to its place", "pass" if row and again == row else "FAIL", 0, str(again)))
+    # The browser's bar has one height whatever the text size. The title's height has to grow as much as its width does.
+    def title():
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*text="Settings"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/u.xml"))
+        a, b, c, d = map(int, n.groups()) if n else (0, 0, 1, 1); return c - a, d - b
+    normal = title(); sh("settings put system font_scale 2.0"); time.sleep(6); large = title(); shot("settings-large"); sh("settings put system font_scale 1.0"); time.sleep(6)
+    rows.append(("settings", "a large title isn't cut off", "pass" if large[0] > normal[0] * 1.2 and large[1] / normal[1] > large[0] / normal[0] * .95 else "FAIL", 0, f"{normal} {large}"))
     tap("Assistant button"); time.sleep(3); rows.append(("settings", "opens the picker", "pass" if ui("Which app should this button open?") else "FAIL", 0, "")); shot("settings-3")
     sh("input keyevent BACK"); time.sleep(1); tap("Privacy and security"); time.sleep(3); shot("settings-4"); rows.append(("settings", "the browser's own still open", "pass" if ui("Delete browsing data") or ui("Clear browsing data") else "FAIL", 0, ""))
     for _ in range(2): sh("input keyevent BACK"); time.sleep(1)
@@ -472,9 +492,9 @@ if "long" in only:
     battery("screen off 150 s, unbound first")
 if "toolbar" in only:
     # From the second start on, a link that's opened with the toolbar on would bring Chromium's pop-up about it. Chromium's own builds don't.
-    sh("am force-stop " + P); sh("pm clear " + P); link = lambda name: (view(f"done.html?name={name}"), time.sleep(12)); link("first"); call("promos")
+    sh("am force-stop " + P); sh("pm clear " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); link = lambda name: (view(f"done.html?name={name}"), time.sleep(12)); link("first"); call("promos")
     for name in ("second", "third"):
-        sh("am force-stop " + P); time.sleep(2); link(name); page = ui("Name was " + name); menu = ui("Customize and control"); high = int(re.search(r"x(\d+)", sh("wm size")).group(1))
+        sh("am force-stop " + P); time.sleep(2); link(name); page = ui("localhost:8000/done.html?name=" + name); menu = ui("Customize and control"); high = int(re.search(r"x(\d+)", sh("wm size")).group(1))
         note("toolbar", f"a link at the {name} start, with no pop-up over it", not got_it() and page, page); note("toolbar", "the toolbar is there", menu and menu[1] > high * .85, menu); shot("toolbar-" + name)
     note("toolbar", "no crash", not crashed(), crashed())
 if "onboarding" in only:
@@ -956,6 +976,10 @@ if "ids" in only:
     r = direct("close", tab=b); say("once they've left it, it can", not r["error"] and id_of("bea") == "0", r["text"]); r = direct("close", tab=c); say("also one that a click opened", not r["error"] and c not in listed(), r["text"])
     direct("close", tab=a); highest = max(a, b, c, m, busy); shelf("die"); time.sleep(3); front(); time.sleep(5); again = new("again"); say("an id is never used again", again > highest, (highest, again)); direct("close", tab=again)
     note(state, "no crash", not crashed(), crashed())
+# A reason on the run's own page for everything that fails.
+for r in rows:
+    if r[2] != "pass": print("::error::" + " ; ".join(str(x)[:200] for x in r).replace("\n", " | "), flush=True)
+if not rows: print("::error::Nothing was checked: there are no such states as " + " ".join(only), flush=True)
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
 passed = sum(r[2] == "pass" for r in rows)

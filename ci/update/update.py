@@ -18,7 +18,9 @@ def adb(*a, t=90):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode(errors="replace").strip()
 def sh(c, t=90): return re.sub("[⁨⁩]|&#829[67];", "", adb("shell", c, t=t))
 def note(what, ok, detail=""):
-    rows.append(ok); print("pass" if ok else "FAIL", ";", what, ";", str(detail).replace("\n", " | ")[:300], flush=True); return ok
+    rows.append(ok); print("pass" if ok else "FAIL", ";", what, ";", str(detail).replace("\n", " | ")[:300], flush=True)
+    if not ok: print(f"::error::{CASE}: {what}: " + str(detail).replace("\n", " | ")[:200], flush=True)
+    return ok
 def say(*a): print("    ", *a, flush=True)
 def shot(name):
     with open(f"{OUT}/{name}.png", "wb") as f: subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=30)
@@ -169,14 +171,16 @@ def urls(): return sorted(t["url"] + " " + t["title"] for t in pages() if "local
 def leave(): before = urls(); sh("input keyevent HOME"); time.sleep(20); return before, kept()
 
 
-def compare(name, before, was, front="This is Tab 3"):
+def compare(name, before, was, front="localhost:8000/tab/3"):
     """Right after the start, and with what was there before the update."""
     shot(name); t = top(); note(f"{name}: opens in the browser, without the introduction", ("hromeTabbed" in t or "chrome.Main" in t) and not ui("Get started", 1), t); note(f"{name}: no crash", not crashes(), crashes())
     if front: note(f"{name}: the same tab in front", ui(front, 3), front)
     now = urls(); note(f"{name}: all the tabs", now == before, f"{len(now)} of {len(before)}; lost {[x for x in before if x not in now]}, new {[x for x in now if x not in before]}")
     if two := find(SITE + "tab/2/more"):
         h = cdp(two, "Page.getNavigationHistory"); note(f"{name}: a tab still goes back", [e["url"] for e in h.get("entries", [])][-2:] == [SITE + "tab/2", SITE + "tab/2/more"], h.get("currentIndex"))
-    view("account"); a = [t for t in pages() if t["url"] == SITE + "account"]; text = [js(x, "document.body.innerText") for x in a]; note(f"{name}: still signed in", all(x and "Signed in as Ada" in x for x in text), text); say("the session's cookie:", text)
+    view("account"); a = [t for t in pages() if t["url"] == SITE + "account"]; text = []
+    for x in a: devtools("activate/" + x["id"]); time.sleep(4); text.append(js(x, "document.body.innerText"))  # one that isn't loaded doesn't answer
+    note(f"{name}: still signed in", all(x and "Signed in as Ada" in x for x in text), text); say("the session's cookie:", text)
     store = js(a[0], "(async()=>{const d=await new Promise(r=>{const o=indexedDB.open('d',1);o.onsuccess=()=>r(o.result)});const v=await new Promise(r=>{const g=d.transaction('s').objectStore('s').get('who');g.onsuccess=()=>r(g.result)});return localStorage.who+' '+v})()")
     note(f"{name}: what the site stored", store == "ada ada", store)
     seen = js(a[0], "(async()=>[navigator.doNotTrack,(await navigator.permissions.query({name:'camera'})).state].join(' '))()"); note(f"{name}: Chromium's settings hold", seen == "1 denied", seen)
@@ -215,7 +219,7 @@ elif what == "waiting":
     threading.Thread(target=lambda: said.update(r=ai("your_turn", t=400, message="Please fill in your name.")), daemon=True).start(); time.sleep(8); shot("asked"); say("as asked:", re.findall(r'text="([^"]*name[^"]*)"', " ".join(nodes())))
     before, was = leave(); say("notifications before:", sh(f"dumpsys notification --noredact | grep -A25 'pkg={P}' | grep -E 'android.title|android.text=' | head -6"))
     note("the AI's tab is among them", any("/form" in x for x in before), before); install("oldh" if control else "test"); say("the AI hears:", said.get("r")); sh("logcat -b crash -c"); start()
-    say("notifications after:", sh(f"dumpsys notification --noredact | grep -A25 'pkg={P}' | grep -E 'android.title|android.text=' | head -6")); note("the tab that waited, in front", ui("Form", 3))
+    say("notifications after:", sh(f"dumpsys notification --noredact | grep -A25 'pkg={P}' | grep -E 'android.title|android.text=' | head -6")); note("the tab that waited, in front", ui("localhost:8000/form", 3))
     if control: say("the AI asks again:", ai("your_turn", message="Please fill in your name.")[:300] if False else ai("read")[:300])
     else:
         note("the AI has no tabs", "You have no tabs" in (r := ai("tabs")), r); note("and can't reach the one that waited", "there's no tab 1 on your shelves" in (r := ai("read", tab=1)), r)
