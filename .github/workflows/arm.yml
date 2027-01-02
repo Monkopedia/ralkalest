@@ -21,14 +21,14 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 21 }
-      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid
+      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid && ci/stub.sh "$RUNNER_TEMP/out/browser.apk" "$RUNNER_TEMP/key.p12" org.example.browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-test, path: "${{ runner.temp }}/out/*.apk", retention-days: 1, compression-level: 0, if-no-files-found: error }
   test:
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions: { contents: read, actions: read }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -74,7 +74,7 @@ jobs:
           case "$SCRIPT" in keyboard|drive|offscreen) ;; *) echo "no such script"; exit 1 ;; esac
           [ "$CASES" = size ] && exit
           [ "$SCRIPT" = offscreen ] && python3 -m pip install -q --break-system-packages websocket-client
-          timeout 2700 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
+          timeout 3600 python3 "ci/$SCRIPT.py" $P /tmp/r $CASES
           RC=$?  # the test script's; what follows only collects results
           bash ci/settle.sh $P log > /tmp/r/windows.txt
           bash ci/size.sh $P

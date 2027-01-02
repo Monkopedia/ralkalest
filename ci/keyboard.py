@@ -79,7 +79,7 @@ def answer():
     if there: sh("input keyevent BACK"); time.sleep(1.5)
 def give_back():
     if ROOT: sh(f"am broadcast -n {P}/com.monkopedia.ralkalest.HandBackReceiver")
-    else: shade("Give back to Claude"); sh("cmd statusbar collapse")
+    else: shade("Give back to"); sh("cmd statusbar collapse")
 def notification():
     """Taps the real notification. uiautomator only runs over the shade here, but may leave Chromium's accessibility on."""
     shade("Sign in")

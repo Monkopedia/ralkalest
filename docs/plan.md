@@ -23,7 +23,7 @@ Read in source at that tag, not run:
 3. **Service**: `RalkalestProviderService : McpProviderService` from the published `com.rousecontext:provider:1.0.0`, running in the browser's main process, so Rouse's binding also holds the browser at Rouse's priority.
 4. **CDP client**: HTTP and WebSocket over `LocalSocket`, written by hand. It tries `chrome_devtools_remote_<own pid>` first, then the plain name, and checks the peer's uid is ours before speaking.
 5. **Tools**: `open`, `read` (accessibility tree with refs), `click`, `type`, `screenshot` (JPEG, under Rouse's 4 MiB), `your_turn`. Every tool returns inside 25 s, since Rouse cancels at 30 s. A slow page load returns "still loading", not an error.
-6. **Hand-back**: `your_turn` posts a notification. Tapping it opens the browser on that tab. While it is the person's turn every other tool refuses. A "Give back to Claude" action ends the turn. The call returns within 25 s with "still their turn", and calling again keeps waiting.
+6. **Hand-back**: `your_turn` posts a notification. Tapping it opens the browser on that tab. While it is the person's turn every other tool refuses. A "Give back to …" action, with the AI's name if it gave one, ends the turn. The call returns within 25 s with "still their turn", and calling again keeps waiting.
 7. **Scope guard**: tools act only on tabs Claude opened, itself or by a click. CDP itself can reach every tab and cookie in the app, so this is a rule in our code and not a sandbox.
 8. **Cold start**: the socket exists only after an activity has started. With the browser not running, a background activity launch is blocked by Android unless the user grants "display over other apps". Proof A reports this rather than solving it.
 
@@ -50,8 +50,16 @@ the debug socket is there and the tools work. Its mark is `onboarded` in our own
 such as a link, takes the cover off. That's also how the tests skip it: `am start -n …ChromeTabbedActivity` isn't a start from the
 home screen. Cromite's own first run would come after it, without `--disable-fre`.
 
-Chromium asks to be the default browser from the third start from the home screen on, and that came on top of ours. So its
-count, `Chrome.DefaultBrowserPromo.SessionCount`, goes back to 0 each time ours comes up.
+**Chromium's own questions** are stopped with its own counts in `<package>_preferences` (`Questions` in `FirstStart.kt`), not with a
+hook. Both are moved far out of reach, and back if it may ask again:
+
+- To be the default browser: it waits until `Chrome.DefaultBrowserPromo.SessionCount` is 3. The count of how often it asked would be
+  the more obvious one, but then it shows a message in the browser in place of Android's question, and the line in settings changes.
+  In the rebuilt Java: `DefaultBrowserPromoImpressionCounter.shouldShowPromo` returns false.
+- For notifications: it asks until `Chrome.NotificationPermission.RequestCount` is 2. Its code for asking at a
+  download and in Incognito uses the same count, but needs `enable_contextual_permission_requests`, which is off by default, and no
+  experiment in the source of 160 turns it on. In the rebuilt Java: a condition on `requestPermissionIfNeeded` in
+  `TabbedRootUiCoordinator`, which is only the question at startup.
 
 **If ours goes wrong** the browser opens without it. A miss is noted on disk before ours starts, and crossed out when the person leaves it
 (`Tries`), so anything that ends the app in between counts, whatever it was. After two the browser opens alone. The cover also comes

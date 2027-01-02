@@ -8,8 +8,20 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Whose turn it is. Lives as long as the browser process, so it outlasts Rouse unbinding the service. */
 class Turn {
-    /** What the person was asked to do. Each one is a new object, even with the same words. */
-    class Request(val message: String) {
+    /** What the person was asked to do, and the name of the AI that asks, if it gave one. Each one is a new object, even with the same words. */
+    class Request(val message: String, val from: String? = null) {
+        /** The AI that asks, to put into a sentence. */
+        val ai get() = named ?: "your AI"
+
+        /** The same at the start of one. */
+        val title get() = "${named ?: "Your AI"} needs you"
+
+        /** A name that's written from right to left would turn the words around it too, so it's set apart (U+2068 and U+2069). */
+        private val named get() = from?.let { "\u2068$it\u2069" }
+
+        /** Whether Android showed them a notification about it. */
+        @Volatile var notified = false
+
         /** Whether the person has answered the message in the browser. */
         @Volatile var told = false
     }
@@ -29,9 +41,9 @@ class Turn {
     /** Whether Claude still has to hear that. */
     @Volatile var unheard = false
 
-    fun give(message: String) {
+    fun give(message: String, from: String? = null) {
         declined = false
-        request.value = Request(message)
+        request.value = Request(message, from)
     }
 
     fun handBack(undone: Boolean = false) {

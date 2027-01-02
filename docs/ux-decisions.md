@@ -10,6 +10,90 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## January 1, 2027: No pop-up about the bottom toolbar
+
+**Approved** by Jason in session on January 1, 2027: "Sure", to "can we never show Chromium's 'A new look' pop-up?"
+
+Chromium's pop-up "A new look for easy access to your essentials", about its bottom toolbar, never shows. It came up over a page from the
+second start on, until someone pressed "Got it" or "Switch back". The toolbar, its switch in settings and Chromium's other pop-ups at
+the start stay.
+
+## January 1, 2027: After the onboarding: names, questions and the dot
+
+Six follow-ups to [the onboarding](#january-1-2027-onboarding-its-first-two-questions). **Approved by:** Jason, in session, each
+answer quoted below.
+
+### The button and the dialog name the AI
+
+**Decision:** The notification's button says "Give back to Claude" only if the AI gave that name, and otherwise "Give back to
+your AI". The dialog's title does the same: "Claude needs you", or "Your AI needs you".
+
+**Approved by:** Asked whether the button should say "your AI" in place of "Claude": "Can we fill with name given by mcp client?"
+The dialog's title wasn't named in the question, and follows from it.
+
+**Where the name comes from:** Rouse Context introduces itself under its own name, whatever the person chose. If they let it share
+the AI's name with Ralkalest, which is off by default, the name comes with each call. So until that's turned on, it says "your AI".
+An MCP client that connects without Rouse Context gives its title or its name as it connects.
+
+**What's done to it:** It's text from outside, so it's one line of at most 30 characters, without anything that can't be seen,
+such as blanks that count as letters, or characters that turn the direction of the text. A name without a letter or digit that
+shows counts as none. So does one with "Ralkalest" or "Rouse Context" in it, whatever the case, spacing, accents or punctuation, since
+it could pass for the app's own words. A name from right to left doesn't turn the words around it. A name in lower case without spaces is made readable: "claude-code" becomes
+"Claude Code", and "ai", "mcp" and "client" are left out, so "claude-ai" becomes "Claude". "Unknown (#2)", which is what Rouse
+Context calls an AI that gave no name, counts as none.
+
+**Cost:** An AI can call itself anything else, also the name of another one. "Ralkalest" spelled with look-alike letters of another
+alphabet, such as Cyrillic ones, isn't caught. A name such as "chatgpt" becomes "Chatgpt".
+
+### Chromium doesn't ask about notifications after "Just show it in Ralkalest"
+
+**Decision:** Chromium's own question at startup, whether it may send notifications, doesn't come for someone who chose none.
+Sites that want to send some still ask.
+
+**Approved by:** "In its startup, yes, I think so".
+
+**Not asked:** The question doesn't come during the onboarding either, before there's an answer. Someone who chose notifications and turned them off in Android later can still get the question, as before. So can someone
+whose first start is by a link, before the onboarding.
+
+**Asked, taken back, and never answered:** Whether Chromium may still ask at a download and when Incognito is opened. We told Jason
+they could skip it, since it makes no difference in this version: Chromium has code for that, but it's switched off for everyone. If a
+later version switches it on, those would stop as well for someone who chose none, since it's all one count, and then it's a
+question for Jason again.
+
+### The dot is there with a notification too
+
+**Decision:** The dot on the tabs button shows while a tab waits, whether the person gets a notification or not.
+
+**Approved by:** "Yes".
+
+### Notifications turned off in Android later
+
+**Decision:** The turn goes on, and the dot shows it. Before, the AI got an error and there was no turn. It now hears that the person
+got no notification, so that it can tell them itself. That's the same if only the "Your turn" kind is turned off.
+
+**Approved by:** "Sure", to showing the dot instead.
+
+### The last screen uses the same words as settings
+
+**Decision:** It says "Send a notification" or "Just show it in Ralkalest", and no longer "Notification" or "Only in Ralkalest".
+
+**Approved by:** "This wording is ok".
+
+### Chromium doesn't ask to be the default browser
+
+**Decision:** Its own question, from the third start on, doesn't come any more. The last screen of the onboarding offers it, and
+Chromium's settings still do.
+
+**Approved by:** "Yes".
+
+**Not asked:** The last screen offers it only after "All my browsing". After "Just AI control" nobody asks. If the onboarding itself is
+broken and we give up on it, Chromium's question comes as before.
+
+**Cost:** Someone who skips it on the last screen isn't reminded.
+
+**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on how Chromium's questions
+are stopped
+
 ## January 1, 2027: Onboarding, its first two questions
 
 **Decision:** A new person gets our own screens before the browser: a welcome, questions about how the browser should
@@ -56,9 +140,7 @@ the phone tilts is a separate step.
   doesn't count as an F-Droid app.
 
 **Not asked:** With two questions, the welcome says "Two questions first". Turning notifications on in Android's settings after
-refusing them goes on with "Notification" as the answer. On wide screens it's a column in the middle. Chromium asks by itself to
-be the default browser, from the third start from the home screen on. It starts counting again when the onboarding comes up, so
-that question comes later than it did, and not on top of ours.
+refusing them goes on with "Send a notification" as the answer. On wide screens it's a column in the middle.
 
 **Told, not answered:** What happens when the onboarding itself is broken. Jason was told on January 1, 2027, and didn't
 comment. If the app crashed or was stopped twice while the onboarding was in front, the next start opens the browser without

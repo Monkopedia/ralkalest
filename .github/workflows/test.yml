@@ -33,6 +33,9 @@ jobs:
           {"base":"cromite","states":"links settings"},
           {"base":"cromite","states":"onboarding"},
           {"base":"cromite","states":"tilt"},
+          {"base":"cromite","states":"answers"},
+          {"base":"snapshot","states":"answers"},
+          {"base":"snapshot","states":"toolbar"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +55,7 @@ jobs:
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
           case "$STATES" in *settings*|*onboarding*|tilt*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
           case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid ;; esac
+          case "$STATES" in *answers*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/browser.apk" ~/x64/key.p12 org.example.browser ;; esac
           wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
           adb logcat -G 8M; adb install -g ~/x64/test.apk | tail -1; bash ci/settle.sh $P; bash ci/size.sh $P

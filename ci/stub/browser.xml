@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.example.browser">
+  <!-- Stands in for the person's other browser in the tests. It does nothing. Chromium doesn't ask to replace Google Chrome, which some emulators have. -->
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+  <application android:label="Test browser" android:icon="@drawable/icon" android:hasCode="false">
+    <activity android:name="android.app.Activity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="http"/><data android:scheme="https"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -20,13 +20,19 @@ import android.view.ViewGroup
  */
 internal class FirstStart(private val activity: Activity) : Application.ActivityLifecycleCallbacks {
     private val answers = Answers(activity)
+    private val questions = Questions(activity)
     private var seen: Intent? = null
     private var wanted = false
     private var resumed = false
     private var cover: View? = null
 
     /** Ends with the window. Called before its first frame. */
-    fun start() { if (!answers.complete) activity.registerActivityLifecycleCallbacks(this) }
+    fun start() {
+        // Each time, since an answer can change, and since we may have given up on the onboarding.
+        questions.default(!answers.complete)
+        questions.notifications(!answers.complete || answers.tell != Tell.SHOW)
+        if (!answers.complete) activity.registerActivityLifecycleCallbacks(this)
+    }
 
     /** Before the window is drawn, and after the browser got the intent it was opened with. */
     override fun onActivityResumed(a: Activity) {
@@ -36,7 +42,9 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
             wanted = wanted && answers.due()
             if (answers.complete || !wanted) return uncover()
             answers.begin()
-            hush()
+            // Ours asks both, and the browser would do it underneath or on top.
+            questions.default(false)
+            questions.notifications(false)
             cover()
             if (OnboardingActivity.fault != "drop") a.startActivity(Intent(a, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION))
             // Android can drop a start without a word. Then this window stays the one in front.
@@ -48,13 +56,6 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
     private val late = Runnable { if (resumed && !OnboardingActivity.showing) { Log.w(Agent.TAG, "the onboarding didn't come up"); answers.dropped(); wanted = false; uncover() } }
 
     private fun Intent?.normal() = this != null && action == Intent.ACTION_MAIN && hasCategory(Intent.CATEGORY_LAUNCHER)
-
-    /**
-     * From the third start on, the browser asks to be the default one, and that would come on top of our own questions. It
-     * counts a start only after this, so it begins again once we're done. Its name is the same in every recent Chromium.
-     */
-    private fun hush() = activity.getSharedPreferences("${activity.packageName}_preferences", Context.MODE_PRIVATE).edit()
-        .putInt("Chrome.DefaultBrowserPromo.SessionCount", 0).apply()
 
     private fun cover() {
         if (cover != null) return
@@ -82,4 +83,26 @@ internal class FirstStart(private val activity: Activity) : Application.Activity
     private companion object {
         const val LATE_MS = 3_000L
     }
+}
+
+/**
+ * What Chromium asks by itself as it starts. It looks at counts of its own first, and we put those where it never asks. They're
+ * moved, not replaced, so it goes on from where it was if it may ask again. Their names are the same in every recent Chromium.
+ */
+internal class Questions(context: Context) {
+    private val theirs = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
+
+    /** To be the default browser, from the third start from the home screen on. Settings still offer it. */
+    fun default(ask: Boolean) = move("Chrome.DefaultBrowserPromo.SessionCount", ask, -FAR)
+
+    /** To send notifications, twice at most. A site that wants to send some still asks. */
+    fun notifications(ask: Boolean) = move("Chrome.NotificationPermission.RequestCount", ask, FAR)
+
+    private fun move(name: String, ask: Boolean, by: Int) {
+        val count = theirs.getInt(name, 0)
+        val moved = count <= -FAR / 2 || count >= FAR / 2
+        if (ask == moved) theirs.edit().putInt(name, if (ask) count - by else count + by).apply()
+    }
+
+    private companion object { const val FAR = 1_000_000 }
 }
