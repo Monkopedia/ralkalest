@@ -62,6 +62,7 @@ jobs:
         env: { SCRIPT: "${{ inputs.script }}", CASES: "${{ matrix.cases }}", P: com.monkopedia.ralkalest }
         run: |
           set +e; mkdir -p /tmp/r
+          case "$CASES" in new*) python3 -m pip install -q --break-system-packages websocket-client pillow; bash ci/app/run.sh $P "$RUNNER_TEMP/in" /tmp/r ${CASES#new }; exit ;; esac
           if [ "$SCRIPT" = release ]; then
             RC=0; [ -n "$CASES" ] || { echo "::error::Name the releases in cases."; exit 1; }
             for TAG in $CASES; do

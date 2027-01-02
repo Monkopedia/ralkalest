@@ -1,0 +1,8 @@
+<!doctype html><meta name=viewport content="width=device-width"><title>Asks page</title><style>button{display:block;margin:18px;font:22px sans-serif}</style>
+<button onclick="ask('mic')">Ask microphone</button><button onclick="ask('geo')">Ask location</button><button onclick="ask('note')">Ask notifications</button>
+<button onclick="setTimeout(ask,8000,'mic')">Ask microphone later</button><p id=s>nothing asked</p>
+<script>const names={mic:'microphone',geo:'geolocation',note:'notifications'};let n=0;
+function ask(what){const me=++n,done=async r=>s.textContent=`answer ${me}: ${what} ${r}, now ${(await navigator.permissions.query({name:names[what]})).state}`;s.textContent=`waiting ${me}: ${what}`;
+if(what=='mic')navigator.mediaDevices.getUserMedia({audio:true}).then(()=>done('given'),e=>done(e.name));
+if(what=='geo')navigator.geolocation.getCurrentPosition(()=>done('given'),e=>done('error '+e.code));
+if(what=='note')Notification.requestPermission().then(done)}</script>
