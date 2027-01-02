@@ -139,7 +139,7 @@ def handed_back(state):
     if held():
         how = "by stopping the app"; sh(f"am force-stop {P}"); sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(10)
     rows.append((state, "starts with the tab handed back", "FAIL", 0, f"still their turn ({turn.group(1)}), ended {how}" if not held() else f"still their turn ({turn.group(1)}), and nothing ended it")); print(*rows[-1], sep=" ; ", flush=True)
-may_ask = False
+may_ask = True
 def ui(text):
     for _ in range(4):
         sh("rm -f /sdcard/u.xml"); began = time.time(); said = sh("uiautomator dump /sdcard/u.xml 2>&1"); x = sh("cat /sdcard/u.xml 2>/dev/null")
@@ -469,6 +469,7 @@ if "long" in only:
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
 if "onboarding" in only:
+    may_ask = False
     # It comes up at a start from the home screen, and not as the other states start the browser: by name, which is how they skip it.
     # It starts as on a new phone, so the browser's own data goes too: nothing else can come after this.
     say = lambda what, ok, more="": (rows.append(("onboarding", what, "pass" if ok else "FAIL", 0, str(more)[:160])), print(*rows[-1], sep=" ; ", flush=True))
@@ -619,7 +620,7 @@ if "onboarding" in only:
     call_ = {}; th = threading.Thread(target=lambda: call_.update(call("your_turn"))); th.start(); adb("forward", f"tcp:{DEVTOOLS}", "localabstract:chrome_devtools_remote")
     import urllib.request
     [come(t["id"]) for t in pages() if "name=dot" in t["url"]]
-    time.sleep(3); tap("OK"); time.sleep(1); got_it(); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and "handed it back" in call_.get("text", ""), f"{n} {call_.get('text', '')[:80]}")
+    time.sleep(3); tap("OK"); time.sleep(1); got_it(); shot("dot-own-tab"); handed = tap("Hand back"); th.join(); time.sleep(2); now = direct("tabs")["text"]; view("done.html?name=person"); n = dot(); shot("dot-gone"); say("gone after handing back", handed and n == 0 and ": handed back" in now and "waiting for" not in now, f"{n} {now[:80]}")
     sh("cmd uimode night no"); adb("uninstall", "com.rousecontext"); say("no crash", not crashed(), crashed())
 if "onboarding" in only:
     # When it goes wrong, the person still gets the browser, after two crashes at most: as it's made, on a later screen, or by a button.
@@ -666,6 +667,7 @@ if "onboarding" in only:
         press("Get Rouse Context"); time.sleep(6); shot("onboarding-get"); t = top()
         say("or from GitHub", "Onboarding" not in t and "launcher" not in t.lower() and (P not in t or ui("github.com")), t)
 if "answers" in only:
+    may_ask = False
     # What the answers of the onboarding do afterwards. Each time as on a new phone, so nothing else can come after this.
     state = "answers"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000")
     sdk = int(sh("getprop ro.build.version.sdk")); top = lambda: state_line().split("topResumedActivity")[-1]
