@@ -116,6 +116,8 @@ def begin(apk, tabs=True):
     for n in range(1, TABS + 1): view(f"tab/{n}")
     # One that has somewhere to go back to, and one in the middle in front.
     cdp(find(SITE + "tab/2"), "Page.navigate", url=SITE + "tab/2/more"); time.sleep(3)
+    sh("am start -n " + P + "/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(5)
+    if ui("Got it", 2): tap("Got it")  # Chromium's pop-up about its bottom toolbar, in today's app
     bookmark(); password()
     devtools("activate/" + find(SITE + "tab/3")["id"]); time.sleep(3); shot("begin")
     note("signed in, before", js(find(SITE + "account"), "document.body.innerText").startswith("Signed in as Ada"))
@@ -133,7 +135,7 @@ def password():
         at = js(find(SITE + "password"), f"(()=>{{const r={box}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()"); page = find(SITE + "password")
         js(page, f"{box}.value='';{box}.focus()"); cdp(page, "Input.insertText", text="ada" if box == "u" else "a secret of Ada")
     say("password form:", tap_page); cdp(find(SITE + "password"), "Runtime.evaluate", expression="b.click()", userGesture=True); time.sleep(5); tap("Save", 3); time.sleep(2); shot("password")
-    gone = find(SITE + "welcome"); gone and devtools("close/" + gone["id"])
+    say("passwords:", re.findall(r'text="([^"]+)"', " ".join(nodes()))[:12]); gone = find(SITE + "welcome"); gone and devtools("close/" + gone["id"])
 
 
 def kept():
@@ -147,7 +149,7 @@ def kept():
         return [f"no {name}"]
     shared = {}
     for f in sorted(os.listdir(f"{d}/shared_prefs")):
-        if f.endswith(".xml"): shared[f.replace(P, "P")] = {e.get("name"): e.get("value") or e.text or sorted(x.text or "" for x in e) for e in ET.parse(f"{d}/shared_prefs/{f}").getroot()}
+        if f.endswith(".xml"): shared[f.replace(P, "P")] = {e.get("name"): e.get("value") or e.text or sorted(x.text or "" for x in e) for e in ET.fromstring(re.sub(r"&#x?[0-9a-fA-F]+;", "?", open(f"{d}/shared_prefs/{f}", encoding="utf-8").read()).split("?>", 1)[-1])}
     leaves = {}
     def walk(at, x):
         if isinstance(x, dict) and x:
