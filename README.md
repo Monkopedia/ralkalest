@@ -1,6 +1,6 @@
 # Ralkalest
 
-> **This is just an experiment for now.** It isn't a finished or supported browser, and nobody should rely on it for everyday browsing. It gets no updates or security fixes.
+> **This is just an experiment for now.** It isn't a finished or supported browser, and nobody should rely on it for everyday browsing. Security fixes come late or not at all: it builds on F-Droid's Chromium, a daily check looks for new versions of that, and each build is then made by hand, with no promise of how soon. See [docs/updates.md](docs/updates.md).
 
 An Android browser that Claude can drive through [Rouse Context](https://github.com/Monkopedia/rouse-context) and hand back to a person partway through. It isn't a new browser: it takes [F-Droid's unofficial Chromium build](https://f-droid.org/packages/org.chromium.chrome.fdroid/), renames it, and adds a control service that talks to Chromium's own debug socket.
 
