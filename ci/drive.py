@@ -139,10 +139,14 @@ def handed_back(state):
     if held():
         how = "by stopping the app"; sh(f"am force-stop {P}"); sh(f"am start -W -n {P}/org.chromium.chrome.browser.ChromeTabbedActivity"); time.sleep(10)
     rows.append((state, "starts with the tab handed back", "FAIL", 0, f"still their turn ({turn.group(1)}), ended {how}" if not held() else f"still their turn ({turn.group(1)}), and nothing ended it")); print(*rows[-1], sep=" ; ", flush=True)
+may_ask = False
 def ui(text):
     for _ in range(4):
         sh("rm -f /sdcard/u.xml"); began = time.time(); said = sh("uiautomator dump /sdcard/u.xml 2>&1"); x = sh("cat /sdcard/u.xml 2>/dev/null")
         if "<node" not in x: print(f"uiautomator: {said.strip()[-300:]} after {time.time() - began:.0f} s;", sh("ps -A | grep -c uiautomator; logcat -d -t 400 | grep -iE 'uiautomat|accessib' | tail -4; uptime").strip()[-900:], flush=True)
+        if may_ask and "as your default browser" in x:
+            n = re.search(r'<node [^>]*text="(?i:cancel)"[^>]*>', x); print("the question about the default browser", bool(n), flush=True)
+            if n: a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}"); time.sleep(2); continue
         for n in re.findall(r"<node [^>]*>", x):
             if re.search(r'(?:text|content-desc)="[^"]*' + re.escape(text), n):
                 a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (a + c) // 2, (b + d) // 2
@@ -720,6 +724,7 @@ if "answers" in only:
     adb("uninstall", "org.example.browser")
     note(state, "no crash", not crashed(), crashed())
 if "you" in only:
+    may_ask = True
     # "You and your AI" in settings. It starts as on a new phone, so nothing else can come after this.
     state = "you and your AI"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000; cmd uimode night no; settings put system font_scale 1.0")
     sdk = int(sh("getprop ro.build.version.sdk")); top = lambda: state_line().split("topResumedActivity")[-1]; w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
@@ -799,6 +804,7 @@ if "you" in only:
     note(state, "a notification once it may", chosen("Send a notification") and not ui("Notifications are off")); note(state, "also for the tab that waits", posted()); both("you-4-on")
     check(state, "your_turn", "waiting for the person")
     was = posted(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and not posted()); press("Send a notification"); time.sleep(1); note(state, "and back", posted())
+    may_ask = False
     give_back(); leave(); note(state, "the page has both", (says("Used for"), says("When a tab is waiting")) == ("All my browsing", "Send a notification")); both("you-5-answered")
     sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-5-large"); sh("settings put system font_scale 1.0"); time.sleep(4)
     if sdk >= 33:
@@ -841,6 +847,23 @@ if "ids" in only:
         """The tabs there's a notification of ours for. Android can add one of its own to hold them together, without a tab's tag."""
         said = sh(f"dumpsys notification --noredact | grep 'NotificationRecord(.*{P}'"); print("notifications:", said.strip()[:900], flush=True)
         return sorted({int(n) for n in re.findall(r"tag=tab (\d+)", said)})
+    def row(says, button=False):
+        """Where the notification that [says] this is, or its button. Android puts several of ours in one bundle. A tap on that, folded, only opens the app."""
+        sh("cmd statusbar expand-notifications"); time.sleep(2)
+        for _ in range(7):
+            sh("uiautomator dump /sdcard/u.xml"); texts, buttons, titles, folds = [], [], [], []
+            for n in re.findall(r"<node [^>]*>", sh("cat /sdcard/u.xml")):
+                a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', n).groups()); at = (a + c) // 2, (b + d) // 2
+                if re.search(r'text="[^"]*' + re.escape(says), n): texts.append(at)
+                if re.search('(?i)(?:text|content-desc)="Give back to', n): buttons.append(at)
+                if 'text="Your turn"' in n: titles.append(at)
+                if 'content-desc="Expand"' in n and "expand_button" in n: folds.append(at)
+            if texts:
+                y = texts[0][1]; end = min([t[1] for t in titles if t[1] > y] or [99999]); mine = [p for p in buttons if y < p[1] < end]
+                if mine: print("notification:", says, texts[0], mine[0], flush=True); return mine[0] if button else texts[0]
+            if not folds: break
+            f = min(folds, key=lambda p: abs(p[1] - texts[0][1]) if texts else p[1]); print("unfolding at", *f, flush=True); sh(f"input tap {f[0]} {f[1]}"); time.sleep(2)
+        shot("ids-no-" + says.split()[0].lower()); print("no notification with a button:", says, texts, buttons, folds, flush=True)
     for n in listed(): direct("close", tab=n)
     sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); front(); view("done.html?name=person")
 
@@ -901,14 +924,14 @@ if "ids" in only:
     r = direct("your_turn", tab=b, message="Write a note"); call("name"); say("and a second tab can wait too", not r["error"], r["text"]); got = listed(); say("both listed as waiting", got[a][0] == got[b][0] == "waiting for the person", got); say("two notifications", (at_ := posted()) == sorted((a, b)), at_)
     r = direct("read", tab=a); say("a waiting tab is left alone", r["error"] and "the person's turn in tab" in r["text"], r["text"]); r = direct("close", tab=a); say("and can't be closed", r["error"] and tabs_at("links.html"), r["text"])
     r = direct("read", tab=c); say("another goes on", "Name was blank" in r["text"], r["text"])
-    at = notice("Write a note", "Write a note"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(5); shot("ids-1-second"); say("a notification opens its own tab", ui("“Write a note”") and not ui("“Pick a link”") and shelf("seen", id_of("bea")) == "true", state_line())
+    at = row("Write a note"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(5); shot("ids-1-second"); say("a notification opens its own tab", ui("“Write a note”") and not ui("“Pick a link”") and shelf("seen", id_of("bea")) == "true", state_line())
     r = direct("close", tab=b); tap("OK"); time.sleep(1); say("with its own bar", ui("Show instructions")); shot("ids-2-bar")
     sh(f"input text x"); direct("tabs"); tap("Hand back"); time.sleep(2); got = listed(); say("handing one back leaves the other waiting", (got[a][0], got[b][0]) == ("waiting for the person", "handed back"), got); say("with its notification", (at_ := posted()) == [a], at_)
     r = direct("wait_for_person", tab=b); say("waiting for one that's back answers at once", ": handed back\n" in r["text"] and r["ms"] < 3000, (r["ms"], r["text"]))
     r = direct("wait_for_person", tab=a); say("and for the other up to 20 s", "waiting for the person" in r["text"] and 19000 < r["ms"] < 25000, (r["ms"], r["text"]))
     # All of it outlasts a restart, and so does the notification's button, with the app gone.
     direct("your_turn", tab=c, message="Read this"); had = listed(); sh(f"input keyevent HOME"); time.sleep(1); shelf("die"); time.sleep(3)
-    at = notice("Read this", "Give back to"); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(2); sh("cmd statusbar collapse"); front(); time.sleep(6); now = listed()
+    at = row("Read this", True); at and sh(f"input tap {at[0]} {at[1]}"); time.sleep(2); sh("cmd statusbar collapse"); front(); time.sleep(6); now = listed()
     say("after a restart every tab has its id", list(now) == list(had) and all(now[n][3] == had[n][3] for n in had), f"{had} {now}"); say("and its state", now and (now[a][0], now[b][0]) == ("waiting for the person", "handed back"), now); say("given back while the app was gone", at and now and now[c][0] == "handed back", now and now[c])
     shelf("show", tabs_at("links.html")[0] if tabs_at("links.html") else 0); time.sleep(3); tap("Hand back without"); time.sleep(2); got = listed(); say("handed back without doing it", got[a][0] == "handed back without doing it", got[a]); direct("read", tab=a); say("still there once it's read", listed()[a][0] == "handed back without doing it")
     say("no notification left", (at_ := posted()) == [], at_)
