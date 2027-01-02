@@ -525,7 +525,12 @@ if "onboarding" in only:
     press("All my browsing"); b, c = line("All my browsing"), line("Continue"); shot("onboarding-2-light")
     say("an answer can be chosen", 'checked="true"' in b and 'enabled="true"' in c)
     sh("settings put system user_rotation 1"); time.sleep(4); shot("onboarding-2-wide")
-    sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1); b = line("All my browsing"); press("Continue"); say("works sideways", 'checked="true"' in b and ui("Tell you when a tab is waiting?")); shot("onboarding-3-wide")
+    sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1); b = line("All my browsing")
+    # One swipe doesn't always get to the end.
+    for _ in range(3):
+        if line("Continue"): break
+        sh(f"input swipe {h//2} {w*3//4} {h//2} {w//4} 300"); time.sleep(1)
+    press("Continue"); say("works sideways", 'checked="true"' in b and ui("Tell you when a tab is waiting?")); shot("onboarding-3-wide")
     sh("settings put system user_rotation 0"); time.sleep(4); say("and when turned back", ui("Tell you when a tab is waiting?"))
     sh("input keyevent BACK"); time.sleep(1.5); say("back goes to the last question, with its answer", 'checked="true"' in line("All my browsing")); press("Continue")
     press("Just show it in Ralkalest"); shot("onboarding-3-show"); sh("cmd uimode night yes"); time.sleep(4)
