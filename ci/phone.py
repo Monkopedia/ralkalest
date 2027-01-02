@@ -25,13 +25,34 @@ def in_front(sh):
     return ""
 
 def wipe(sh, package):
-    """Stops the app and clears its data. Android goes on removing its old task after that, and kills what's started meanwhile, so this waits."""
+    """
+    Stops the app and clears its data. Android then gives its old task a second to go, and after that kills the app's process, also if
+    that has just started anew. Nothing starts it again, so this waits until the task is gone and then twice as long.
+    """
     sh(f"input keyevent HOME; am force-stop {package}; pm clear {package}"); gone = 0
     for _ in range(40):
         time.sleep(.5); tasks, running = sh("am stack list"), sh("pidof " + package).strip()
         gone = gone + 1 if "taskId=" in tasks and package not in tasks and not running else 0
-        if gone == 3: return
+        if gone == 4: return
     raise RuntimeError(f"Android still has the app's old task or process after 20 s: {running} {tasks[-600:]}")
+
+def box(node):
+    """Where the screen has this: left, top, right and bottom. Nothing if it isn't there."""
+    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node); return m and tuple(map(int, m.groups()))
+
+def reach(line, text, swipe, tall):
+    """
+    Swipes until the thing with this text is there at its full height and has stopped moving. Returns its middle, or nothing and the reason.
+    One swipe can stop anywhere, and a cut-off button may lie under Android's bar. [line] returns what the screen says of a text.
+    """
+    for n in range(6):
+        if n: swipe(); time.sleep(1)
+        at = box(line(text))
+        for _ in range(5):
+            if not at or at[3] - at[1] < tall - 2: break
+            last, at = at, box(line(text))
+            if at == last: return ((at[0] + at[2]) // 2, (at[1] + at[3]) // 2), ""
+    return None, f"{text!r} wasn't all on the screen after {n} swipes. " + (f"Last it was at {at}, and it's {tall} high" if at else "Last there was nothing of it")
 
 def share(image, colour):
     """How much of a picture has this colour. Nothing, if it's no picture."""

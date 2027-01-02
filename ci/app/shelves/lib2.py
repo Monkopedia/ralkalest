@@ -21,7 +21,7 @@ def where(name):
     l=lists(); return " ".join(k for k in ("ai","needs","yours","inc") for x in getattr(l,k) if x[1]==name)
 def events(): return re.findall(r"cr_RalkHarness *: ! (.*)",S.run(["adb","logcat","-d","-s","cr_RalkHarness"],capture_output=True,text=True).stdout)
 def hub(): return bool(find("hub_pane_host|tab_list_recycler","resource-id",1))
-sys.path.insert(0,HERE+"/.."); import phone
+sys.path.insert(0,HERE+"/../.."); import phone
 meant=set(); _do=do; _sh=sh
 def do(c,*a,**k):
     if c=="die": meant.update(_sh("pidof",P).split())

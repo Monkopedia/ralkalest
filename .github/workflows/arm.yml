@@ -24,7 +24,7 @@ jobs:
       - if: contains(inputs.cases, 'update ')
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false, ref: 02f82618c3f25eb3a3963835ad02720fd000f30c, path: old }
-      - run: python3 tools/fetch_fdroid.py ~/fdroid 819506004 && ci/rebuilt/make.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid && ci/stub.sh "$RUNNER_TEMP/out/browser.apk" "$RUNNER_TEMP/key.p12" org.example.browser && ci/shelves/picker/make.sh "$RUNNER_TEMP/out/picker.apk" "$RUNNER_TEMP/key.p12"
+      - run: python3 tools/fetch_fdroid.py ~/fdroid 819506004 && ci/rebuilt/make.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid && ci/stub.sh "$RUNNER_TEMP/out/browser.apk" "$RUNNER_TEMP/key.p12" org.example.browser && ci/stub.sh "$RUNNER_TEMP/out/rouse-locked.apk" "$RUNNER_TEMP/key.p12" com.rousecontext locked && ci/stub.sh "$RUNNER_TEMP/out/fdroid-locked.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid locked && ci/shelves/picker/make.sh "$RUNNER_TEMP/out/picker.apk" "$RUNNER_TEMP/key.p12"
       - if: contains(inputs.cases, 'update ')
         run: ci/update/make.sh "$RUNNER_TEMP/out" "$RUNNER_TEMP/key.p12"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -51,7 +51,7 @@ jobs:
         run: |
           uname -r; sudo apt-get update -q >/dev/null; sudo apt-get install -yq adb poppler-utils ffmpeg 2>&1 | tail -1
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; lsmod | grep binder
-          case "${CASES#new }" in drive*|update*) W=720 H=1600 D=280 ;; *) W=1080 H=2400 D=420 ;; esac
+          case "${CASES#new }" in drive*|update*|mut*) W=720 H=1600 D=280 ;; *) W=1080 H=2400 D=420 ;; esac
           docker run -d --name android --privileged -p 5555:5555 "redroid/redroid:$TAG" androidboot.redroid_width=$W androidboot.redroid_height=$H androidboot.redroid_dpi=$D androidboot.redroid_gpu_mode=guest
           echo ANDROID_SERIAL=localhost:5555 >> "$GITHUB_ENV"; export ANDROID_SERIAL=localhost:5555
           for i in $(seq 60); do adb connect localhost:5555 >/dev/null; [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
@@ -62,6 +62,7 @@ jobs:
         env: { SCRIPT: "${{ inputs.script }}", CASES: "${{ matrix.cases }}", P: com.monkopedia.ralkalest }
         run: |
           set +e; mkdir -p /tmp/r
+          case "$CASES" in "new mut "*) set -- $CASES; python3 ci/mutants.py $3 || exit 1; CASES="new ${CASES#new mut $3 }" ;; esac
           case "$CASES" in new*) python3 -m pip install -q --break-system-packages websocket-client pillow; bash ci/app/run.sh $P "$RUNNER_TEMP/in" /tmp/r ${CASES#new }; exit ;; esac
           if [ "$SCRIPT" = release ]; then
             RC=0; [ -n "$CASES" ] || { echo "::error::Name the releases in cases."; exit 1; }

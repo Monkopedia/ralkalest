@@ -9,6 +9,8 @@
 """
 import http.server, io, json, os, re, shlex, sqlite3, subprocess, sys, tarfile, threading, time, urllib.request
 import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+import phone
 P, APKS, OUT, CASE = sys.argv[1:]; SITE = "http://localhost:8000/"; rows = []; DATA = f"/data/data/{P}"; os.makedirs(OUT, exist_ok=True)
 MAIN = f"am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"
 TABS = 5
@@ -37,7 +39,7 @@ def tap(text, tries=4):
     if p: sh(f"input tap {p[0]} {p[1]}"); time.sleep(2)
     return p
 def top(): return sh("dumpsys activity activities | grep -m1 topResumedActivity")
-def crashes(): return " | ".join(re.findall(rf"(?:Process: |>>> ){re.escape(P)}.*", sh("logcat -b crash -d")))
+def crashes(): return " | ".join(phone.crashes(sh, P).values())
 
 
 class Site(http.server.BaseHTTPRequestHandler):
@@ -258,4 +260,5 @@ elif what == "back":
     now = compare("back to the old", theirs, was, front=None); before = sorted(set(urls())); install("test"); sh("logcat -b crash -c"); start(); compare("to the new again", before, now, front=None, without=("/form", "/tab/ai"))
     # Known: today's app doesn't keep the AI's tabs as the new one left them. They come back, but twice, and some are empty.
     again = ai("tabs"); note("the AI's tabs are back too", set(re.findall(r"localhost\S+", tabs)) <= set(re.findall(r"localhost\S+", again)), again); answers("to the new again")
+note("no crash by the end", not (c := crashes()), c)
 print(f"{sum(rows) if all(isinstance(x, bool) for x in rows) else sum(map(bool, rows))} of {len(rows)} passed"); sys.exit(not all(rows))
