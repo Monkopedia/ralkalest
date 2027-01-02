@@ -1020,10 +1020,9 @@ if "windows" in only:
         m = re.search(r"Activities:\s+(\d+)", sh("dumpsys meminfo " + P)); return int(m.group(1)) if m and not said else print("no count:", said) or -1
     def menu():
         """What the menu over a selected word offers. The part of Chromium that the fix is in adds to it."""
-        there = ui("Name was person"); n = re.search(r'<node [^>]*(?:text|content-desc)="Name was person[^>]*>', sh("cat /sdcard/u.xml"))
-        if not n: shot("windows-no-text"); print("no text to select:", there, state_line(), flush=True); return []
-        a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); x, y = a + 30, (b + d) // 2
-        sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(3); sh("uiautomator dump /sdcard/u.xml"); said = re.findall(r' (?:text|content-desc)="(Copy|Share|Select all|Web search)"', sh("cat /sdcard/u.xml")); shot("windows-menu"); sh("input keyevent BACK"); time.sleep(2); return sorted(set(said))
+        # The page's heading. Android lists none of the page's texts, so it's found by its place, in the container's 720 by 1600.
+        sh("input swipe 85 212 85 212 1200"); time.sleep(3); shot(f"windows-menu-{len(rows)}"); sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); print("windows:", bubbles(), sh("dumpsys window windows | grep -i 'Window #'"), re.findall(r' (?:text|content-desc)="([^"]+)"', x)[:30], flush=True)
+        said = re.findall(r' (?:text|content-desc)="(Copy|Share|Select all|Web search)"', x); sh("input keyevent BACK"); time.sleep(2); return sorted(set(said))
     before = menu(); note(state, "setup: a selected word has a menu", "Copy" in before, before)
     def window(): return " ".join(re.findall(r"Local Activity (\w+)", sh("dumpsys activity " + P)))
     counts = [alive()]; windows = {window()}
