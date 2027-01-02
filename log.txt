@@ -1,0 +1,129 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: c07b62cfcac29fce5ec8e4f9343818e1cd519cd0c58834cad443900b87fe661d
+V3.0 Signer: certificate SHA-1 digest: 6b2a35300a315a2268a0541944b681484b516d8f
+V3.0 Signer: certificate MD5 digest: fa19a1c973332cde0a34f4bbc34bcb76
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:26 /home/runner/x64/test.apk
+bb97ac70eed9d1e1cd142b77bfe5c06615920f4952b750c1af4ef124749c85a6  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 5826 ms
+Android was done with the install after about 0 s
+installed size, KB:
+197594	/data/app/~~8cSJzWqNsF-FgEpmUnOSRQ==/com.monkopedia.ralkalest-HuAcHS131e1uket2BnWHkw==
+197592	/data/app/~~8cSJzWqNsF-FgEpmUnOSRQ==/com.monkopedia.ralkalest-HuAcHS131e1uket2BnWHkw==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6769
+socket after about 4 s
+pass ; light: turned off, there's no sensor ; 
+pass ; light: turned on, there is ; 
+pass ; light: at rest it looks as it does turned off ; 0.000 of 255
+pass ; light: leaning left moves the light ; 1.34 of 255
+pass ; light: leaning right moves the light ; 1.35 of 255
+pass ; light: and back ; 0.098 of 255
+pass ; dark: turned off, there's no sensor ; 
+pass ; dark: turned on, there is ; 
+pass ; dark: at rest it looks as it does turned off ; 0.000 of 255
+pass ; dark: leaning left moves the light ; 1.54 of 255
+pass ; dark: leaning right moves the light ; 1.51 of 255
+pass ; dark: and back ; 0.090 of 255
+pass ; no crash ; 
+pass ; nothing is drawn while the phone lies still ; 0 frames in 10 s
+pass ; with the sensor on ; 
+pass ; 60 frames a second at most while it moves ; {'n': 246, 'rate': 24.190284121997387, 'janky': 199, 'p50': 81, 'p90': 113, 'p99': 133, 'gpu50': 4950, 'gpu90': 4950}
+pass ; and none once it's still again ; 0 frames in 5 s
+pass ; no crash ; 
+pass ; battery saver ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 132 frames
+pass ; remove animations ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 123 frames
+pass ; another window has the focus ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 127 frames
+pass ; the screen is off ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 132 frames
+pass ; the home screen ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 128 frames
+pass ; no sensor once settings are closed ; kalest/org.chromium.chrome.browser.ChromeTabbedActivity t14}
+pass ; no crash ; 
+pass ; after turning the screen it listens ; 
+pass ; and rests ; 0 frames in 5 s
+pass ; no crash ; 
+pass ; the onboarding listens ; 
+pass ; welcome: leaning left moves the light ; 1.95 of 255
+pass ; welcome: leaning right moves the light ; 1.97 of 255
+pass ; welcome: 60 frames a second at most ; {'n': 304, 'rate': 29.95742153415166, 'janky': 213, 'p50': 61, 'p90': 77, 'p99': 93, 'gpu50': 4950, 'gpu90': 4950}
+pass ; welcome: none once it's still ; 0 frames in 5 s
+pass ; turning dark keeps it going ; 
+pass ; and keeps the light where it was ; 0.06 of 255
+pass ; the plates and the button follow too ; 0.93 of 255
+pass ; battery saver, onboarding ; sensor on before: True, off: True, 0 frames in 5 s; on again: True, 153 frames
+pass ; no sensor while browsing ; onkopedia.ralkalest/com.google.android.apps.chrome.Main t16}
+pass ; no crash ; 
+pass ; 100 s after a touch it's on ; 
+pass ; 110 s after the next one too ; 
+pass ; two minutes after that one it stops ; 120 s
+pass ; and draws nothing ; 0 frames in 5 s
+pass ; a touch starts it again ; 
+pass ; no crash ; 
+45 of 45 passed
+installed size, KB:
+197594	/data/app/~~8cSJzWqNsF-FgEpmUnOSRQ==/com.monkopedia.ralkalest-HuAcHS131e1uket2BnWHkw==
+197592	/data/app/~~8cSJzWqNsF-FgEpmUnOSRQ==/com.monkopedia.ralkalest-HuAcHS131e1uket2BnWHkw==/base.apk
+app data, KB:
+56	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+72	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+120	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+124	/data/user/0/com.monkopedia.ralkalest/oat
+244	/data/user/0/com.monkopedia.ralkalest/cache
+404	/data/user/0/com.monkopedia.ralkalest/app_textures
+23796	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59320	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+170800	/data/user/0/com.monkopedia.ralkalest/app_chrome
+171788	/data/user/0/com.monkopedia.ralkalest
