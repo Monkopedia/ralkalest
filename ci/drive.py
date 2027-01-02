@@ -491,10 +491,11 @@ if "long" in only:
     call("unbind"); sh("input keyevent HOME"); sh("input keyevent KEYCODE_SLEEP"); time.sleep(150)
     battery("screen off 150 s, unbound first")
 if "toolbar" in only:
-    # From the second start on, a link that's opened with the toolbar on would bring Chromium's pop-up about it. Chromium's own builds don't.
+    # From the second start on, Chromium's pop-up about its toolbar would come up, over a link that's opened then too. It doesn't at a start
+    # by a link. Chromium's own builds never show it.
     sh("am force-stop " + P); sh("pm clear " + P); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); link = lambda name: (view(f"done.html?name={name}"), time.sleep(12)); link("first"); call("promos")
     for name in ("second", "third"):
-        sh("am force-stop " + P); time.sleep(2); link(name); page = ui("localhost:8000/done.html?name=" + name); menu = ui("Customize and control"); high = int(re.search(r"x(\d+)", sh("wm size")).group(1))
+        sh("am force-stop " + P); time.sleep(2); front(); time.sleep(10); note("toolbar", f"no pop-up at the {name} start", not got_it()); link(name); page = ui("localhost:8000/done.html?name=" + name); menu = ui("Customize and control"); high = int(re.search(r"x(\d+)", sh("wm size")).group(1))
         note("toolbar", f"a link at the {name} start, with no pop-up over it", not got_it() and page, page); note("toolbar", "the toolbar is there", menu and menu[1] > high * .85, menu); shot("toolbar-" + name)
     note("toolbar", "no crash", not crashed(), crashed())
 if "onboarding" in only:
