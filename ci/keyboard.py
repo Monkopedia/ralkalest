@@ -4,6 +4,7 @@ Coordinates are fixed and the page reports for itself, because uiautomator switc
 accessibility on and attaching DevTools emulates focus: either could hide the fault being looked for.
 """
 import json, os, re, shlex, subprocess, sys, threading, time, urllib.request
+import phone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 P, OUT = sys.argv[1], sys.argv[2]; only = sys.argv[3:]
@@ -100,8 +101,10 @@ def turn(case, field=FIELD, real=False):
 def url(case, auto=False, host="localhost"): return f"http://{host}:8001/signin.html?n={case}" + ("&auto=1" if auto else "")
 def ref(name):
     m = re.search(re.escape(name) + r'[^\n]*\[ref=(\d+)\]', tool("read")); return int(m.group(1)) if m else 0
+names = []
 def case(name):
     def deco(f):
+        names.append(name)
         if only and name not in only: return f
         say(f"== {name}")
         try: close_tabs(); sh(f"am start -n {MAIN}"); time.sleep(2); f(name)
@@ -169,6 +172,7 @@ def _(c):
 def _(c): home(); tool("open", url="https://accounts.google.com/"); tool("read"); turn(c, GOOGLE)
 @case("person-google")
 def _(c): sh(f"am start -W -a android.intent.action.VIEW -d https://accounts.google.com/ -n {MAIN}"); time.sleep(9); tries(c, GOOGLE)
+phone.choose(only, names)
 print("\n| Case | Step | Keyboard | IME window visible |\n|---|---|---|---|")
 for r in rows: print("|", " | ".join(map(str, r)), "|")
 # The keyboard has to come up on the first tap, and the case has to finish. Later steps only look for what brings it back.

@@ -53,8 +53,8 @@ jobs:
             unzip -qjo ~/x64/s.zip '*/ChromePublic.apk' -d ~/x64; rm ~/x64/s.zip
           fi
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
-          case "$STATES" in *settings*|*onboarding*|tilt*) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look through films of the screen
-          case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid ;; esac
+          case "$STATES" in keyboard*) ;; *) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look at pictures and films of the screen
+          case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid; bash ci/stub.sh "$RUNNER_TEMP/in/rouse.apk" ~/x64/key.p12 com.rousecontext ;; esac
           case "$STATES" in *answers*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/browser.apk" ~/x64/key.p12 org.example.browser ;; esac
           wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
