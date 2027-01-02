@@ -1,0 +1,217 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: c1b9e7fb1eeeec2de2b7699df6238182dc3b9d8a8b9799187b69f04fb5cb893c
+V3.0 Signer: certificate SHA-1 digest: 85b121666d2ab64ffbc8a23c2f06830ace70630b
+V3.0 Signer: certificate MD5 digest: 19a9a1ae22a12c1ce848a1d2a2da7db6
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:26 /home/runner/x64/test.apk
+9f77c06a711c0da3094b18b91c83902ad4a06a8e3b0a62b09f360fb682b63167  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 1372 ms
+Android was done with the install after about 1 s
+installed size, KB:
+197594	/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==
+197592	/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 5493
+socket after about 4 s
+states: foreground tab home
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== foreground: mWakefulness=Awake     topResumedActivity=ActivityRecord{3f274b7 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5189
+foreground ; open ; pass ; 1712 ; Page: Test page | URL: http://localhost:8000/
+foreground ; read ; pass ; 92 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=11] |   
+foreground ; click ; pass ; 531 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+foreground ; read ; pass ; 9 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+foreground ; click ; pass ; 437 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+foreground ; read ; pass ; 15 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+foreground ; type ; pass ; 525 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+foreground ; type ; pass ; 1679 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+foreground
+foreground ; read ; pass ; 12 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+foreground |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada fore
+foreground ; open ; pass ; 1397 ; Page: Example Domain | URL: https://example.com/
+foreground ; open ; pass ; 826 ; Page: Pink page | URL: http://localhost:8000/pink.html
+foreground ; screenshot ; pass ; 418 ; image/jpeg 6768 bytes
+foreground ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+foreground ; open ; pass ; 587 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+foreground ; read ; pass ; 135 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+foreground ; screenshot ; pass ; 476 ; image/jpeg 57875 bytes
+foreground ; the picture shows lazy.html ; pass ; 0 ; 0.861 of it has the page's colour
+foreground ; read ; pass ; 102 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+foreground ; no crash ; pass ; 0 ; 
+
+== other tab: mWakefulness=Awake     topResumedActivity=ActivityRecord{3f274b7 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5189
+other tab ; open ; pass ; 93 ; Page: Test page | URL: http://localhost:8000/
+other tab ; read ; pass ; 10 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=402] |  
+other tab ; click ; pass ; 432 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+other tab ; read ; pass ; 5 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+other tab ; click ; pass ; 415 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+other tab ; read ; pass ; 6 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+other tab ; type ; pass ; 24 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+other tab ; type ; pass ; 716 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+other+tab
+other tab ; read ; pass ; 12 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+other+tab |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada other
+other tab ; open ; pass ; 222 ; Page: Example Domain | URL: https://example.com/
+other tab ; open ; pass ; 180 ; Page: Pink page | URL: http://localhost:8000/pink.html
+other tab ; screenshot ; pass ; 12003 ; the page didn't draw in 12 s; another tab may be showing. read still works
+other tab ; open ; pass ; 33 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+other tab ; read ; pass ; 14 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames 4 |   Ro
+other tab ; screenshot ; pass ; 2319 ; image/jpeg 57407 bytes
+other tab ; the picture shows lazy.html ; pass ; 0 ; 0.860 of it has the page's colour
+other tab ; read ; pass ; 18 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+other tab ; no crash ; pass ; 0 ; 
+   memory before Graphics:        0                              0            TOTAL PSS:   157903            TOTAL RSS:   331536      TOTAL SWAP (KB):        0
+
+== home screen: mWakefulness=Awake       topResumedActivity=ActivityRecord{4546f9b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 5189
+home screen ; open ; pass ; 72 ; Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1428 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=220] |  
+home screen ; click ; pass ; 414 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1805 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home screen ; click ; pass ; 413 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+home screen ; read ; pass ; 1669 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+home screen ; type ; pass ; 10 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+home screen ; type ; pass ; 717 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home+screen
+home screen ; read ; pass ; 26 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+home+screen |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada hom
+home screen ; open ; pass ; 159 ; Page: Example Domain | URL: https://example.com/
+home screen ; open ; pass ; 113 ; Page: Pink page | URL: http://localhost:8000/pink.html
+home screen ; screenshot ; pass ; 129 ; image/jpeg 6768 bytes
+home screen ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+home screen ; open ; pass ; 77 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+home screen ; read ; pass ; 1056 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames 7 |   Ro
+home screen ; screenshot ; pass ; 129 ; image/jpeg 55898 bytes
+home screen ; the picture shows lazy.html ; pass ; 0 ; 0.868 of it has the page's colour
+home screen ; read ; pass ; 1025 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+home screen ; stays behind ; pass ; 0 ; com.google.android.apps.nexuslauncher
+   memory drawing Graphics:        0                              0            TOTAL PSS:   167167            TOTAL RSS:   341676      TOTAL SWAP (KB):        0
+   memory after Graphics:        0                              0            TOTAL PSS:   139920            TOTAL RSS:   314672      TOTAL SWAP (KB):        0
+back from home screen ; click ; pass ; 413 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+back from home screen ; read ; pass ; 5 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+home screen ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| foreground | open | pass | 1712 | Page: Test page / URL: http://localhost:8000/ |
+| foreground | read | pass | 92 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=11] /    |
+| foreground | click | pass | 531 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| foreground | read | pass | 9 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| foreground | click | pass | 437 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| foreground | read | pass | 15 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| foreground | type | pass | 525 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| foreground | type | pass | 1679 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+foreground |
+| foreground | read | pass | 12 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+foreground /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada fore |
+| foreground | open | pass | 1397 | Page: Example Domain / URL: https://example.com/ |
+| foreground | open | pass | 826 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| foreground | screenshot | pass | 418 | image/jpeg 6768 bytes |
+| foreground | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| foreground | open | pass | 587 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| foreground | read | pass | 135 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| foreground | screenshot | pass | 476 | image/jpeg 57875 bytes |
+| foreground | the picture shows lazy.html | pass | 0 | 0.861 of it has the page's colour |
+| foreground | read | pass | 102 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| foreground | no crash | pass | 0 |  |
+| other tab | open | pass | 93 | Page: Test page / URL: http://localhost:8000/ |
+| other tab | read | pass | 10 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=402] /   |
+| other tab | click | pass | 432 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| other tab | read | pass | 5 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| other tab | click | pass | 415 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| other tab | read | pass | 6 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| other tab | type | pass | 24 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| other tab | type | pass | 716 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+other+tab |
+| other tab | read | pass | 12 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+other+tab /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada other |
+| other tab | open | pass | 222 | Page: Example Domain / URL: https://example.com/ |
+| other tab | open | pass | 180 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| other tab | screenshot | pass | 12003 | the page didn't draw in 12 s; another tab may be showing. read still works |
+| other tab | open | pass | 33 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| other tab | read | pass | 14 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames 4 /   Ro |
+| other tab | screenshot | pass | 2319 | image/jpeg 57407 bytes |
+| other tab | the picture shows lazy.html | pass | 0 | 0.860 of it has the page's colour |
+| other tab | read | pass | 18 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| other tab | no crash | pass | 0 |  |
+| home screen | open | pass | 72 | Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1428 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=220] /   |
+| home screen | click | pass | 414 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1805 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home screen | click | pass | 413 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| home screen | read | pass | 1669 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| home screen | type | pass | 10 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| home screen | type | pass | 717 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home+screen |
+| home screen | read | pass | 26 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+home+screen /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada hom |
+| home screen | open | pass | 159 | Page: Example Domain / URL: https://example.com/ |
+| home screen | open | pass | 113 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| home screen | screenshot | pass | 129 | image/jpeg 6768 bytes |
+| home screen | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| home screen | open | pass | 77 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| home screen | read | pass | 1056 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames 7 /   Ro |
+| home screen | screenshot | pass | 129 | image/jpeg 55898 bytes |
+| home screen | the picture shows lazy.html | pass | 0 | 0.868 of it has the page's colour |
+| home screen | read | pass | 1025 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| home screen | stays behind | pass | 0 | com.google.android.apps.nexuslauncher |
+| back from home screen | click | pass | 413 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| back from home screen | read | pass | 5 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| home screen | no crash | pass | 0 |  |
+
+59 of 59 passed
+installed size, KB:
+197594	/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==
+197592	/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk
+app data, KB:
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+120	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+124	/data/user/0/com.monkopedia.ralkalest/oat
+288	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+384	/data/user/0/com.monkopedia.ralkalest/cache
+792	/data/user/0/com.monkopedia.ralkalest/app_textures
+23840	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59320	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171076	/data/user/0/com.monkopedia.ralkalest/app_chrome
+172616	/data/user/0/com.monkopedia.ralkalest

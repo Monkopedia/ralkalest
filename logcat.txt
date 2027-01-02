@@ -1,0 +1,281 @@
+01-02 15:27:23.658   553  2878 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-02 15:27:23.660   929   989 V WindowManagerShell: Transition requested: android.os.BinderProxy@aed1d13 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=82510 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5835b50} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ea07149 org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 15:27:23.741   553   592 I ActivityManager: Start proc 5189:com.monkopedia.ralkalest/u0a192 for next-top-activity {com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+01-02 15:27:23.770  5189  5189 I pedia.ralkalest: Using CollectorTypeCC GC.
+01-02 15:27:23.771  5189  5189 W pedia.ralkalest: Unexpected CPU variant for x86: x86_64.
+01-02 15:27:23.771  5189  5189 W pedia.ralkalest: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 15:27:23.775  5189  5189 E pedia.ralkalest: Not starting debugger since process cannot load the jdwp agent.
+01-02 15:27:23.808  5189  5189 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:23.808  5189  5189 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:24.049   553  2227 D CoreBackPreview: Window{7cd8921 u0 Splash Screen com.monkopedia.ralkalest}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a7b5122, mPriority=0, mIsAnimationCallback=false}
+01-02 15:27:24.091  5189  5189 D nativeloader: Configuring clns-6 for other apk /data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/lib/x86_64:/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.monkopedia.ralkalest
+01-02 15:27:24.116  5189  5189 V GraphicsEnvironment: ANGLE GameManagerService for com.monkopedia.ralkalest: false
+01-02 15:27:24.116  5189  5189 V GraphicsEnvironment: com.monkopedia.ralkalest is not listed in per-application setting
+01-02 15:27:24.141  5189  5189 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest isIsolatedProcess=false splits=<none>
+01-02 15:27:24.143   553   580 V WindowManager: Sent Transition #9 createdAt=01-02 15:27:23.640 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=82510 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c8c2ace Task{6520b8d #8 type=standard A=10192:com.monkopedia.ralkalest}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{60d2def org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 15:27:24.143   553   580 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c8c2ace Task{6520b8d #8 type=standard A=10192:com.monkopedia.ralkalest}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xa14db15 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{39b245c Task{2d59940 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcfe9510 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+01-02 15:27:25.252  1602  4774 I BlockstoreStorage: Clearing Blockstore Data for package com.monkopedia.ralkalest [CONTEXT service_id=258 ]
+01-02 15:27:26.316   553  2894 D CoreBackPreview: Window{34efaf9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5c05f9e, mPriority=0, mIsAnimationCallback=false}
+01-02 15:27:26.395   358   358 D Zygote  : mbuffer starts with 15, nice name is com.monkopedia.ralkalest_zygote, mEnd = 421, mNext = 205, mLinesLeft = 6, mFd = 6
+01-02 15:27:26.639  5335  5335 I AppZygoteInit: Beginning application preload for com.monkopedia.ralkalest
+01-02 15:27:26.639  5335  5335 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:26.639  5335  5335 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:26.825  5335  5335 D nativeloader: Configuring clns-6 for other apk /data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/lib/x86_64:/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-02 15:27:26.953   553   592 I ActivityManager: Start proc 5370:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:0}
+01-02 15:27:27.042  5370  5370 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolatedProcess=true splits=<none>
+01-02 15:27:27.052   553   592 I ActivityManager: Start proc 5386:com.monkopedia.ralkalest:privileged_process0/u0a192 for service {com.monkopedia.ralkalest/org.chromium.content.app.PrivilegedProcessService0}
+01-02 15:27:27.219  5386  5386 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:27.219  5386  5386 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:27.314  5189  5369 I chromium: [INFO:components/component_updater/component_installer.cc:320] Relative install dir does not exist: /data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk!/lib/x86_64/fonts
+01-02 15:27:27.321   553  2894 W BackupManagerService: [UserID:0] dataChanged but no participant pkg='com.monkopedia.ralkalest' uid=10192
+01-02 15:27:27.328  5386  5386 D nativeloader: Configuring clns-6 for other apk /data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/lib/x86_64:/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.monkopedia.ralkalest
+01-02 15:27:27.344  5386  5386 V GraphicsEnvironment: ANGLE GameManagerService for com.monkopedia.ralkalest: false
+01-02 15:27:27.344  5386  5386 V GraphicsEnvironment: com.monkopedia.ralkalest is not listed in per-application setting
+01-02 15:27:27.349  5386  5386 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:privileged_process0 isIsolatedProcess=false splits=<none>
+01-02 15:27:27.356   553  2628 W BackupManagerService: [UserID:0] dataChanged but no participant pkg='com.monkopedia.ralkalest' uid=10192
+01-02 15:27:27.370   553  2227 W BackupManagerService: [UserID:0] dataChanged but no participant pkg='com.monkopedia.ralkalest' uid=10192
+01-02 15:27:27.396  5386  5424 D vulkan  : searching for layers in '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/lib/x86_64'
+01-02 15:27:27.396  5386  5424 D vulkan  : searching for layers in '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.apk!/lib/x86_64'
+01-02 15:27:27.414   553   851 D ConnectivityService: requestNetwork for uid/pid:10192/5189 activeRequest: null callbackRequest: 132 [NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 15:27:27.415   553   857 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:27.415   553   857 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:27.415   553   857 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:27.415   553   857 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:27.654  5189  5256 I chromium: [INFO:components/adblock/core/subscription/subscription_persistent_storage_impl.cc:102] [eyeo] Reading subscriptions from directory /data/user/0/com.monkopedia.ralkalest/app_chrome/Default/adblock_subscriptions
+01-02 15:27:27.665   553   851 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+01-02 15:27:27.665   553   851 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+01-02 15:27:27.887  5189  5298 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:27.890   553   592 I ActivityManager: Start proc 5505:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:1}
+01-02 15:27:27.931  5189  5367 I cr_TopSites: Finished saving top sites list to file:/data/user/0/com.monkopedia.ralkalest/app_top_sites/top_sites
+01-02 15:27:28.073  5505  5505 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolatedProcess=true splits=<none>
+01-02 15:27:28.225  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:29.121   553   580 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:27:29.122   553   580 I ActivityTaskManager: Displayed com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity for user 0: +5s493ms
+01-02 15:27:29.591   553  2893 D ConnectivityService: requestNetwork for uid/pid:10192/5189 activeRequest: null callbackRequest: 138 [NetworkRequest [ REQUEST id=139, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 15:27:29.600   553   857 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=139, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:29.600   553   857 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=139, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:29.600   553   857 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=139, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:29.600   553   857 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=139, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:27:29.602   553  2665 I ImeTracker: com.monkopedia.ralkalest:2d767006: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_ALWAYS_HIDDEN_STATE
+01-02 15:27:29.602   553  2665 I ImeTracker: com.monkopedia.ralkalest:2d767006: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 15:27:29.697  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+01-02 15:27:29.782   553  2895 W InputManager-JNI: Input channel object '7cd8921 Splash Screen com.monkopedia.ralkalest (client)' was disposed without first being removed with the input manager!
+01-02 15:27:29.785   553  1275 D CoreBackPreview: Window{7cd8921 u0 Splash Screen com.monkopedia.ralkalest EXITING}: Setting back callback null
+01-02 15:27:30.053  5189  5189 I chromium: [INFO:chrome/browser/android/devtools_server.cc:155] ---DevToolsServer::Start allow_debug_permission=1
+01-02 15:27:33.281  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:33.304  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:33.352   553  1031 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+01-02 15:27:33.352   553  1031 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+01-02 15:27:33.419  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:33.435  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:33.438  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+01-02 15:27:33.439   553   592 I ActivityManager: Start proc 5725:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:2}
+01-02 15:27:33.575  5725  5725 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolatedProcess=true splits=<none>
+01-02 15:27:33.661  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:34.022  5189  5199 I pedia.ralkalest: Background concurrent copying GC freed 267325(16MB) AllocSpace objects, 56(7620KB) LOS objects, 49% free, 10MB/21MB, paused 160us,16us total 242.265ms
+01-02 15:27:34.188  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+01-02 15:27:34.236   553   592 I ActivityManager: Start proc 5752:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:3}
+01-02 15:27:34.484  5752  5752 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolatedProcess=true splits=<none>
+01-02 15:27:34.643  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:34.747   553  2401 I ActivityManager: Process com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 5725) has died: prcl TRNB
+01-02 15:27:34.748   553  2401 W ActivityManager: Scheduling restart of crashed service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:2 in 1000ms for connection
+01-02 15:27:34.958  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:36.207  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:37.265  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:37.571  1163  1163 D CarrierSvcBindHelper: onPackageModified: com.monkopedia.ralkalest
+01-02 15:27:37.577  1163  1430 D ImsResolver: maybeAddedImsService, packageName: com.monkopedia.ralkalest
+01-02 15:27:37.595   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+01-02 15:27:37.595   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+01-02 15:27:37.595   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider} won't be persisted.
+01-02 15:27:37.595   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+01-02 15:27:37.644  1807  1807 I AiAiEcho: AppFetcherImpl onPackageChanged com.monkopedia.ralkalest.
+01-02 15:27:37.644  1807  3321 I AiAiEcho: AppIndexer Package:[com.monkopedia.ralkalest] UserProfile:[0] Enabled:[true].
+01-02 15:27:37.644  1807  3321 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.monkopedia.ralkalest], userId:[0], reason:[package is updated.].
+01-02 15:27:37.647   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+01-02 15:27:37.647   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+01-02 15:27:37.647   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider} won't be persisted.
+01-02 15:27:37.647   553   590 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+01-02 15:27:38.261  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:38.262  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:38.263  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:38.784  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:39.812  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:40.808  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:41.802  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:41.802  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:41.804  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:42.231  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:43.287  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:44.440  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:45.571  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc0a1(WebEditText) imeOptions=0x12000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=-1 fieldName=null extras=null}, true)
+01-02 15:27:45.573  5189  5189 I ImeTracker: com.monkopedia.ralkalest:a0385df5: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:27:45.593  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0xc0a1(WebEditText) imeOptions=0x12000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=-1 fieldName=null extras=null}, false)
+01-02 15:27:45.647   553   679 D ContentCapturePerUserService: Notified activity assist data for activity: Token{c821142 ActivityRecord{3f274b7 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}} without a session Id
+01-02 15:27:45.690  1695  1695 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0xc0a1(WebEditText) imeOptions=0x12000002 privateImeOptions=null actionName=GO actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+01-02 15:27:45.737   553  2077 D CoreBackPreview: Window{34efaf9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9b7ddab, mPriority=0, mIsAnimationCallback=false}
+01-02 15:27:46.025  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:47.135  5189  5189 I ImeTracker: com.monkopedia.ralkalest:a0385df5: onShown
+01-02 15:27:47.422  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:48.851  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:48.854  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:48.876  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:49.446  5189  5189 I ImeTracker: com.monkopedia.ralkalest:256c5096: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 15:27:49.482  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, true)
+01-02 15:27:49.875   553  2666 D CoreBackPreview: Window{34efaf9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f808bc6, mPriority=0, mIsAnimationCallback=false}
+01-02 15:27:50.368  5189  5189 I ImeTracker: com.monkopedia.ralkalest:95307b61: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+01-02 15:27:50.371   553   568 I ImeTracker: com.monkopedia.ralkalest:95307b61: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 15:27:50.371  5189  5189 I ImeTracker: com.monkopedia.ralkalest:256c5096: onHidden
+01-02 15:27:50.500  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:51.514  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:52.571  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:52.655   553   592 I ActivityManager: Start proc 6452:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:4}
+01-02 15:27:52.711  6452  6452 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolatedProcess=true splits=<none>
+01-02 15:27:52.779  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:53.091   553  2227 I ActivityManager: Process com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 5752) has died: prcl TRNB
+01-02 15:27:53.091   553  2227 W ActivityManager: Scheduling restart of crashed service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+01-02 15:27:53.925  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:54.948  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:55.031   553   592 I ActivityManager: Start proc 6569:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:5}
+01-02 15:27:55.204  6569  6569 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolatedProcess=true splits=<none>
+01-02 15:27:55.254  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:27:55.340   553   643 I ActivityManager: Killing 6452:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a192i-8996 (adj 0): isolated not needed
+01-02 15:27:55.476  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:57.586  5189  5189 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.monkopedia.ralkalest>
+01-02 15:27:59.502  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:27:59.847  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:00.658  5189  5189 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.monkopedia.ralkalest>
+01-02 15:28:01.344  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:06.082  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:10.700   553  1275 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=http://localhost:8000/... flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+01-02 15:28:10.708   929   989 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+01-02 15:28:10.758   553  2894 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 4 Modality: 8 Status: 7
+01-02 15:28:10.758   553  2894 D BiometricService/PreAuthInfo: Package: com.monkopedia.ralkalest Sensor ID: 0 Modality: 2 Status: 7
+01-02 15:28:10.848  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+01-02 15:28:10.868   553   569 I ActivityManager: Start proc 6827:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:6}
+01-02 15:28:10.895  6827  6827 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolatedProcess=true splits=<none>
+01-02 15:28:11.008  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:28:16.053  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:16.132  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:17.126  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:18.126  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:19.326  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:19.330  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:19.334  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:19.752  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:20.756  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:21.688  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:22.622  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:22.622  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:22.623  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:23.032  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:23.965  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:24.894  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:25.827  5189  5189 I ImeTracker: com.monkopedia.ralkalest:ad97f8c2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:28:25.827  5189  5189 I ImeTracker: com.monkopedia.ralkalest:ad97f8c2: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 15:28:25.831   553   568 D ContentCapturePerUserService: Notified activity assist data for activity: Token{c821142 ActivityRecord{3f274b7 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}} without a session Id
+01-02 15:28:25.839  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:26.781  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:27.711  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:27.712  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:27.713  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:28.422  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:29.435  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:30.432  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:30.466   553   592 I ActivityManager: Start proc 7155:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:7}
+01-02 15:28:30.508  7155  7155 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolatedProcess=true splits=<none>
+01-02 15:28:30.539  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:28:30.598   553   568 I ActivityManager: Killing 6569:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a192i-8995 (adj 0): isolated not needed
+01-02 15:28:30.648  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:31.656  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:31.686   553   592 I ActivityManager: Start proc 7194:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:8}
+01-02 15:28:31.713  7194  7194 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolatedProcess=true splits=<none>
+01-02 15:28:31.739  5189  5253 E chromium: [ERROR:components/services/font/font_service_app.cc:206] System font /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0/cromite_fonts.xml not found
+01-02 15:28:31.795   553  2892 W ActivityManager: Exception when unbinding service com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:7
+01-02 15:28:31.795   553  2892 I ActivityManager: Killing 7155:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a192i-8993 (adj 905): isolated not needed
+01-02 15:28:31.817  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:32.975   553  1989 I ActivityManager: Start proc 7232:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:9}
+01-02 15:28:32.982  7232  7232 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolatedProcess=true splits=<none>
+01-02 15:28:33.341  5189  5298 I chromium: [INFO:components/component_updater/component_installer.cc:209] unpack_path=/data/user/0/com.monkopedia.ralkalest/cache/org.chromium.Chromium.chromium_chrome_Unpacker_BeginUnzipping.wzbqGx install_path=/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+01-02 15:28:33.341  5189  5189 I chromium: [INFO:components/component_updater/component_installer.cc:637] Component ready, version 1.0.0 in /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+01-02 15:28:33.342  5189  5189 I chromium: [INFO:components/component_updater/installer_policies/fonts_pack_component_installer.cc:59] Fonts Pack Version Ready: /data/user/0/com.monkopedia.ralkalest/app_chrome/fonts/1.0.0
+01-02 15:28:33.345   553  1989 I ActivityManager: Killing 7232:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0a192i-8991 (adj 0): isolated not needed
+01-02 15:28:45.687  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:45.710  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:46.657  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:51.854  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:28:56.436   553   580 V WindowManager:     info={id=11 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{39b245c Task{2d59940 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xcfe9510 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{c8c2ace Task{6520b8d #8 type=standard A=10192:com.monkopedia.ralkalest}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xa14db15 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{8d4e266 token=android.os.Binder@3fe9ac1})/@0x26369ff sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+01-02 15:28:59.956  5189  5765 I pedia.ralkalest: Explicit concurrent copying GC freed 159690(6523KB) AllocSpace objects, 47(3452KB) LOS objects, 49% free, 10MB/21MB, paused 67us,16us total 36.013ms
+01-02 15:29:00.177  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:00.211  5189  5189 I Ralkalest: off screen: Chromium 153.0.8010.37, surface control was null
+01-02 15:29:00.211  5189  5189 I Ralkalest: off screen: drawing at 720x1516
+01-02 15:29:00.246  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:02.598  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:04.631  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:05.562  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:05.562  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:05.563  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:05.971  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:08.698  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:10.730  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:11.797  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:11.797  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:11.798  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:12.204  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:14.797  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:16.831  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:17.759  5189  5189 I ImeTracker: com.monkopedia.ralkalest:5b4626b6: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:29:17.760  5189  5189 I ImeTracker: com.monkopedia.ralkalest:5b4626b6: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 15:29:17.765  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:19.880  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:20.809  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:20.810  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:20.810  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:21.522  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:22.476  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:23.406  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:23.447   553   643 I ActivityManager: Start proc 7774:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai10 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:10}
+01-02 15:29:23.454  7774  7774 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 isIsolatedProcess=true splits=<none>
+01-02 15:29:23.495   553   679 I ActivityManager: Killing 7194:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a192i-8992 (adj 0): isolated not needed
+01-02 15:29:23.562  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:24.490  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:24.534   553   592 I ActivityManager: Start proc 7816:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai11 for  {com.monkopedia.ralkalest/org.chromium.content.app.SandboxedProcessService0:11}
+01-02 15:29:24.548  7816  7816 I cr_SplitCompatApp: version=153.0.8010.37 (801003708) minSdkVersion=29 processName=com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 isIsolatedProcess=true splits=<none>
+01-02 15:29:24.587   553  2401 I ActivityManager: Killing 7774:com.monkopedia.ralkalest:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a192i-8990 (adj 0): isolated not needed
+01-02 15:29:24.600  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:25.523  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:25.524  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:25.527  5189  5669 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:25.612  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:27.555  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:27.629  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:29.607  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:30.530  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:30.531  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:30.532  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:30.618  5189  5673 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:33.573  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:34.466  5189  5765 I pedia.ralkalest: Explicit concurrent copying GC freed 147540(6177KB) AllocSpace objects, 71(3896KB) LOS objects, 49% free, 10MB/21MB, paused 12us,12us total 17.203ms
+01-02 15:29:37.553  5189  5189 I Ralkalest: off screen: done, 15 frames
+01-02 15:29:42.524  5189  5765 I pedia.ralkalest: Explicit concurrent copying GC freed 5718(257KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 10MB/20MB, paused 12us,11us total 13.181ms
+01-02 15:29:42.575   553   679 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+01-02 15:29:42.575   929   989 V WindowManagerShell: Transition requested: android.os.BinderProxy@b6e0b31 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=174723 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e29e216} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{dbc2797 org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 15:29:42.576   929   989 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity}
+01-02 15:29:42.580   553  2381 D ConnectivityService: requestNetwork for uid/pid:10192/5189 activeRequest: null callbackRequest: 155 [NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 15:29:42.581   553   857 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:29:42.581   553   857 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:29:42.581   553   857 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:29:42.581   553   857 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.monkopedia.ralkalest UnderlyingNetworks: Null] ]
+01-02 15:29:42.584   553   580 V WindowManager: Sent Transition #12 createdAt=01-02 15:29:42.573 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity } baseActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=null realActivity=ComponentInfo{com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=174723 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{c8c2ace Task{6520b8d #8 type=standard A=10192:com.monkopedia.ralkalest}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{60d2def org.chromium.chrome.browser.ChromeTabbedActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 15:29:42.584   553   580 V WindowManager:     info={id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c8c2ace Task{6520b8d #8 type=standard A=10192:com.monkopedia.ralkalest}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xa14db15 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0},{WCT{RemoteToken{39b245c Task{2d59940 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcfe9510 sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0}]}
+01-02 15:29:42.925   553   580 W ziparchive: Unable to open '/data/app/~~YtJy9XJNRiotzlEESyep8g==/com.monkopedia.ralkalest-SwDW44SEWjU3uLwfgAuJ3g==/base.dm': No such file or directory
+01-02 15:29:42.965   553   643 I ImeTracker: com.monkopedia.ralkalest:a70eab78: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_ALWAYS_HIDDEN_STATE
+01-02 15:29:42.965   553   643 I ImeTracker: com.monkopedia.ralkalest:a70eab78: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 15:29:42.970  1695  1695 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.monkopedia.ralkalest fieldId=0 fieldName=null extras=null}, false)
+01-02 15:29:47.685  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:47.707  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:48.833  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:49.759  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:49.759  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:49.760  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:50.168  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
+01-02 15:29:51.091  5189  5672 D Ralkalest: chrome_devtools_remote_5189: Connection refused
