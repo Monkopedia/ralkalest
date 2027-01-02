@@ -1,0 +1,217 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 437c66ae3b4c86b45be11f772668bebf030a4444c2d4b9fde90931d10f051f14
+V3.0 Signer: certificate SHA-1 digest: 009bfdd10e59941bf5684786d398b8009d73e144
+V3.0 Signer: certificate MD5 digest: 5eb3e7a157daa3e787ee729f4452eb4a
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:27 /home/runner/x64/test.apk
+9936b3779fcdb88af89e9b1fa09935b94a2563ba9f93f5f6a20d92d20039655f  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 3507 ms
+Android was done with the install after about 0 s
+installed size, KB:
+197594	/data/app/~~C1Bg1aOxJ5Z5WR2mA2oxTg==/com.monkopedia.ralkalest-Jm-LKrWuU5SWhJTpJ0K9mA==
+197592	/data/app/~~C1Bg1aOxJ5Z5WR2mA2oxTg==/com.monkopedia.ralkalest-Jm-LKrWuU5SWhJTpJ0K9mA==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6088
+socket after about 4 s
+states: off turn
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== screen off: mWakefulness=Asleep 4872
+screen off ; open ; pass ; 617 ; Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1715 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Press me" [ref=11] |   
+screen off ; click ; pass ; 500 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1234 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off ; click ; pass ; 434 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+screen off ; read ; pass ; 1299 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+screen off ; type ; pass ; 100 ; Typed. The field now holds: Claude | Page: Test page | URL: http://localhost:8000/
+screen off ; type ; pass ; 758 ; Typed. | Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off
+screen off ; read ; pass ; 45 ; Page: Done page | URL: http://localhost:8000/done.html?name=Ada+screen+off |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was Ada scre
+screen off ; open ; pass ; 993 ; Page: Example Domain | URL: https://example.com/
+screen off ; open ; pass ; 623 ; Page: Pink page | URL: http://localhost:8000/pink.html
+screen off ; screenshot ; pass ; 211 ; image/jpeg 6768 bytes
+screen off ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+screen off ; open ; pass ; 329 ; Page: Lazy page | URL: http://localhost:8000/lazy.html
+screen off ; read ; pass ; 267 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+screen off ; screenshot ; pass ; 546 ; image/jpeg 57664 bytes
+screen off ; the picture shows lazy.html ; pass ; 0 ; 0.862 of it has the page's colour
+screen off ; read ; pass ; 120 ; Page: Lazy page | URL: http://localhost:8000/lazy.html |  | RootWebArea "Lazy page" focused |   heading "Rows that wait to be drawn" level=1 |   frames many |  
+back from screen off ; click ; pass ; 612 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+back from screen off ; read ; pass ; 40 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=true"
+screen off ; no crash ; pass ; 0 ; 
+
+== your turn: mWakefulness=Awake     topResumedActivity=ActivityRecord{9df809f u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4872
+your turn ; your_turn ; pass ; 20035 ; Still their turn. Call your_turn again without a message to keep waiting.
+tap Fill in the note (391, 532)
+tap OK (360, 853)
+the field: <node NAF="true" index="1" text="" resource-id="note" class="android.widget.EditText" package="com.monkopedia.ralkalest" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selec 512 300
+keyboard: mInputShown=true
+Failed to write while dumping service input_method: Broken pipe
+the field shows: from-a-person
+your turn ; an AI without a name is yours ; pass ; 0 ; 
+tap Give back to (228, 601)
+your turn ; read ; pass ; 53 ; Page: Done page | URL: http://localhost:8000/done.html?name=handoff |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was handoff |   Not
+read in full: Page: Done page | URL: http://localhost:8000/done.html?name=handoff |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was handoff |   Note |   textbox "Note" [ref=338] value="from-a-person" focused |     from-a-person | 
+tap OK (360, 853)
+tap Hand back (591, 1475)
+tap Hand back without (360, 949)
+your turn ; your_turn ; pass ; 20023 ; Still their turn. Call your_turn again without a message to keep waiting.
+your turn ; the dialog names the AI: claude ; pass ; 0 ; 
+your turn ; and so does the notification ; pass ; 0 ; 
+tap Give back to (228, 601)
+your turn ; your_turn ; pass ; 20066 ; Still their turn. Call your_turn again without a message to keep waiting.
+your turn ; the dialog names the AI: evil ; pass ; 0 ; 
+your turn ; and so does the notification ; pass ; 0 ; 
+tap Give back to (369, 601)
+your turn ; your_turn ; pass ; 20009 ; Still their turn. Call your_turn again without a message to keep waiting.
+your turn ; the dialog names the AI: hebrew ; pass ; 0 ; 
+your turn ; and so does the notification ; pass ; 0 ; 
+tap Give back to (214, 601)
+your turn ; your_turn ; pass ; 20017 ; Still their turn. Call your_turn again without a message to keep waiting.
+your turn ; the dialog names the AI: blank ; pass ; 0 ; 
+your turn ; and so does the notification ; pass ; 0 ; 
+tap Give back to (228, 601)
+your turn ; your_turn ; pass ; 20016 ; Still their turn. Call your_turn again without a message to keep waiting.
+your turn ; the dialog names the AI: ours ; pass ; 0 ; 
+your turn ; and so does the notification ; pass ; 0 ; 
+tap Give back to (228, 601)
+tap New tab None
+tap Customize and control (678, 91)
+tap New tab (495, 207)
+tap New tab None
+tap Customize and control (678, 91)
+tap New tab None
+tap Look at the note (391, 532)
+tap OK (360, 853)
+tabs, in the browser's order: ['chrome-native://newtab/', 'chrome-native://newtab/', 'http://localhost:8000/done.html?name=handoff']
+tap Hand back (591, 1475)
+your turn ; your_turn ; pass ; 20021 ; Still their turn. Call your_turn again without a message to keep waiting.
+tap Hand back without (360, 949)
+your turn ; your_turn ; pass ; 3 ; They handed it back without doing it. Don't ask for the same thing again right away. This message wasn't shown to them; call your_turn again if they still need 
+dialog showed: (360, 949)
+your turn ; read ; pass ; 18 ; Page: Done page | URL: http://localhost:8000/done.html?name=handoff |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was handoff |   Not
+your turn ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| screen off | open | pass | 617 | Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1715 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Press me" [ref=11] /    |
+| screen off | click | pass | 500 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1234 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off | click | pass | 434 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| screen off | read | pass | 1299 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| screen off | type | pass | 100 | Typed. The field now holds: Claude / Page: Test page / URL: http://localhost:8000/ |
+| screen off | type | pass | 758 | Typed. / Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off |
+| screen off | read | pass | 45 | Page: Done page / URL: http://localhost:8000/done.html?name=Ada+screen+off /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was Ada scre |
+| screen off | open | pass | 993 | Page: Example Domain / URL: https://example.com/ |
+| screen off | open | pass | 623 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| screen off | screenshot | pass | 211 | image/jpeg 6768 bytes |
+| screen off | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| screen off | open | pass | 329 | Page: Lazy page / URL: http://localhost:8000/lazy.html |
+| screen off | read | pass | 267 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| screen off | screenshot | pass | 546 | image/jpeg 57664 bytes |
+| screen off | the picture shows lazy.html | pass | 0 | 0.862 of it has the page's colour |
+| screen off | read | pass | 120 | Page: Lazy page / URL: http://localhost:8000/lazy.html /  / RootWebArea "Lazy page" focused /   heading "Rows that wait to be drawn" level=1 /   frames many /   |
+| back from screen off | click | pass | 612 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| back from screen off | read | pass | 40 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=true" |
+| screen off | no crash | pass | 0 |  |
+| your turn | your_turn | pass | 20035 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | read refused | pass | 2 | it's the person's turn (Fill in the note). Call your_turn to wait for them |
+| your turn | notification opens browser | pass | 0 | mWakefulness=Awake     topResumedActivity=ActivityRecord{9df809f u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 4872 |
+| your turn | dialog shows the message | pass | 0 |  |
+| your turn | bar shows | pass | 0 | (591, 1475) |
+| your turn | an AI without a name is yours | pass | 0 |  |
+| your turn | give back | pass | 9794 | They handed it back. Read the page again, since it may have changed. |
+| your turn | read | pass | 53 | Page: Done page / URL: http://localhost:8000/done.html?name=handoff /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was handoff /   Not |
+| your turn | hand back on the bar | pass | 9767 | They handed it back. Read the page again, since it may have changed. |
+| your turn | hand back undone | pass | 5017 | They handed it back without doing it. Don't ask for the same thing again right away. |
+| your turn | your_turn | pass | 20023 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | the dialog names the AI: claude | pass | 0 |  |
+| your turn | and so does the notification | pass | 0 |  |
+| your turn | your_turn | pass | 20066 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | the dialog names the AI: evil | pass | 0 |  |
+| your turn | and so does the notification | pass | 0 |  |
+| your turn | your_turn | pass | 20009 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | the dialog names the AI: hebrew | pass | 0 |  |
+| your turn | and so does the notification | pass | 0 |  |
+| your turn | your_turn | pass | 20017 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | the dialog names the AI: blank | pass | 0 |  |
+| your turn | and so does the notification | pass | 0 |  |
+| your turn | your_turn | pass | 20016 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | the dialog names the AI: ours | pass | 0 |  |
+| your turn | and so does the notification | pass | 0 |  |
+| your turn | no bar on a new tab page | pass | 0 | None clear=True |
+| your turn | bar shows after the window is rebuilt | pass | 0 | (282, 1500), new tab pages first |
+| your turn | your_turn | pass | 20021 | Still their turn. Call your_turn again without a message to keep waiting. |
+| your turn | your_turn | pass | 3 | They handed it back without doing it. Don't ask for the same thing again right away. This message wasn't shown to them; call your_turn again if they still need  |
+| your turn | read | pass | 18 | Page: Done page / URL: http://localhost:8000/done.html?name=handoff /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was handoff /   Not |
+| your turn | no crash | pass | 0 |  |
+
+52 of 52 passed
+installed size, KB:
+197594	/data/app/~~C1Bg1aOxJ5Z5WR2mA2oxTg==/com.monkopedia.ralkalest-Jm-LKrWuU5SWhJTpJ0K9mA==
+197592	/data/app/~~C1Bg1aOxJ5Z5WR2mA2oxTg==/com.monkopedia.ralkalest-Jm-LKrWuU5SWhJTpJ0K9mA==/base.apk
+app data, KB:
+104	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+112	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+300	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+380	/data/user/0/com.monkopedia.ralkalest/cache
+396	/data/user/0/com.monkopedia.ralkalest/app_textures
+23788	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59320	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171036	/data/user/0/com.monkopedia.ralkalest/app_chrome
+172160	/data/user/0/com.monkopedia.ralkalest
