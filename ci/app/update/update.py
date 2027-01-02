@@ -255,7 +255,7 @@ elif what == "back":
     sh("input keyevent HOME"); time.sleep(20); was = kept(); install("old"); sh("logcat -b crash -c"); start(); say("all tabs in the old app:", urls()); say("files:", kept()["files"]); shot("back-old")
     for t in pages():
         if "/form" in t["url"] or "tab/ai" in t["url"]: say("also there:", t["url"])
-    now = compare("back to the old", theirs, was, front=None); before = urls(); install("test"); sh("logcat -b crash -c"); start(); compare("to the new again", before, now, front=None, without=("/form", "/tab/ai"))
+    now = compare("back to the old", theirs, was, front=None); before = sorted(set(urls())); install("test"); sh("logcat -b crash -c"); start(); compare("to the new again", before, now, front=None, without=("/form", "/tab/ai"))
     # Known: today's app doesn't keep the AI's tabs as the new one left them. They come back, but twice, and some are empty.
     again = ai("tabs"); note("the AI's tabs are back too", set(re.findall(r"localhost\S+", tabs)) <= set(re.findall(r"localhost\S+", again)), again); answers("to the new again")
 print(f"{sum(rows) if all(isinstance(x, bool) for x in rows) else sum(map(bool, rows))} of {len(rows)} passed"); sys.exit(not all(rows))
