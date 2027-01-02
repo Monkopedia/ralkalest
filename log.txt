@@ -1,0 +1,326 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 3084603f1a29906c8948b73edfb68d3b00ad718db1e8c81a9aee6e3a18c2b6b7
+V3.0 Signer: certificate SHA-1 digest: 0eb81c397f7614fb43ed35cfe3229cf4e95d0d63
+V3.0 Signer: certificate MD5 digest: 976b30548238966d5e66cb2ec67799d5
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:27 /home/runner/x64/test.apk
+d796531335f6708003b9841599ab85badd8c42461d143d65c6ab6661e0e7195b  /home/runner/x64/test.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:28 /home/runner/work/_temp/in/fdroid.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:28 /home/runner/work/_temp/in/rouse.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:28 /home/runner/work/_temp/in/rouse-locked.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 2613 ms
+Android was done with the install after about 0 s
+installed size, KB:
+197594	/data/app/~~XqxKG6IUA-wUYYud7o86RA==/com.monkopedia.ralkalest-rgOtbbe0kSxBooKqy8pa5g==
+197592	/data/app/~~XqxKG6IUA-wUYYud7o86RA==/com.monkopedia.ralkalest-rgOtbbe0kSxBooKqy8pa5g==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6623
+socket after about 4 s
+states: onboarding
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+onboarding ; the screen is on ; pass ; 0 ; mWakefulness=Awake     topResumedActivity=ActivityRecord{4c0d4f9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5413
+onboarding ; a link doesn't wait for it ; pass ; 0 ; =ActivityRecord{392c124 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 6052
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 11 >= 11
+    Last message repeated 2 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12 >= 12
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 13 >= 13
+    Last message repeated 1 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 14 >= 14
+    Last message repeated 3 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 15 >= 15
+    Last message repeated 2 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 27 >= 27
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 36 >= 36
+    Last message repeated 1 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 37 >= 37
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 43 >= 43
+    Last message repeated 1 times
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 45 >= 45
+[rawvideo @ 0x5591fcbc1980] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 46 >= 46
+    Last message repeated 2 times
+onboarding ; nothing of the browser shows first ; pass ; 0 ; 40 frames: ['splash', 'fade', 'welcome']
+onboarding ; comes up for someone who updates ; pass ; 0 ; =ActivityRecord{7a938a u0 com.monkopedia.ralkalest/.OnboardingActivity t10} 6631
+onboarding ; open ; pass ; 731 ; Page: Test page | URL: http://localhost:8000/
+onboarding ; click ; pass ; 454 ; Clicked. | Page: Test page | URL: http://localhost:8000/
+onboarding ; read ; pass ; 1428 ; Page: Test page | URL: http://localhost:8000/ |  | RootWebArea "Test page" focused |   heading "Ralkalest test page" level=1 |   button "Pressed 1 trusted=false
+onboarding ; open ; pass ; 107 ; Page: Pink page | URL: http://localhost:8000/pink.html
+onboarding ; screenshot ; pass ; 4220 ; image/jpeg 6768 bytes
+onboarding ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+onboarding ; the AI's tools leave it in front ; pass ; 0 ; =ActivityRecord{7a938a u0 com.monkopedia.ralkalest/.OnboardingActivity t10} 6631
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 6 >= 6
+    Last message repeated 1 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 7 >= 7
+    Last message repeated 3 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 9 >= 9
+    Last message repeated 1 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 10 >= 10
+    Last message repeated 5 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 13 >= 13
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 14 >= 14
+    Last message repeated 2 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 17 >= 17
+    Last message repeated 2 times
+[rawvideo @ 0x560b8046eac0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 18 >= 18
+    Last message repeated 4 times
+onboarding ; nor in the dark, on a new phone ; pass ; 0 ; 36 frames: ['splash', 'fade', 'welcome']
+onboarding ; back leaves from there ; pass ; 0 ; =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 7582 
+onboarding ; starts with a welcome ; pass ; 0 ; 
+onboarding ; another start keeps it in front ; pass ; 0 ; =ActivityRecord{9d7b3d u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 7582
+onboarding ; open ; pass ; 363 ; Page: Pink page | URL: http://localhost:8000/pink.html
+onboarding ; screenshot ; pass ; 234 ; image/jpeg 6768 bytes
+onboarding ; the picture shows pink.html ; pass ; 0 ; 1.000 of it has the page's colour
+onboarding ; open ; pass ; 38 ; Page: Test page | URL: http://localhost:8000/
+onboarding ; a link opens meanwhile ; pass ; 0 ; =ActivityRecord{2fb8753 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t11} 7582
+onboarding ; and it comes back at the next start ; pass ; 0 ; 
+tap Get started (360, 1462)
+onboarding ; asks what it's for ; pass ; 0 ; 
+onboarding ; nothing is chosen in advance ; pass ; 0 ; <node index="3" text="" resource-id="" class="android.widget
+tap Continue (360, 1462)
+onboarding ; an answer is needed ; pass ; 0 ; 
+tap All my browsing (328, 882)
+onboarding ; an answer can be chosen ; pass ; 0 ; 
+onboarding ; works sideways ; pass ; 0 ; <node index="4" text="" resource-id="" class="android.widget.RadioButton" package="com.monkopedia.ralkalest" content-desc="" checkable="true" checked="true" cli
+onboarding ; and when turned back ; pass ; 0 ; 
+onboarding ; back goes to the last question, with its answer ; pass ; 0 ; 
+tap Continue (360, 1462)
+tap Just show it in Ralkalest (328, 974)
+onboarding ; turning dark keeps the place ; pass ; 0 ; 
+onboarding ; so does being stopped halfway ; pass ; 0 ; =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468
+onboarding ; the browser asks nothing meanwhile ; pass ; 0 ; =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468
+tap Send a notification (328, 785)
+tap Continue (360, 1462)
+onboarding ; Android asks about notifications ; pass ; 0 ; =ActivityRecord{7ff62a6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t15} 9468
+onboarding ; and is refused ; pass ; 0 ; 
+onboarding ; says that they're off ; pass ; 0 ; 
+tap Open Android settings (360, 1467)
+onboarding ; opens Android's settings ; pass ; 0 ; =ActivityRecord{5082464 u0 com.android.settings/.Settings$AppNotificationSettingsActivity t15} 9468
+onboarding ; goes on once they're on ; pass ; 0 ; =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468
+onboarding ; misses Rouse Context ; pass ; 0 ; 
+e in 74 ms
+All files should be loaded. Notifying the device.
+onboarding ; finds it when it's there ; pass ; 0 ; 
+tap Open Rouse Context (360, 1368)
+onboarding ; opens it ; pass ; 0 ; =ActivityRecord{45bb4cf u0 com.rousecontext/android.app.Activity t16} 9468
+onboarding ; then says how to try it ; pass ; 0 ; 
+tap Do this later (360, 1467)
+onboarding ; ends with the answers ; pass ; 0 ; 
+tap Used for (333, 342)
+tap Just AI control (328, 693)
+tap Continue (360, 1462)
+onboarding ; an answer can be changed ; pass ; 0 ; 
+tap Used for (333, 342)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Make this my default browser (360, 1467)
+onboarding ; Android asks about the default browser ; pass ; 0 ; =ActivityRecord{b5f6165 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.role.ui.RequestRoleActivity t15} 9468
+onboarding ; and then it's over ; pass ; 0 ; =ActivityRecord{ce55a77 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t15} 9468
+onboarding ; for good ; pass ; 0 ; =ActivityRecord{cb50e35 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t17} 11332
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Just show it in Ralkalest (328, 974)
+tap Continue (360, 1462)
+tap Do this later (360, 1467)
+tap Start browsing (360, 1368)
+onboarding ; no dot before ; pass ; 0 ; [552, 42, 636, 140] 0
+onboarding ; your_turn ; pass ; 20014 ; Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your
+onboarding ; no notification ; pass ; 0 ; False
+onboarding ; a dot on the tabs button ; pass ; 0 ; 148
+onboarding ; in the dark too ; pass ; 0 ; 148
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 6 >= 6
+    Last message repeated 3 times
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 7 >= 7
+    Last message repeated 2 times
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 8 >= 8
+    Last message repeated 7 times
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 9 >= 9
+    Last message repeated 3 times
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 10 >= 10
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 11 >= 11
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12 >= 12
+[rawvideo @ 0x561b0e477940] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 13 >= 13
+onboarding ; there from the first frame ; pass ; 0 ; 24 frames, dot in those of the browser: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
+tap OK (360, 853)
+tap Hand back (591, 1475)
+onboarding ; gone after handing back ; pass ; 0 ; 0 They handed it back. Read the page again, since it may have changed.
+onboarding ; no crash ; pass ; 0 ; 
+onboarding ; the browser after two crashes: create ; pass ; 0 ; (2, [(False, '0.03 of it is our ground, =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}'), (False, '0.03 of it is ou
+onboarding ; open ; pass ; 478 ; Page: Test page | URL: http://localhost:8000/
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+onboarding ; the browser after two crashes: later ; pass ; 0 ; (2, [(False, '0.03 of it is our ground, =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}'), (True, '0.01 of it is our
+onboarding ; open ; pass ; 584 ; Page: Test page | URL: http://localhost:8000/
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Get started None
+tap All my browsing (328, 882)
+onboarding ; the browser after two crashes: button ; pass ; 0 ; (2, [(False, '0.61 of it is our ground, =ActivityRecord{42d1d8f u0 com.monkopedia.ralkalest/.OnboardingActivity t24} 15315'), (True, '0.01 of it is our ground, 
+onboarding ; open ; pass ; 517 ; Page: Test page | URL: http://localhost:8000/
+onboarding ; the browser when Android drops it ; pass ; 0 ; (0, [(True, '0.01 of it is our ground, =ActivityRecord{1e66cc3 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t25} 16238'), (True, '0.00 of it 
+onboarding ; comes back after a stop in the first second ; pass ; 0 ; =ActivityRecord{2c47de u0 com.monkopedia.ralkalest/.OnboardingActivity t27} 16694
+tap Get started (360, 1462)
+onboarding ; and after one on a later screen ; pass ; 0 ; =ActivityRecord{adf31af u0 com.monkopedia.ralkalest/.OnboardingActivity t29} 17190
+onboarding ; but not after two ; pass ; 0 ; 0.01 of it is our ground, =ActivityRecord{1738889 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t30} 17395
+e in 59 ms
+All files should be loaded. Notifying the device.
+tap Get started (360, 1462)
+tap Just AI control (328, 693)
+tap Continue (360, 1462)
+tap Just show it in Ralkalest (328, 974)
+tap Continue (360, 1462)
+tap Get Rouse Context (360, 1368)
+onboarding ; gets Rouse Context from F-Droid ; pass ; 0 ; =ActivityRecord{4d78252 u0 org.fdroid.fdroid/android.app.Activity t31} 17674
+onboarding ; and comes back to the same place ; pass ; 0 ; =ActivityRecord{dda4b79 u0 com.monkopedia.ralkalest/.OnboardingActivity t31} 17674
+e in 54 ms
+All files should be loaded. Notifying the device.  in 163 ms
+All files should be loaded. Notifying the device.
+tap Open Rouse Context (360, 1368)
+onboarding ; the same if it's there and won't open ; pass ; 0 ; =ActivityRecord{731bfb0 u0 org.fdroid.fdroid/android.app.Activity t31} 17674
+onboarding ; and doesn't say that it's done ; pass ; 0 ; =ActivityRecord{5c3b9d0 u0 com.monkopedia.ralkalest/.OnboardingActivity t31} 17674
+tap Get Rouse Context (360, 1368)
+onboarding ; or from GitHub ; pass ; 0 ; =ActivityRecord{68f5365 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t32} 17674
+onboarding, after the faults ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| onboarding | the screen is on | pass | 0 | mWakefulness=Awake     topResumedActivity=ActivityRecord{4c0d4f9 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 5413 |
+| onboarding | a link doesn't wait for it | pass | 0 | =ActivityRecord{392c124 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t9} 6052 |
+| onboarding | nothing of the browser shows first | pass | 0 | 40 frames: ['splash', 'fade', 'welcome'] |
+| onboarding | comes up for someone who updates | pass | 0 | =ActivityRecord{7a938a u0 com.monkopedia.ralkalest/.OnboardingActivity t10} 6631 |
+| onboarding | open | pass | 731 | Page: Test page / URL: http://localhost:8000/ |
+| onboarding | click | pass | 454 | Clicked. / Page: Test page / URL: http://localhost:8000/ |
+| onboarding | read | pass | 1428 | Page: Test page / URL: http://localhost:8000/ /  / RootWebArea "Test page" focused /   heading "Ralkalest test page" level=1 /   button "Pressed 1 trusted=false |
+| onboarding | open | pass | 107 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| onboarding | screenshot | pass | 4220 | image/jpeg 6768 bytes |
+| onboarding | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| onboarding | the AI's tools leave it in front | pass | 0 | =ActivityRecord{7a938a u0 com.monkopedia.ralkalest/.OnboardingActivity t10} 6631 |
+| onboarding | nor in the dark, on a new phone | pass | 0 | 36 frames: ['splash', 'fade', 'welcome'] |
+| onboarding | back leaves from there | pass | 0 | =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} 7582  |
+| onboarding | starts with a welcome | pass | 0 |  |
+| onboarding | another start keeps it in front | pass | 0 | =ActivityRecord{9d7b3d u0 com.monkopedia.ralkalest/.OnboardingActivity t11} 7582 |
+| onboarding | open | pass | 363 | Page: Pink page / URL: http://localhost:8000/pink.html |
+| onboarding | screenshot | pass | 234 | image/jpeg 6768 bytes |
+| onboarding | the picture shows pink.html | pass | 0 | 1.000 of it has the page's colour |
+| onboarding | open | pass | 38 | Page: Test page / URL: http://localhost:8000/ |
+| onboarding | a link opens meanwhile | pass | 0 | =ActivityRecord{2fb8753 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t11} 7582 |
+| onboarding | and it comes back at the next start | pass | 0 |  |
+| onboarding | asks what it's for | pass | 0 |  |
+| onboarding | nothing is chosen in advance | pass | 0 | <node index="3" text="" resource-id="" class="android.widget |
+| onboarding | an answer is needed | pass | 0 |  |
+| onboarding | an answer can be chosen | pass | 0 |  |
+| onboarding | works sideways | pass | 0 | <node index="4" text="" resource-id="" class="android.widget.RadioButton" package="com.monkopedia.ralkalest" content-desc="" checkable="true" checked="true" cli |
+| onboarding | and when turned back | pass | 0 |  |
+| onboarding | back goes to the last question, with its answer | pass | 0 |  |
+| onboarding | turning dark keeps the place | pass | 0 |  |
+| onboarding | so does being stopped halfway | pass | 0 | =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468 |
+| onboarding | the browser asks nothing meanwhile | pass | 0 | =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468 |
+| onboarding | Android asks about notifications | pass | 0 | =ActivityRecord{7ff62a6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t15} 9468 |
+| onboarding | and is refused | pass | 0 |  |
+| onboarding | says that they're off | pass | 0 |  |
+| onboarding | opens Android's settings | pass | 0 | =ActivityRecord{5082464 u0 com.android.settings/.Settings$AppNotificationSettingsActivity t15} 9468 |
+| onboarding | goes on once they're on | pass | 0 | =ActivityRecord{24298c8 u0 com.monkopedia.ralkalest/.OnboardingActivity t15} 9468 |
+| onboarding | misses Rouse Context | pass | 0 |  |
+| onboarding | finds it when it's there | pass | 0 |  |
+| onboarding | opens it | pass | 0 | =ActivityRecord{45bb4cf u0 com.rousecontext/android.app.Activity t16} 9468 |
+| onboarding | then says how to try it | pass | 0 |  |
+| onboarding | ends with the answers | pass | 0 |  |
+| onboarding | an answer can be changed | pass | 0 |  |
+| onboarding | Android asks about the default browser | pass | 0 | =ActivityRecord{b5f6165 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.role.ui.RequestRoleActivity t15} 9468 |
+| onboarding | and then it's over | pass | 0 | =ActivityRecord{ce55a77 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t15} 9468 |
+| onboarding | for good | pass | 0 | =ActivityRecord{cb50e35 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t17} 11332 |
+| onboarding | no dot before | pass | 0 | [552, 42, 636, 140] 0 |
+| onboarding | your_turn | pass | 20014 | Still their turn. Call your_turn again without a message to keep waiting. They chose not to get a notification. They see it only in Ralkalest, so tell them your |
+| onboarding | no notification | pass | 0 | False |
+| onboarding | a dot on the tabs button | pass | 0 | 148 |
+| onboarding | in the dark too | pass | 0 | 148 |
+| onboarding | there from the first frame | pass | 0 | 24 frames, dot in those of the browser: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9] |
+| onboarding | gone after handing back | pass | 0 | 0 They handed it back. Read the page again, since it may have changed. |
+| onboarding | no crash | pass | 0 |  |
+| onboarding | the browser after two crashes: create | pass | 0 | (2, [(False, '0.03 of it is our ground, =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}'), (False, '0.03 of it is ou |
+| onboarding | open | pass | 478 | Page: Test page / URL: http://localhost:8000/ |
+| onboarding | the browser after two crashes: later | pass | 0 | (2, [(False, '0.03 of it is our ground, =ActivityRecord{8f72272 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}'), (True, '0.01 of it is our |
+| onboarding | open | pass | 584 | Page: Test page / URL: http://localhost:8000/ |
+| onboarding | the browser after two crashes: button | pass | 0 | (2, [(False, '0.61 of it is our ground, =ActivityRecord{42d1d8f u0 com.monkopedia.ralkalest/.OnboardingActivity t24} 15315'), (True, '0.01 of it is our ground,  |
+| onboarding | open | pass | 517 | Page: Test page / URL: http://localhost:8000/ |
+| onboarding | the browser when Android drops it | pass | 0 | (0, [(True, '0.01 of it is our ground, =ActivityRecord{1e66cc3 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t25} 16238'), (True, '0.00 of it  |
+| onboarding | comes back after a stop in the first second | pass | 0 | =ActivityRecord{2c47de u0 com.monkopedia.ralkalest/.OnboardingActivity t27} 16694 |
+| onboarding | and after one on a later screen | pass | 0 | =ActivityRecord{adf31af u0 com.monkopedia.ralkalest/.OnboardingActivity t29} 17190 |
+| onboarding | but not after two | pass | 0 | 0.01 of it is our ground, =ActivityRecord{1738889 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t30} 17395 |
+| onboarding | gets Rouse Context from F-Droid | pass | 0 | =ActivityRecord{4d78252 u0 org.fdroid.fdroid/android.app.Activity t31} 17674 |
+| onboarding | and comes back to the same place | pass | 0 | =ActivityRecord{dda4b79 u0 com.monkopedia.ralkalest/.OnboardingActivity t31} 17674 |
+| onboarding | the same if it's there and won't open | pass | 0 | =ActivityRecord{731bfb0 u0 org.fdroid.fdroid/android.app.Activity t31} 17674 |
+| onboarding | and doesn't say that it's done | pass | 0 | =ActivityRecord{5c3b9d0 u0 com.monkopedia.ralkalest/.OnboardingActivity t31} 17674 |
+| onboarding | or from GitHub | pass | 0 | =ActivityRecord{68f5365 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t32} 17674 |
+| onboarding, after the faults | no crash | pass | 0 |  |
+
+69 of 69 passed
+installed size, KB:
+197594	/data/app/~~XqxKG6IUA-wUYYud7o86RA==/com.monkopedia.ralkalest-rgOtbbe0kSxBooKqy8pa5g==
+197592	/data/app/~~XqxKG6IUA-wUYYud7o86RA==/com.monkopedia.ralkalest-rgOtbbe0kSxBooKqy8pa5g==/base.apk
+app data, KB:
+68	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+72	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+112	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+236	/data/user/0/com.monkopedia.ralkalest/cache
+404	/data/user/0/com.monkopedia.ralkalest/app_textures
+23688	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+170700	/data/user/0/com.monkopedia.ralkalest/app_chrome
+171672	/data/user/0/com.monkopedia.ralkalest
