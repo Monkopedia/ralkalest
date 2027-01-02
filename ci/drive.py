@@ -655,7 +655,7 @@ if "toolbar" in only:
         sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); return " ".join(re.findall(r' text="([^"]+)"', x)), "bottom_bar_menu_image_button" in x
     def start(): front(); time.sleep(10)
     def stop(): sh("input keyevent HOME"); time.sleep(3); sh("am force-stop " + P)
-    def link(app=""): sh(f"am start -W -a android.intent.action.VIEW -d '{SITE}done.html?name=person' {app} {P}"); time.sleep(8)
+    def link(): view("done.html?name=person"); time.sleep(3)
     def new():
         """Up to the end of the first start. That one never has any pop-ups of Chromium's."""
         wipe(); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); call("settled"); sh("am force-stop " + P); start(); texts, bar = seen()
@@ -663,9 +663,8 @@ if "toolbar" in only:
     def quiet(what, on=True):
         texts, bar = seen(); shot("toolbar-" + re.sub(r"\W+", "-", what)); return note(state, what, bar == on and not re.search("(?i)new look|bottom toolbar|Switch back|Got it", texts), f"toolbar: {bar}, {texts}")
     new(); start(); quiet("no pop-up at the second start"); link(); quiet("nor over a link"); note(state, "the link is open", tabs_at("done.html?name=person")); stop(); start(); quiet("nor at the third start")
-    # The browser's process first runs for a page inside another app, and goes on for the browser's own window.
-    new(); link("--esn android.support.customtabs.extra.SESSION"); note(state, "setup: a page inside another app", "CustomTab" in state_line(), state_line()); first = sh("pidof " + P)
-    sh("input keyevent HOME"); time.sleep(2); start(); note(state, "setup: still the same process", first and first == sh("pidof " + P), first); quiet("nor after a page inside another app")
+    # The AI's tools start the browser's process first, and the person opens it later.
+    new(); call("open", url=SITE); first = sh("pidof " + P); time.sleep(6); start(); note(state, "setup: still the process the AI's tools started", first and first == sh("pidof " + P), first); quiet("nor after the AI was there first")
     def switch():
         """Turns the toolbar on or off, as the person does in settings, and goes back to the page."""
         tap("Customize and control"); time.sleep(2)
