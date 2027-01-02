@@ -18,6 +18,11 @@ also lets workflows approve them, so that stays off. Starting the tests needs a 
 If the version fixes a real security problem, it ships after that without waiting for Jason. Otherwise it waits for them like
 any other new Chromium base. Nothing merges or ships by itself.
 
+**How it reaches the phone.** Through [Obtainium](https://github.com/ImranR98/Obtainium), an app on the phone that watches this
+repository's releases. Jason decided that on December 31, 2026, in
+[#4](https://github.com/Monkopedia/ralkalest/issues/4#issuecomment-8253317083). Ralkalest itself says nothing about new builds.
+All our builds are prereleases, which Obtainium skips unless "Include prereleases" is on for this app.
+
 **F-Droid is behind.** When there has been a newer Stable version than F-Droid's for more than 7 days, the workflow opens an
 issue, and closes it once F-Droid has caught up. After 14 days the issue says not to use the browser for signed-in sites.
 That's a rule for using it: the app itself doesn't check.
