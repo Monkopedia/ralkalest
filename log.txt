@@ -1,0 +1,146 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 59ad4e0ec168bf27f9582eee5af29429356bed4cbf71c4cc506d2b2246068502
+V3.0 Signer: certificate SHA-1 digest: f5eb788e5764774809d6c098dfffe452bafbdedc
+V3.0 Signer: certificate MD5 digest: 588b0fd592a552155facb30a9cd48286
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:28 /home/runner/x64/test.apk
+76e7de856dd9f0077233dd5959923580a0ff12a6006059b629e97725552850aa  /home/runner/x64/test.apk
+-rw-r--r-- 1 runner runner 12763 Jan  2 15:28 /home/runner/work/_temp/in/browser.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 1466 ms
+Android was done with the install after about 1 s
+installed size, KB:
+197594	/data/app/~~QcD6PrtQnqUjpbDUkK_dWw==/com.monkopedia.ralkalest-rBT2by71Lpk4x2IywC4eYg==
+197592	/data/app/~~QcD6PrtQnqUjpbDUkK_dWw==/com.monkopedia.ralkalest-rBT2by71Lpk4x2IywC4eYg==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6840
+socket after about 6 s
+states: answers
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== answers: mWakefulness=Awake     topResumedActivity=ActivityRecord{742d903 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t11} 5913
+ in 647 ms
+All files should be loaded. Notifying the device.
+its browser: priority=0 preferredOrder=0 match=0x208000 specificIndex=-1 isDefault=true
+org.example.browser/android.app.Activity
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Just show it in Ralkalest (328, 974)
+tap Continue (360, 1462)
+tap Do this later (360, 1467)
+tap Start browsing (360, 1368)
+answers ; setup: answered, Just show it in Ralkalest ; pass ; 0 ; =ActivityRecord{a03db80 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t12} 6731
+answers ; the browser asks neither for notifications nor to be the default one ; pass ; 0 ; [None, None, None, None, None, None, None]
+tap Get started (360, 1462)
+tap All my browsing (328, 882)
+tap Continue (360, 1462)
+tap Send a notification (328, 785)
+tap Continue (360, 1462)
+tap Do this later (360, 1467)
+tap Start browsing (360, 1368)
+answers ; setup: answered, Send a notification ; pass ; 0 ; =ActivityRecord{4b06368 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t19} 9101
+answers ; your_turn ; pass ; 20018 ; Still their turn. Call your_turn again without a message to keep waiting.
+answers ; a notification ; pass ; 0 ; 
+answers ; and a dot ; pass ; 0 ; 0 140
+tap Give back to (228, 601)
+answers ; which goes with the turn ; pass ; 0 ; 0
+tap Show notifications (297, 701)
+answers ; your_turn ; pass ; 20007 ; Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They
+answers ; the dot alone, with this kind off ; pass ; 0 ; 140
+tap OK (360, 853)
+tap Hand back (591, 1475)
+answers ; and it can be handed back ; pass ; 0 ; Page: Done page | URL: http://localhost:8000/done.html?name=off-this |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was off-this |   N
+the browser asks: None
+answers ; your_turn ; pass ; 20029 ; Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They
+answers ; the dot alone, with all of them off ; pass ; 0 ; 140
+tap OK (360, 853)
+tap Hand back (591, 1475)
+answers ; and it can be handed back ; pass ; 0 ; Page: Done page | URL: http://localhost:8000/done.html?name=off-all |  | RootWebArea "Done page" focused |   heading "Done" level=1 |   Name was off-all |   Not
+answers ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| answers | setup: answered, Just show it in Ralkalest | pass | 0 | =ActivityRecord{a03db80 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t12} 6731 |
+| answers | the browser asks neither for notifications nor to be the default one | pass | 0 | [None, None, None, None, None, None, None] |
+| answers | setup: answered, Send a notification | pass | 0 | =ActivityRecord{4b06368 u0 com.monkopedia.ralkalest/com.google.android.apps.chrome.Main t19} 9101 |
+| answers | your_turn | pass | 20018 | Still their turn. Call your_turn again without a message to keep waiting. |
+| answers | a notification | pass | 0 |  |
+| answers | and a dot | pass | 0 | 0 140 |
+| answers | which goes with the turn | pass | 0 | 0 |
+| answers | your_turn | pass | 20007 | Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They |
+| answers | the dot alone, with this kind off | pass | 0 | 140 |
+| answers | and it can be handed back | pass | 0 | Page: Done page / URL: http://localhost:8000/done.html?name=off-this /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was off-this /   N |
+| answers | your_turn | pass | 20029 | Still their turn. Call your_turn again without a message to keep waiting. They didn't get a notification, since those are off for Ralkalest on their phone. They |
+| answers | the dot alone, with all of them off | pass | 0 | 140 |
+| answers | and it can be handed back | pass | 0 | Page: Done page / URL: http://localhost:8000/done.html?name=off-all /  / RootWebArea "Done page" focused /   heading "Done" level=1 /   Name was off-all /   Not |
+| answers | no crash | pass | 0 |  |
+
+14 of 14 passed
+installed size, KB:
+197594	/data/app/~~QcD6PrtQnqUjpbDUkK_dWw==/com.monkopedia.ralkalest-rBT2by71Lpk4x2IywC4eYg==
+197592	/data/app/~~QcD6PrtQnqUjpbDUkK_dWw==/com.monkopedia.ralkalest-rBT2by71Lpk4x2IywC4eYg==/base.apk
+app data, KB:
+72	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+112	/data/user/0/com.monkopedia.ralkalest/shared_prefs
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+200	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+268	/data/user/0/com.monkopedia.ralkalest/cache
+2360	/data/user/0/com.monkopedia.ralkalest/app_textures
+23872	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59316	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171016	/data/user/0/com.monkopedia.ralkalest/app_chrome
+174016	/data/user/0/com.monkopedia.ralkalest
