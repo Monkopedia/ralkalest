@@ -1,0 +1,593 @@
+/home/runner/x64/ChromePublic.apk: OK
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.cromite.cromite -> com.monkopedia.ralkalest, 67 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 22085632 bytes at 14483456, 251857328 -> 229771696 bytes
+resources: dropped 160 foreign blocks, put our name in 124 texts, 28146968 -> 1850964 bytes
+resource package: org.cromite.cromite
+resource packages renamed: 1
+logos: replaced 13 drawings, 21 pictures and 2 animations
+page texts: dropped 316 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 16613c9aadb6612758ebf2869159b3288fda24f5e1b76a1951054f2aa852f992
+V3.0 Signer: certificate SHA-1 digest: e1ee4818f25ced34c476c3d7bd018598410af515
+V3.0 Signer: certificate MD5 digest: 402cb3d3949bbe163098f522503b4ae0
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='801003708' versionName='153.0.8010.37' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'36'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 284883864 Jan  2 15:27 /home/runner/x64/test.apk
+bd01d13dc0a4482431a81fffa41641b79c7e34ea849bb65569339d2c5ce14a85  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 5843 ms
+Android was done with the install after about 1 s
+installed size, KB:
+197594	/data/app/~~5nkhjJP_mqvTp3onkoNEmg==/com.monkopedia.ralkalest-ZvknjTrRPa6-dAWq9M0jCw==
+197592	/data/app/~~5nkhjJP_mqvTp3onkoNEmg==/com.monkopedia.ralkalest-ZvknjTrRPa6-dAWq9M0jCw==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 8235
+socket after about 6 s
+   0.1 == person
+   3.6    page person: load focus=true vis=visible active=BODY vh=854
+   3.6    page person: viewport focus=true vis=visible active=BODY vh=798
+   7.3    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+  10.3   >> person | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{e09021d VFE...... .F...... 0,0-720,1516 aid=0} mServedInputConnection=null mServedInputConnectionHandler=null
+  11.6    page person: field pointerdown focus=true vis=visible active=BODY vh=798
+  11.7    page person: field focus focus=true vis=visible active=email vh=798
+  11.8    page person: field click focus=true vis=visible active=email vh=798
+  15.3   >> person | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{e09021d VFE...... .F...... 0,0-720,1516 aid=0} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@417bea finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e09021d VFE...... .F.....
+01-02 15:27:58.172  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6b814f67: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:27:58.173  4427  4427 D InputMethodManager: showSoftInput() view=xz2{e09021d VFE...... .F...... 0,0-720,1516 aid=0} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:28:01.255  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6b814f67: onShown
+  15.9    page person: field blur focus=false vis=visible active=email vh=798
+  16.0    page person: window blur focus=false vis=visible active=email vh=798
+  16.9 == person-auto
+  20.5    page person-auto: viewport focus=true vis=visible active=email vh=874
+  20.5    page person-auto: load focus=true vis=visible active=email vh=874
+  20.5    page person-auto: viewport focus=true vis=visible active=email vh=818
+  24.8    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+  27.8   >> person-auto | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{c96c1b3 VFE...... .F...... 0,0-720,1516 aid=2} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@ea73370 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{c96c1b3 VFE...... .F...
+  28.7    page person-auto: field pointerdown focus=true vis=visible active=email vh=818
+  28.8    page person-auto: field click focus=true vis=visible active=email vh=818
+  32.0   >> person-auto | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{c96c1b3 VFE...... .F...... 0,0-720,1516 aid=2} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@ea73370 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{c96c1b3 VFE...... .F....
+01-02 15:28:15.135  4427  4427 I ImeTracker: com.monkopedia.ralkalest:8425dff0: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:28:15.135  4427  4427 D InputMethodManager: showSoftInput() view=xz2{c96c1b3 VFE...... .F...... 0,0-720,1516 aid=2} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:28:15.976  4427  4427 I ImeTracker: com.monkopedia.ralkalest:8425dff0: onShown
+  32.8    page person-auto: field blur focus=false vis=visible active=email vh=818
+  32.8    page person-auto: window blur focus=false vis=visible active=email vh=818
+  33.6 == bg-open
+  40.5    page bg-open: load focus=true vis=visible active=BODY vh=812
+  40.5    page bg-open: viewport focus=true vis=visible active=BODY vh=812
+  41.4    open {'url': 'http://localhost:8001/signin.html?n=bg-open'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-open, ms=876, isError=false}]
+  41.6    page bg-open: window blur focus=false vis=visible active=BODY vh=812
+  44.4    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+  46.7    page bg-open: window focus focus=true vis=visible active=BODY vh=812
+  50.5    dialog: True
+  52.4    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+  55.3   >> bg-open | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{b8bd255 VFE...... .F...... 0,0-720,1516 aid=3} mServedInputConnection=null mServedInputConnectionHandler=null
+  55.9    page bg-open: field pointerdown focus=true vis=visible active=BODY vh=812
+  56.0    page bg-open: field focus focus=true vis=visible active=email vh=812
+  56.0    page bg-open: field click focus=true vis=visible active=email vh=812
+  59.0   >> bg-open | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{b8bd255 VFE...... .F...... 0,0-720,1516 aid=3} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@542d378 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{b8bd255 VFE...... .F....
+01-02 15:28:42.315  4427  4427 I ImeTracker: com.monkopedia.ralkalest:5de4926b: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:28:42.315  4427  4427 D InputMethodManager: showSoftInput() view=xz2{b8bd255 VFE...... .F...... 0,0-720,1516 aid=3} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:28:43.910  4427  4427 I ImeTracker: com.monkopedia.ralkalest:5de4926b: onShown
+  62.5    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20033, isError=false}]
+  64.7    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=3, isError=false}]
+  65.6    page bg-open: field blur focus=false vis=visible active=email vh=812
+  65.6    page bg-open: window blur focus=false vis=visible active=email vh=812
+  65.8 == bg-auto
+  73.2    page bg-auto: load focus=true vis=visible active=email vh=806
+  73.3    page bg-auto: viewport focus=true vis=visible active=email vh=806
+  74.1    open {'url': 'http://localhost:8001/signin.html?n=bg-auto&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-auto&auto=1, ms=1705, isError=false}]
+  74.6    page bg-auto: window blur focus=false vis=visible active=email vh=806
+  74.6    page bg-auto: field blur focus=false vis=visible active=email vh=806
+  77.2    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+  79.1    page bg-auto: field focus focus=true vis=visible active=email vh=806
+  79.1    page bg-auto: window focus focus=true vis=visible active=email vh=806
+  83.3    dialog: True
+  85.0    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+  87.7   >> bg-auto | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{79afa47 VFE...... .F...... 0,0-720,1516 aid=4} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@95137cf finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{79afa47 VFE...... .F...
+  88.1    page bg-auto: field pointerdown focus=true vis=visible active=email vh=806
+  88.1    page bg-auto: field click focus=true vis=visible active=email vh=806
+  90.7   >> bg-auto | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{79afa47 VFE...... .F...... 0,0-720,1516 aid=4} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@95137cf finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{79afa47 VFE...... .F....
+01-02 15:29:14.450  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bc98878f: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:29:14.451  4427  4427 D InputMethodManager: showSoftInput() view=xz2{79afa47 VFE...... .F...... 0,0-720,1516 aid=4} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:29:15.181  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bc98878f: onShown
+  95.5    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20049, isError=false}]
+  97.5    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+  97.6    page bg-auto: field blur focus=false vis=visible active=email vh=806
+  97.6    page bg-auto: window blur focus=false vis=visible active=email vh=806
+  98.6 == bg-click
+ 104.9    page bg-click: load focus=true vis=visible active=BODY vh=812
+ 105.0    page bg-click: viewport focus=true vis=visible active=BODY vh=812
+ 105.8    open {'url': 'http://localhost:8001/signin.html?n=bg-click'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-click, ms=1324, isError=false}]
+ 108.6    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-click RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "Email" [
+ 108.7    page bg-click: field focus focus=true vis=visible active=email vh=812
+ 108.7    page bg-click: field click focus=true vis=visible active=email vh=812
+ 110.0    click {'ref': 1} -> Result: Bundle[{result=Clicked. Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-click, ms=423, isError=false}]
+ 110.1    page bg-click: window blur focus=false vis=visible active=email vh=812
+ 110.1    page bg-click: field blur focus=false vis=visible active=email vh=812
+ 113.1    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 114.5    page bg-click: window focus focus=true vis=visible active=email vh=812
+ 114.5    page bg-click: field focus focus=true vis=visible active=email vh=812
+ 119.1    dialog: True
+ 120.8    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 123.5   >> bg-click | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{59a7562 VFE...... .F...... 0,0-720,1516 aid=5} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@88104c4 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{59a7562 VFE...... .F...
+ 123.8    page bg-click: field pointerdown focus=true vis=visible active=email vh=812
+ 123.8    page bg-click: field click focus=true vis=visible active=email vh=812
+ 126.5   >> bg-click | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{59a7562 VFE...... .F...... 0,0-720,1516 aid=5} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@88104c4 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{59a7562 VFE...... .F....
+01-02 15:29:50.192  4427  4427 I ImeTracker: com.monkopedia.ralkalest:9046a3ee: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:29:50.192  4427  4427 D InputMethodManager: showSoftInput() view=xz2{59a7562 VFE...... .F...... 0,0-720,1516 aid=5} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:29:50.696  4427  4427 I ImeTracker: com.monkopedia.ralkalest:9046a3ee: onShown
+ 131.0    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20016, isError=false}]
+ 132.9    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 133.0    page bg-click: field blur focus=false vis=visible active=email vh=812
+ 133.0    page bg-click: window blur focus=false vis=visible active=email vh=812
+ 134.0 == bg-type
+ 134.4    page bg-click: visibility focus=false vis=hidden active=email vh=812
+ 140.2    page bg-type: load focus=true vis=visible active=BODY vh=801
+ 140.3    page bg-type: viewport focus=true vis=visible active=BODY vh=801
+ 141.1    open {'url': 'http://localhost:8001/signin.html?n=bg-type'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-type, ms=1339, isError=false}]
+ 143.9    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-type RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "Email" [r
+ 144.0    page bg-type: field focus focus=true vis=visible active=email vh=801
+ 144.0    page bg-type: field input focus=true vis=visible active=email vh=801
+ 144.9    type {'ref': 1, 'text': 'a@b.c'} -> Result: Bundle[{result=Typed. The field now holds: a@b.c Page: Sign-in page URL: http://localhost:8001/signin.html?n=bg-type, ms=37, isError=false}]
+ 148.0    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 154.0    dialog: True
+ 155.7    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 158.3   >> bg-type | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{472f6b2 VFE...... .F...... 0,0-720,1516 aid=6} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@68b3ef finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{472f6b2 VFE...... .F....
+ 158.6    page bg-type: field pointerdown focus=true vis=visible active=email vh=801
+ 158.6    page bg-type: field click focus=true vis=visible active=email vh=801
+ 161.3   >> bg-type | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{472f6b2 VFE...... .F...... 0,0-720,1516 aid=6} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@68b3ef finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{472f6b2 VFE...... .F.....
+01-02 15:30:25.008  4427  4427 I ImeTracker: com.monkopedia.ralkalest:d90f9dc5: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:30:25.008  4427  4427 D InputMethodManager: showSoftInput() view=xz2{472f6b2 VFE...... .F...... 0,0-720,1516 aid=6} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:30:25.557  4427  4427 I ImeTracker: com.monkopedia.ralkalest:d90f9dc5: onShown
+ 165.9    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20009, isError=false}]
+ 167.8    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 168.0    page bg-type: field blur focus=false vis=visible active=email vh=801
+ 168.0    page bg-type: window blur focus=false vis=visible active=email vh=801
+ 168.9 == bg-crosssite
+ 176.0    open {'url': 'http://localhost:8001/done.html?name=blank'} -> Result: Bundle[{result=Page: Done page URL: http://localhost:8001/done.html?name=blank, ms=1341, isError=false}]
+ 177.0    read {} -> Result: Bundle[{result=Page: Done page URL: http://localhost:8001/done.html?name=blank RootWebArea "Done page" focused heading "Done" level=1 Name was blank Note textbox 
+ 177.3    page bg-crosssite: load focus=true vis=visible active=email vh=798
+ 177.3    page bg-crosssite: viewport focus=true vis=visible active=email vh=798
+ 178.1    open {'url': 'http://127.0.0.1:8001/signin.html?n=bg-crosssite&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://127.0.0.1:8001/signin.html?n=bg-crosssite&auto=1, ms=181, isError=false}]
+ 178.3    page bg-crosssite: field blur focus=false vis=visible active=email vh=798
+ 178.3    page bg-crosssite: window blur focus=false vis=visible active=email vh=798
+ 181.2    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 182.6    page bg-crosssite: window focus focus=true vis=visible active=email vh=798
+ 182.6    page bg-crosssite: field focus focus=true vis=visible active=email vh=798
+ 187.2    dialog: True
+ 189.0    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 191.6   >> bg-crosssite | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{e73dd05 VFE...... .F...... 0,0-720,1516 aid=7} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@d0cc7a9 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e73dd05 VFE...... .F...
+ 191.9    page bg-crosssite: field pointerdown focus=true vis=visible active=email vh=798
+ 191.9    page bg-crosssite: field click focus=true vis=visible active=email vh=798
+ 194.5   >> bg-crosssite | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{e73dd05 VFE...... .F...... 0,0-720,1516 aid=7} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@d0cc7a9 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e73dd05 VFE...... .F....
+01-02 15:30:58.264  4427  4427 I ImeTracker: com.monkopedia.ralkalest:4d4dc7fa: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:30:58.265  4427  4427 D InputMethodManager: showSoftInput() view=xz2{e73dd05 VFE...... .F...... 0,0-720,1516 aid=7} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:30:58.752  4427  4427 I ImeTracker: com.monkopedia.ralkalest:4d4dc7fa: onShown
+ 199.1    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20011, isError=false}]
+ 201.1    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 201.1    page bg-crosssite: field blur focus=false vis=visible active=email vh=798
+ 201.1    page bg-crosssite: window blur focus=false vis=visible active=email vh=798
+ 202.1 == fg-open
+ 206.7    page fg-open: load focus=true vis=visible active=email vh=809
+ 206.8    page fg-open: viewport focus=true vis=visible active=email vh=809
+ 207.6    open {'url': 'http://localhost:8001/signin.html?n=fg-open&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=fg-open&auto=1, ms=2018, isError=false}]
+ 210.7    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 210.8    page fg-open: field blur focus=false vis=visible active=email vh=809
+ 210.8    page fg-open: window blur focus=false vis=visible active=email vh=809
+ 210.9    page fg-open: window focus focus=true vis=visible active=email vh=809
+ 210.9    page fg-open: field focus focus=true vis=visible active=email vh=809
+ 216.7    dialog: True
+ 218.4    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 221.0   >> fg-open | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{e0e6f1 VFE...... .F...... 0,0-720,1516 aid=8} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@7ed8230 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e0e6f1 VFE...... .F.....
+ 221.3    page fg-open: field pointerdown focus=true vis=visible active=email vh=809
+ 221.3    page fg-open: field click focus=true vis=visible active=email vh=809
+ 223.9   >> fg-open | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{e0e6f1 VFE...... .F...... 0,0-720,1516 aid=8} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@7ed8230 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e0e6f1 VFE...... .F......
+01-02 15:31:27.672  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bcbb536: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:31:27.672  4427  4427 D InputMethodManager: showSoftInput() view=xz2{e0e6f1 VFE...... .F...... 0,0-720,1516 aid=8} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:31:28.082  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bcbb536: onShown
+ 228.6    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20007, isError=false}]
+ 230.6    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 230.7    page fg-open: window blur focus=false vis=visible active=email vh=809
+ 230.7    page fg-open: field blur focus=false vis=visible active=email vh=809
+ 231.6 == fg-click
+ 236.1    page fg-click: load focus=true vis=visible active=BODY vh=816
+ 236.1    page fg-click: viewport focus=true vis=visible active=BODY vh=816
+ 237.1    open {'url': 'http://localhost:8001/signin.html?n=fg-click'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=fg-click, ms=1978, isError=false}]
+ 238.0    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=fg-click RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "Email" [
+ 238.2    page fg-click: field pointerdown focus=true vis=visible active=BODY vh=816
+ 238.2    page fg-click: field focus focus=true vis=visible active=email vh=816
+ 238.2    page fg-click: field click focus=true vis=visible active=email vh=816
+ 239.6    click {'ref': 2} -> Result: Bundle[{result=Clicked. Page: Sign-in page URL: http://localhost:8001/signin.html?n=fg-click, ms=612, isError=false}]
+ 242.7    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 242.8    page fg-click: field blur focus=false vis=visible active=email vh=816
+ 242.8    page fg-click: window blur focus=false vis=visible active=email vh=816
+ 243.1    page fg-click: window focus focus=true vis=visible active=email vh=816
+ 243.1    page fg-click: field focus focus=true vis=visible active=email vh=816
+ 248.8    dialog: True
+ 250.5    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 253.1   >> fg-click | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{f5a90c8 VFE...... .F...... 0,0-720,1516 aid=9} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@605b5a9 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{f5a90c8 VFE...... .F...
+ 253.4    page fg-click: field pointerdown focus=true vis=visible active=email vh=816
+ 253.4    page fg-click: field click focus=true vis=visible active=email vh=816
+ 256.0   >> fg-click | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{f5a90c8 VFE...... .F...... 0,0-720,1516 aid=9} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@605b5a9 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{f5a90c8 VFE...... .F....
+01-02 15:31:59.727  4427  4427 I ImeTracker: com.monkopedia.ralkalest:76a71bfa: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:31:59.727  4427  4427 D InputMethodManager: showSoftInput() view=xz2{f5a90c8 VFE...... .F...... 0,0-720,1516 aid=9} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:32:00.277  4427  4427 I ImeTracker: com.monkopedia.ralkalest:76a71bfa: onShown
+ 260.6    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20009, isError=false}]
+ 262.6    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 262.7    page fg-click: window blur focus=false vis=visible active=email vh=816
+ 262.7    page fg-click: field blur focus=false vis=visible active=email vh=816
+ 263.7 == off-auto
+ 274.5    page off-auto: load focus=true vis=visible active=email vh=801
+ 274.5    page off-auto: viewport focus=true vis=visible active=email vh=801
+ 275.4    open {'url': 'http://localhost:8001/signin.html?n=off-auto&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=off-auto&auto=1, ms=1357, isError=false}]
+ 277.2    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=off-auto&auto=1 RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "E
+ 279.5    page off-auto: field blur focus=false vis=visible active=email vh=801
+ 279.5    page off-auto: window blur focus=false vis=visible active=email vh=801
+ 282.4    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 283.7    page off-auto: window focus focus=true vis=visible active=email vh=801
+ 283.7    page off-auto: field focus focus=true vis=visible active=email vh=801
+ 288.5    dialog: True
+ 290.2    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 292.9   >> off-auto | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{60715ba VFE...... .F...... 0,0-720,1516 aid=10} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@6e01ed7 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{60715ba VFE...... .F..
+ 293.1    page off-auto: field pointerdown focus=true vis=visible active=email vh=801
+ 293.1    page off-auto: field click focus=true vis=visible active=email vh=801
+ 295.7   >> off-auto | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{60715ba VFE...... .F...... 0,0-720,1516 aid=10} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@6e01ed7 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{60715ba VFE...... .F...
+01-02 15:32:39.495  4427  4427 I ImeTracker: com.monkopedia.ralkalest:be3a0f1: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:32:39.495  4427  4427 D InputMethodManager: showSoftInput() view=xz2{60715ba VFE...... .F...... 0,0-720,1516 aid=10} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:32:39.947  4427  4427 I ImeTracker: com.monkopedia.ralkalest:be3a0f1: onShown
+ 300.3    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20012, isError=false}]
+ 302.3    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 302.4    page off-auto: field blur focus=false vis=visible active=email vh=801
+ 302.4    page off-auto: window blur focus=false vis=visible active=email vh=801
+ 303.3 == gone-auto
+ 312.8    page gone-auto: load focus=true vis=visible active=email vh=799
+ 312.8    page gone-auto: viewport focus=true vis=visible active=email vh=799
+ 313.7    open {'url': 'http://localhost:8001/signin.html?n=gone-auto&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=gone-auto&auto=1, ms=1342, isError=false}]
+ 315.5    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=gone-auto&auto=1 RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "
+ 315.6    page gone-auto: field blur focus=false vis=visible active=email vh=799
+ 315.6    page gone-auto: window blur focus=false vis=visible active=email vh=799
+ 318.6    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 319.7    page gone-auto: field focus focus=true vis=visible active=email vh=799
+ 319.7    page gone-auto: window focus focus=true vis=visible active=email vh=799
+ 324.6    dialog: True
+ 326.3    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 329.0   >> gone-auto | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{1c737ed VFE...... .F...... 0,0-720,1516 aid=11} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@c3c7d31 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{1c737ed VFE...... .F..
+ 329.2    page gone-auto: field pointerdown focus=true vis=visible active=email vh=799
+ 329.2    page gone-auto: field click focus=true vis=visible active=email vh=799
+ 331.8   >> gone-auto | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{1c737ed VFE...... .F...... 0,0-720,1516 aid=11} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@c3c7d31 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{1c737ed VFE...... .F...
+01-02 15:33:15.552  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e6310083: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:33:15.552  4427  4427 D InputMethodManager: showSoftInput() view=xz2{1c737ed VFE...... .F...... 0,0-720,1516 aid=11} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:33:15.993  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e6310083: onShown
+ 336.5    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20012, isError=false}]
+ 338.5    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 338.6    page gone-auto: window blur focus=false vis=visible active=email vh=799
+ 338.6    page gone-auto: field blur focus=false vis=visible active=email vh=799
+ 339.5 == again
+ 346.0    page again: load focus=true vis=visible active=BODY vh=804
+ 346.0    page again: viewport focus=true vis=visible active=BODY vh=804
+ 346.8    open {'url': 'http://localhost:8001/signin.html?n=again'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again, ms=1383, isError=false}]
+ 347.0    page again: window blur focus=false vis=visible active=BODY vh=804
+ 349.9    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 351.8    page again: window focus focus=true vis=visible active=BODY vh=804
+ 355.0    dialog: True
+ 358.2    your_turn {'message': 'Look'} -> Result: Bundle[{result=They handed it back. Read the page again, since it may have changed., ms=10336, isError=false}]
+ 358.2    page again: window blur focus=false vis=visible active=BODY vh=804
+ 359.2    page again: visibility focus=false vis=hidden active=BODY vh=804
+ 360.9    page again: visibility focus=false vis=visible active=BODY vh=804
+ 360.9    page again: window focus focus=true vis=visible active=BODY vh=804
+ 361.0    page again: load focus=true vis=visible active=email vh=804
+ 361.0    page again: viewport focus=true vis=visible active=email vh=804
+ 361.8    open {'url': 'http://localhost:8001/signin.html?n=again&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again&auto=1, ms=93, isError=false}]
+ 362.0    page again: visibility focus=true vis=hidden active=email vh=804
+ 364.9    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 365.2    page again: visibility focus=true vis=visible active=email vh=804
+ 371.0    dialog: True
+ 372.7    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 375.3   >> again | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{ade12ca VFE...... .F...... 0,0-720,1516 aid=12} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@22be70a finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ade12ca VFE...... .F..
+ 375.6    page again: field pointerdown focus=true vis=visible active=email vh=804
+ 375.6    page again: field click focus=true vis=visible active=email vh=804
+ 378.2   >> again | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{ade12ca VFE...... .F...... 0,0-720,1516 aid=12} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@22be70a finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ade12ca VFE...... .F...
+01-02 15:34:01.930  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bfcff8f2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:34:01.930  4427  4427 D InputMethodManager: showSoftInput() view=xz2{ade12ca VFE...... .F...... 0,0-720,1516 aid=12} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:34:02.363  4427  4427 I ImeTracker: com.monkopedia.ralkalest:bfcff8f2: onShown
+ 382.8    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20011, isError=false}]
+ 384.8    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 384.9    page again: field blur focus=false vis=visible active=email vh=804
+ 384.9    page again: window blur focus=false vis=visible active=email vh=804
+ 385.8 == again-screenshot
+ 386.3    page again: visibility focus=false vis=hidden active=email vh=804
+ 392.3    page again-screenshot: load focus=true vis=visible active=BODY vh=794
+ 392.4    page again-screenshot: viewport focus=true vis=visible active=BODY vh=794
+ 393.2    open {'url': 'http://localhost:8001/signin.html?n=again-screenshot'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again-screenshot, ms=1317, isError=false}]
+ 393.4    page again-screenshot: window blur focus=false vis=visible active=BODY vh=794
+ 396.3    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 398.1    page again-screenshot: window focus focus=true vis=visible active=BODY vh=794
+ 401.3    dialog: True
+ 404.4    your_turn {'message': 'Look'} -> Result: Bundle[{result=They handed it back. Read the page again, since it may have changed., ms=10188, isError=false}]
+ 405.5    screenshot {} -> Result: Bundle[{result=image/jpeg 35765 bytes, ms=142, isError=false}]
+ 408.3    page again-screenshot: load focus=true vis=visible active=email vh=816
+ 408.3    page again-screenshot: viewport focus=true vis=visible active=email vh=816
+ 409.1    open {'url': 'http://localhost:8001/signin.html?n=again-screenshot&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again-screenshot&auto=1, ms=84, isError=false}]
+ 409.3    page again-screenshot: visibility focus=true vis=hidden active=email vh=816
+ 412.2    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 412.5    page again-screenshot: visibility focus=true vis=visible active=email vh=816
+ 418.2    dialog: True
+ 419.9    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 422.6   >> again-screenshot | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{4f838eb VFE...... .F...... 0,0-720,1516 aid=13} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@172bc3d finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{4f838eb VFE...... .F..
+ 422.8    page again-screenshot: field pointerdown focus=true vis=visible active=email vh=816
+ 422.8    page again-screenshot: field click focus=true vis=visible active=email vh=816
+ 425.4   >> again-screenshot | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{4f838eb VFE...... .F...... 0,0-720,1516 aid=13} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@172bc3d finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{4f838eb VFE...... .F...
+01-02 15:34:49.146  4427  4427 I ImeTracker: com.monkopedia.ralkalest:634a34cd: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:34:49.146  4427  4427 D InputMethodManager: showSoftInput() view=xz2{4f838eb VFE...... .F...... 0,0-720,1516 aid=13} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:34:49.621  4427  4427 I ImeTracker: com.monkopedia.ralkalest:634a34cd: onShown
+ 430.1    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20012, isError=false}]
+ 432.1    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 432.2    page again-screenshot: field blur focus=false vis=visible active=email vh=816
+ 432.2    page again-screenshot: window blur focus=false vis=visible active=email vh=816
+ 433.1 == again-stay
+ 439.5    page again-stay: load focus=true vis=visible active=BODY vh=806
+ 439.5    page again-stay: viewport focus=true vis=visible active=BODY vh=806
+ 440.4    open {'url': 'http://localhost:8001/signin.html?n=again-stay'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again-stay, ms=1287, isError=false}]
+ 440.5    page again-stay: window blur focus=false vis=visible active=BODY vh=806
+ 443.6    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 445.0    page again-stay: window focus focus=true vis=visible active=BODY vh=806
+ 448.6    dialog: True
+ 451.5    your_turn {'message': 'Look'} -> Result: Bundle[{result=They handed it back. Read the page again, since it may have changed., ms=10148, isError=false}]
+ 452.5    read {} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again-stay RootWebArea "Sign-in page" focused heading "Sign in" level=2 textbox "Email"
+ 452.7    page again-stay: load focus=true vis=visible active=email vh=803
+ 452.7    page again-stay: viewport focus=true vis=visible active=email vh=803
+ 453.6    open {'url': 'http://localhost:8001/signin.html?n=again-stay&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=again-stay&auto=1, ms=107, isError=false}]
+ 456.6    page again-stay: field blur focus=false vis=visible active=email vh=803
+ 456.7    page again-stay: window blur focus=false vis=visible active=email vh=803
+ 456.7    page again-stay: field focus focus=true vis=visible active=email vh=803
+ 456.7    page again-stay: window focus focus=true vis=visible active=email vh=803
+ 456.7    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 462.8    dialog: True
+ 464.5    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 467.1   >> again-stay | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{e830398 VFE...... .F...... 0,0-720,1516 aid=14} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@71155f2 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e830398 VFE...... .F..
+ 467.4    page again-stay: field pointerdown focus=true vis=visible active=email vh=803
+ 467.4    page again-stay: field click focus=true vis=visible active=email vh=803
+ 470.0   >> again-stay | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{e830398 VFE...... .F...... 0,0-720,1516 aid=14} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@71155f2 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{e830398 VFE...... .F...
+01-02 15:35:33.751  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e9f68011: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:35:33.751  4427  4427 D InputMethodManager: showSoftInput() view=xz2{e830398 VFE...... .F...... 0,0-720,1516 aid=14} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:35:34.214  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e9f68011: onShown
+ 474.6    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20015, isError=false}]
+ 476.6    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 476.7    page again-stay: field blur focus=false vis=visible active=email vh=803
+ 476.7    page again-stay: window blur focus=false vis=visible active=email vh=803
+ 477.6 == other-keyboard
+ 477.9    page again-stay: visibility focus=false vis=hidden active=email vh=803
+ 484.0    page other-keyboard: load focus=true vis=visible active=email vh=809
+ 484.0    page other-keyboard: viewport focus=true vis=visible active=email vh=809
+ 484.9    open {'url': 'http://localhost:8001/signin.html?n=other-keyboard&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=other-keyboard&auto=1, ms=1291, isError=false}]
+ 491.3    page other-keyboard: window blur focus=false vis=visible active=email vh=809
+ 491.3    page other-keyboard: field blur focus=false vis=visible active=email vh=809
+ 494.2    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 495.2    page other-keyboard: window focus focus=true vis=visible active=email vh=809
+ 495.2    page other-keyboard: field focus focus=true vis=visible active=email vh=809
+ 500.2    dialog: True
+ 501.9    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 504.5   >> other-keyboard | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{3d3b83b VFE...... .F...... 0,0-720,1516 aid=15} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@e64a343 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{3d3b83b VFE...... .F..
+ 504.7    page other-keyboard: field pointerdown focus=true vis=visible active=email vh=809
+ 504.7    page other-keyboard: field click focus=true vis=visible active=email vh=809
+ 507.4   >> other-keyboard | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{3d3b83b VFE...... .F...... 0,0-720,1516 aid=15} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@e64a343 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{3d3b83b VFE...... .F...
+01-02 15:36:11.100  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6bce17b3: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:36:11.100  4427  4427 D InputMethodManager: showSoftInput() view=xz2{3d3b83b VFE...... .F...... 0,0-720,1516 aid=15} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:36:11.523  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6bce17b3: onShown
+ 512.1    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20008, isError=false}]
+ 514.1    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 514.1    page other-keyboard: field blur focus=false vis=visible active=email vh=809
+ 514.1    page other-keyboard: window blur focus=false vis=visible active=email vh=809
+ 515.1 == notification
+ 515.4    page other-keyboard: visibility focus=false vis=hidden active=email vh=809
+ 521.4    page notification: load focus=true vis=visible active=email vh=810
+ 521.4    page notification: viewport focus=true vis=visible active=email vh=810
+ 522.3    open {'url': 'http://localhost:8001/signin.html?n=notification&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=notification&auto=1, ms=1329, isError=false}]
+ 522.4    page notification: field blur focus=false vis=visible active=email vh=810
+ 522.4    page notification: window blur focus=false vis=visible active=email vh=810
+ 529.6    Sign in at ('119', '450', '594', '485')
+ 531.4    page notification: window focus focus=true vis=visible active=email vh=810
+ 531.4    page notification: field focus focus=true vis=visible active=email vh=810
+ 535.7    dialog: True
+ 537.4    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 540.0   >> notification | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{ee77070 VFE...... .F...... 0,0-720,1516 aid=16} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@b0ee74a finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ee77070 VFE...... .F..
+ 540.2    page notification: field pointerdown focus=true vis=visible active=email vh=810
+ 540.2    page notification: field click focus=true vis=visible active=email vh=810
+ 542.8   >> notification | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{ee77070 VFE...... .F...... 0,0-720,1516 aid=16} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@b0ee74a finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ee77070 VFE...... .F...
+01-02 15:36:46.612  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6811cd4: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:36:46.612  4427  4427 D InputMethodManager: showSoftInput() view=xz2{ee77070 VFE...... .F...... 0,0-720,1516 aid=16} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:36:47.040  4427  4427 I ImeTracker: com.monkopedia.ralkalest:6811cd4: onShown
+ 543.3    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20009, isError=false}]
+ 545.3    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=2, isError=false}]
+ 545.5    page notification: window blur focus=false vis=visible active=email vh=810
+ 545.5    page notification: field blur focus=false vis=visible active=email vh=810
+ 546.3 == replay
+ 553.8    open {'url': 'https://example.com'} -> Result: Bundle[{result=Page: Example Domain URL: https://example.com/, ms=1654, isError=false}]
+ 556.6    read {} -> Result: Bundle[{result=Page: Example Domain URL: https://example.com/ RootWebArea "Example Domain" focused This domain is for use in documentation examples without needin
+ 557.7    screenshot {} -> Result: Bundle[{result=image/jpeg 88720 bytes, ms=152, isError=false}]
+ 558.7    read {} -> Result: Bundle[{result=Page: Example Domain URL: https://example.com/ RootWebArea "Example Domain" focused This domain is for use in documentation examples without needin
+ 561.9    click {'ref': 23} -> Result: Bundle[{result=Clicked. Page: Example Domains URL: https://www.iana.org/help/example-domains, ms=2248, isError=false}]
+ 564.0    read {} -> Result: Bundle[{result=Page: Example Domains URL: https://www.iana.org/help/example-domains RootWebArea "Example Domains" focused link "Homepage" [ref=58] image "Homepage
+ 567.0    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 572.1    dialog: True
+ 574.9    your_turn {'message': 'Look'} -> Result: Bundle[{result=They handed it back. Read the page again, since it may have changed., ms=9895, isError=false}]
+ 576.0    screenshot {} -> Result: Bundle[{result=image/jpeg 104988 bytes, ms=157, isError=false}]
+ 584.3    open {'url': 'https://play.google.com/console'} -> Result: Bundle[{result=Page: Google Play for business | Launch & monetize your apps | Google Play Console URL: https://google.play/business/, ms=4761, isError=false}]
+ 585.3    read {} -> Result: Bundle[{result=Page: Google Play for business | Launch & monetize your apps | Google Play Console URL: https://google.play/business/ RootWebArea "Google Play for 
+ 587.9    open {'url': 'https://accounts.google.com/'} -> Result: Bundle[{result=Page: Sign in - Google Accounts URL: https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accoun
+ 595.1    Sign in at ('119', '450', '594', '485')
+ 601.2    dialog: True
+ 603.0    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 605.6   >> replay | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{efbd1c3 VFE...... .F...... 0,0-720,1516 aid=17} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@bd93531 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{efbd1c3 VFE...... .F..
+ 608.4   >> replay | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{efbd1c3 VFE...... .F...... 0,0-720,1516 aid=17} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@bd93531 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{efbd1c3 VFE...... .F...
+01-02 15:37:52.159  4427  4427 I ImeTracker: com.monkopedia.ralkalest:a374b745: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:37:52.159  4427  4427 D InputMethodManager: showSoftInput() view=xz2{efbd1c3 VFE...... .F...... 0,0-720,1516 aid=17} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:37:52.620  4427  4427 I ImeTracker: com.monkopedia.ralkalest:a374b745: onShown
+ 608.9    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20012, isError=false}]
+ 610.9    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 611.9 == slow
+ 618.5    page slow: load focus=true vis=visible active=email vh=801
+ 618.6    page slow: viewport focus=true vis=visible active=email vh=801
+ 619.4    open {'url': 'http://localhost:8001/signin.html?n=slow&auto=1'} -> Result: Bundle[{result=Page: Sign-in page URL: http://localhost:8001/signin.html?n=slow&auto=1, ms=1314, isError=false}]
+ 619.6    page slow: field blur focus=false vis=visible active=email vh=801
+ 619.6    page slow: window blur focus=false vis=visible active=email vh=801
+ 640.4    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20011, isError=false}]
+ 731.4    process: hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=fal
+ 735.7    Sign in at ('119', '515', '664', '549')
+ 736.7    page slow: field focus focus=true vis=visible active=email vh=801
+ 736.7    page slow: window focus focus=true vis=visible active=email vh=801
+ 741.7    dialog: True
+ 743.3    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 745.9   >> slow | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{9184970 VFE...... .F...... 0,0-720,1516 aid=18} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@2318008 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{9184970 VFE...... .F..
+ 746.2    page slow: field pointerdown focus=true vis=visible active=email vh=801
+ 746.2    page slow: field click focus=true vis=visible active=email vh=801
+ 748.8   >> slow | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{9184970 VFE...... .F...... 0,0-720,1516 aid=18} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@2318008 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{9184970 VFE...... .F...
+01-02 15:40:12.523  4427  4427 I ImeTracker: com.monkopedia.ralkalest:2d5a3c83: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:40:12.523  4427  4427 D InputMethodManager: showSoftInput() view=xz2{9184970 VFE...... .F...... 0,0-720,1516 aid=18} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:40:12.946  4427  4427 I ImeTracker: com.monkopedia.ralkalest:2d5a3c83: onShown
+ 749.3    page slow: field blur focus=false vis=visible active=email vh=801
+ 749.3    page slow: window blur focus=false vis=visible active=email vh=801
+ 750.1 == slow-replay
+ 757.2    open {'url': 'https://example.com'} -> Result: Bundle[{result=Page: Example Domain URL: https://example.com/, ms=1334, isError=false}]
+ 760.0    read {} -> Result: Bundle[{result=Page: Example Domain URL: https://example.com/ RootWebArea "Example Domain" focused This domain is for use in documentation examples without needin
+ 763.0    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 768.0    dialog: True
+ 770.9    your_turn {'message': 'Look'} -> Result: Bundle[{result=They handed it back. Read the page again, since it may have changed., ms=9971, isError=false}]
+ 892.3    process: hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=false isPendingFreeze=false isFrozen=false hasPendingCompaction=false isFreezeExempt=fal
+ 895.5    open {'url': 'https://play.google.com/console'} -> Result: Bundle[{result=Page: Google Play for business | Launch & monetize your apps | Google Play Console URL: https://google.play/business/, ms=2281, isError=false}]
+ 896.5    read {} -> Result: Bundle[{result=Page: Google Play for business | Launch & monetize your apps | Google Play Console URL: https://google.play/business/ RootWebArea "Google Play for 
+ 898.5    open {'url': 'https://accounts.google.com/'} -> Result: Bundle[{result=Page: Sign in - Google Accounts URL: https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accoun
+ 919.5    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20014, isError=false}]
+ 924.5    Sign in at ('119', '515', '664', '549')
+ 930.6    dialog: True
+ 932.2    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 934.8   >> slow-replay | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{29797ea VFE...... .F...... 0,0-720,1516 aid=19} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@3a9ce4e finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{29797ea VFE...... .F..
+ 937.6   >> slow-replay | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{29797ea VFE...... .F...... 0,0-720,1516 aid=19} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@3a9ce4e finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{29797ea VFE...... .F...
+01-02 15:43:21.412  4427  4427 I ImeTracker: com.monkopedia.ralkalest:b506f6fa: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:43:21.412  4427  4427 D InputMethodManager: showSoftInput() view=xz2{29797ea VFE...... .F...... 0,0-720,1516 aid=19} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:43:21.810  4427  4427 I ImeTracker: com.monkopedia.ralkalest:b506f6fa: onShown
+ 938.9 == bg-google
+ 946.5    open {'url': 'https://accounts.google.com/'} -> Result: Bundle[{result=Page: Sign in - Google Accounts URL: https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accoun
+ 947.8    read {} -> Result: Bundle[{result=Page: Sign in - Google Accounts URL: https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accoun
+ 950.9    Starting: Intent { cmp=com.monkopedia.ralkalest/.ShowTabActivity }
+ 956.9    dialog: True
+ 958.6    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 961.2   >> bg-google | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{ce08b71 VFE...... .F...... 0,0-720,1516 aid=20} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@a212de0 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ce08b71 VFE...... .F..
+ 964.1   >> bg-google | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{ce08b71 VFE...... .F...... 0,0-720,1516 aid=20} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@a212de0 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{ce08b71 VFE...... .F...
+01-02 15:43:47.854  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e30b5db5: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:43:47.854  4427  4427 D InputMethodManager: showSoftInput() view=xz2{ce08b71 VFE...... .F...... 0,0-720,1516 aid=20} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:43:48.216  4427  4427 I ImeTracker: com.monkopedia.ralkalest:e30b5db5: onShown
+ 968.8    your_turn {'message': 'Sign in'} -> Result: Bundle[{result=Still their turn. Call your_turn again without a message to keep waiting., ms=20009, isError=false}]
+ 970.8    your_turn {} -> Result: Bundle[{result=It's already Claude's turn., ms=1, isError=false}]
+ 971.9 == person-google
+ 983.2    focus: mCurrentFocus=Window{29fb358 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity} mFocusedApp=ActivityRecord{b8cca45 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8}
+ 985.8   >> person-google | 0 before any tap | none | window visible False | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=false mServedView=xz2{3366dec VFE...... .F...... 0,0-720,1516 aid=21} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@432e5b5 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{3366dec VFE...... .F..
+ 988.6   >> person-google | 1 tap field | KEYBOARD | window visible True | mCurFocusedWindow=android.os.BinderProxy@9b3303b softInputMode=STATE_ALWAYS_HIDDEN|ADJUST_RESIZE client=ClientState{ac6077b mUid=10192 mPid=4427 mSelfReportedDisplayId=0} mInputShown=true mServedView=xz2{3366dec VFE...... .F...... 0,0-720,1516 aid=21} mServedInputConnection=RemoteInputConnectionImpl{connection=r4f@432e5b5 finished=false mParentInputMethodManager.isActive()=true mServedView=xz2{3366dec VFE...... .F...
+01-02 15:44:12.420  4427  4427 I ImeTracker: com.monkopedia.ralkalest:4c1ea9b5: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+01-02 15:44:12.420  4427  4427 D InputMethodManager: showSoftInput() view=xz2{3366dec VFE...... .F...... 0,0-720,1516 aid=21} flags=0 reason=SHOW_SOFT_INPUT
+01-02 15:44:12.821  4427  4427 I ImeTracker: com.monkopedia.ralkalest:4c1ea9b5: onShown
+
+| Case | Step | Keyboard | IME window visible |
+|---|---|---|---|
+| person | 0 before any tap | none | False |
+| person | 1 tap field | KEYBOARD | True |
+| person-auto | 0 before any tap | none | False |
+| person-auto | 1 tap field | KEYBOARD | True |
+| bg-open | 0 before any tap | none | False |
+| bg-open | 1 tap field | KEYBOARD | True |
+| bg-auto | 0 before any tap | none | False |
+| bg-auto | 1 tap field | KEYBOARD | True |
+| bg-click | 0 before any tap | none | False |
+| bg-click | 1 tap field | KEYBOARD | True |
+| bg-type | 0 before any tap | none | False |
+| bg-type | 1 tap field | KEYBOARD | True |
+| bg-crosssite | 0 before any tap | none | False |
+| bg-crosssite | 1 tap field | KEYBOARD | True |
+| fg-open | 0 before any tap | none | False |
+| fg-open | 1 tap field | KEYBOARD | True |
+| fg-click | 0 before any tap | none | False |
+| fg-click | 1 tap field | KEYBOARD | True |
+| off-auto | 0 before any tap | none | False |
+| off-auto | 1 tap field | KEYBOARD | True |
+| gone-auto | 0 before any tap | none | False |
+| gone-auto | 1 tap field | KEYBOARD | True |
+| again | 0 before any tap | none | False |
+| again | 1 tap field | KEYBOARD | True |
+| again-screenshot | 0 before any tap | none | False |
+| again-screenshot | 1 tap field | KEYBOARD | True |
+| again-stay | 0 before any tap | none | False |
+| again-stay | 1 tap field | KEYBOARD | True |
+| other-keyboard | 0 before any tap | none | False |
+| other-keyboard | 1 tap field | KEYBOARD | True |
+| notification | 0 before any tap | none | False |
+| notification | 1 tap field | KEYBOARD | True |
+| replay | 0 before any tap | none | False |
+| replay | 1 tap field | KEYBOARD | True |
+| slow | 0 before any tap | none | False |
+| slow | 1 tap field | KEYBOARD | True |
+| slow-replay | 0 before any tap | none | False |
+| slow-replay | 1 tap field | KEYBOARD | True |
+| bg-google | 0 before any tap | none | False |
+| bg-google | 1 tap field | KEYBOARD | True |
+| person-google | 0 before any tap | none | False |
+| person-google | 1 tap field | KEYBOARD | True |
+
+21 of 21 passed
+installed size, KB:
+197594	/data/app/~~5nkhjJP_mqvTp3onkoNEmg==/com.monkopedia.ralkalest-ZvknjTrRPa6-dAWq9M0jCw==
+197592	/data/app/~~5nkhjJP_mqvTp3onkoNEmg==/com.monkopedia.ralkalest-ZvknjTrRPa6-dAWq9M0jCw==/base.apk
+app data, KB:
+116	/data/user/0/com.monkopedia.ralkalest/oat/x86_64
+124	/data/user/0/com.monkopedia.ralkalest/oat
+424	/data/user/0/com.monkopedia.ralkalest/app_chrome/GPUPersistentCache
+840	/data/user/0/com.monkopedia.ralkalest/app_textures
+8352	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+13240	/data/user/0/com.monkopedia.ralkalest/cache/Code Cache
+21824	/data/user/0/com.monkopedia.ralkalest/cache
+24332	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+59320	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+83496	/data/user/0/com.monkopedia.ralkalest/app_chrome/fonts
+171704	/data/user/0/com.monkopedia.ralkalest/app_chrome
+194712	/data/user/0/com.monkopedia.ralkalest
