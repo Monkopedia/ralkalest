@@ -1025,6 +1025,7 @@ if "windows" in only:
         if n % 4 == 3: counts.append(alive())
     note(state, "setup: 12 switches made the window anew, in the same process", len(windows) == 13 and "" not in windows and pid == sh("pidof " + P), f"{len(windows)} windows: {sorted(windows)}")
     # One destroyed window may stay for a while, whatever the number of switches.
+    print("dump:", sh(f"am dumpheap -g {P} /data/local/tmp/h.hprof; sleep 25; ls -l /data/local/tmp/h.hprof"), adb("pull", "/data/local/tmp/h.hprof", OUT + "/h.hprof", t=120), flush=True)
     note(state, "destroyed windows don't stay in memory", counts[0] == 1 and min(counts) > 0 and max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
     no_crash(state)
 if "toolbar" in only:
