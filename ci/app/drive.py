@@ -961,6 +961,17 @@ if "ids" in only:
     say("two tabs at one address stay apart", s1 != s2 and "first" in t1 and "second" not in t1 and "second" in t2 and "first" not in t2, (s1, s2)); before = tabs_at("links.html?same")
     direct("close", tab=s1); r = direct("read", tab=s1); say("closing one leaves the others", r["text"] == NONE(s1) and "second" in direct("read", tab=s2)["text"] and len(before) == 3 and len(tabs_at("links.html?same")) == 2, (before, tabs_at("links.html?same"))); direct("close", tab=s2)
 
+    # A tab of the AI's is gone, and the person opens the same address (#33). Nothing may be found by its address, also not after a restart.
+    for how in ("closed by the AI", "closed in the browser"):
+        name = "gone-" + how.split()[-1].lower(); lost = new(name)
+        if how == "closed by the AI": direct("close", tab=lost)
+        else: devtools("close/" + id_of(name))
+        time.sleep(2); left = tabs_at("done.html?name=" + name); view("done.html?name=" + name); theirs = tabs_at("done.html?name=" + name); say(f"setup: {how}, and then only the person's is there", lost and not left and len(theirs) == 1 and shelf("whose", theirs[0]) == "PERSON", (lost, left, theirs))
+        for when in ("", ", after a restart"):
+            if when: shelf("die"); time.sleep(3); front(); time.sleep(6); theirs = tabs_at("done.html?name=" + name)
+            r = direct("read", tab=lost); o = direct("open", tab=lost, url=done("wrong")); other = new("other")
+            say(f"{how}{when}: read and open leave the person's tab alone", r["text"] == o["text"] == NONE(lost) and other not in (0, lost) and len(theirs) == 1 and tabs_at("done.html?name=" + name) == theirs and shelf("whose", theirs[0]) == "PERSON" and not tabs_at("done.html?name=wrong"), (r["text"], o["text"], other, theirs)); direct("close", tab=other)
+
     # Two AIs at once, each with a connection of its own.
     out = {}
     def ai(name):

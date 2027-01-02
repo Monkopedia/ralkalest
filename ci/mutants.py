@@ -10,6 +10,9 @@ if sys.argv[1] == "crash":
 ''' + a).replace("known = set()\n", "known = set(); kills = []\n")
     b = 'note(state, "no crash", not new, " ".join(new.values()))\n'; assert s.count(b) == 1
     s = s.replace(b, b + "    sh(\"am force-stop \" + P); front(); time.sleep(10)\n"); open(p, "w").write(s)
+elif sys.argv[1] == "stays":  # the AI's tab isn't closed after all
+    a = 'if how == "closed by the AI": direct("close", tab=lost)'; assert s.count(a) == 1
+    open(p, "w").write(s.replace(a, 'if how == "closed by the AI": pass'))
 else:
     for f, a in (("pink", "#f0f"), ("lazy", "#8df")):
         t = open(f"ci/site/{f}.html").read(); assert a in t, f; open(f"ci/site/{f}.html", "w").write(t.replace(a, "#0a0"))

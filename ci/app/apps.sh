@@ -8,4 +8,6 @@ mkdir -p "$2"; OUT=$(realpath "$2"); KEY=$(realpath -m "$3"); BT=$(ls -d "$ANDRO
 "${BT}apksigner" verify "$OUT/test.apk"; "${BT}zipalign" -c -P 16 4 "$OUT/test.apk"
 ci/stub.sh "$OUT/stub.apk" "$KEY"; for p in rouse:com.rousecontext fdroid:org.fdroid.fdroid browser:org.example.browser; do ci/stub.sh "$OUT/${p%%:*}.apk" "$KEY" "${p#*:}"; done
 for p in rouse:com.rousecontext fdroid:org.fdroid.fdroid; do ci/stub.sh "$OUT/${p%%:*}-locked.apk" "$KEY" "${p#*:}" locked; done
+# F-Droid's own app, for the test that compares where the toolbar at the bottom is.
+"${BT}apksigner" sign --ks "$KEY" --ks-pass pass:throwaway --alignment-preserved --v4-signing-enabled false --out "$OUT/unchanged.apk" "$4"
 ci/app/shelves/picker/make.sh "$OUT/picker.apk" "$KEY"; ci/app/update/make.sh "$OUT" "$KEY" "$(realpath "$4")"; ls -l "$OUT"
