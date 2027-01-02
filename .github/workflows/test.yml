@@ -36,6 +36,7 @@ jobs:
           {"base":"cromite","states":"answers"},
           {"base":"snapshot","states":"answers"},
           {"base":"snapshot","states":"toolbar"},
+          {"base":"cromite","states":"you"},
           {"base":"snapshot","states":"foreground off"}]') }}
     steps:
       - uses: actions/checkout@v4
@@ -54,8 +55,9 @@ jobs:
           fi
           tools/build.sh ~/x64/ChromePublic.apk ~/x64/test.apk ~/x64/key.p12 --harness ${{ matrix.target && format('--target={0}', matrix.target) || '' }} || exit 1
           case "$STATES" in keyboard*) ;; *) sudo apt-get install -yq ffmpeg >/dev/null 2>&1 ;; esac  # to look at pictures and films of the screen
-          case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid; bash ci/stub.sh "$RUNNER_TEMP/in/rouse.apk" ~/x64/key.p12 com.rousecontext ;; esac
+          case "$STATES" in *onboarding*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/fdroid.apk" ~/x64/key.p12 org.fdroid.fdroid; bash ci/stub.sh "$RUNNER_TEMP/in/rouse.apk" ~/x64/key.p12 com.rousecontext; bash ci/stub.sh "$RUNNER_TEMP/in/rouse-locked.apk" ~/x64/key.p12 com.rousecontext locked ;; esac
           case "$STATES" in *answers*) mkdir -p "$RUNNER_TEMP/in"; bash ci/stub.sh "$RUNNER_TEMP/in/browser.apk" ~/x64/key.p12 org.example.browser ;; esac
+          case "$STATES" in you) mkdir -p "$RUNNER_TEMP/in"; for it in rouse:com.rousecontext fdroid:org.fdroid.fdroid; do bash ci/stub.sh "$RUNNER_TEMP/in/${it%%:*}.apk" ~/x64/key.p12 "${it#*:}"; bash ci/stub.sh "$RUNNER_TEMP/in/${it%%:*}-locked.apk" ~/x64/key.p12 "${it#*:}" locked; done ;; esac
           wait $EMU; grep image: /tmp/r/emu.txt; tail -1 /tmp/r/emu.txt
           export PATH=$ANDROID_HOME/platform-tools:$PATH P=com.monkopedia.ralkalest
           adb logcat -G 8M; adb install -g ~/x64/test.apk | tail -1; bash ci/settle.sh $P; bash ci/size.sh $P

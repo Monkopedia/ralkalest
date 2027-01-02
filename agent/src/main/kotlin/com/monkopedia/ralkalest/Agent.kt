@@ -68,13 +68,9 @@ class Agent private constructor(private val app: Context) {
             app.getSystemService(PowerManager::class.java).isInteractive
     }
 
-    /** Whether Android shows ours. The person can turn off all of them, or only this kind. */
-    private fun allowed(manager: NotificationManager) = manager.areNotificationsEnabled() &&
-        manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
-
     private fun unseen(turn: Turn.Request): String? = when {
         Answers(app).tell == Tell.SHOW -> "They chose not to get a notification."
-        !allowed(app.getSystemService(NotificationManager::class.java)) -> "They didn't get a notification, since those are off for Ralkalest on their phone."
+        !mayNotify(app) -> "They didn't get a notification, since those are off for Ralkalest on their phone."
         !turn.notified -> "They didn't get a notification."
         else -> null
     }
@@ -82,7 +78,7 @@ class Agent private constructor(private val app: Context) {
     /** Without a notification there's still the dot in the browser: see [Waiting]. */
     private fun notifyPerson(turn: Turn.Request) {
         val manager = app.getSystemService(NotificationManager::class.java)
-        if (Answers(app).tell == Tell.SHOW || !allowed(manager)) return
+        if (Answers(app).tell == Tell.SHOW || !mayNotify(app)) return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Your turn", NotificationManager.IMPORTANCE_HIGH)
         )
@@ -105,6 +101,15 @@ class Agent private constructor(private val app: Context) {
         turn.notified = true
     }
 
+    /** They may have changed how they hear of a waiting tab, here or in Android, which also goes for one that waits now. Nothing is sent twice. */
+    fun answered() {
+        val waiting = turn.current.value ?: return
+        if (Answers(app).tell == Tell.SHOW || !mayNotify(app)) {
+            app.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
+            waiting.notified = false
+        } else if (!waiting.notified) notifyPerson(waiting)
+    }
+
     fun handBack(undone: Boolean = false) {
         turn.handBack(undone)
         app.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
@@ -114,6 +119,11 @@ class Agent private constructor(private val app: Context) {
         const val TAG = "Ralkalest"
         private const val CHANNEL = "your_turn"
         private const val NOTIFICATION = 0x5a1
+
+        /** Whether Android shows ours. The person can turn off all of them, or only this kind. */
+        fun mayNotify(context: Context): Boolean = context.getSystemService(NotificationManager::class.java).run {
+            areNotificationsEnabled() && getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
 
         private var instance: Agent? = null
 

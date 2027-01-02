@@ -2,6 +2,7 @@ package com.monkopedia.ralkalest
 
 import android.app.Activity
 import android.app.Application
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -12,6 +13,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Shader
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
@@ -214,11 +216,16 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             isAccessibilityHeading = true
             setPadding(look.dp(18), look.dp(8), look.dp(18), look.dp(12))
         })
+        val you = settingsLine(activity, look, Sized(BitmapDrawable(activity.resources, look.disc), look.dp(36), 1f), true, false).apply {
+            say("You and your AI", "How you use it, and notifications")
+            setOnClickListener { activity.startActivity(Intent(activity, AnswersActivity::class.java)) }
+        }
+        addView(you)
         val line = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = look.dp(68)
             setPadding(look.dp(18), look.dp(9), look.dp(48), look.dp(9))
-            background = RippleDrawable(ColorStateList.valueOf(0x33808080), look.part(true, false, true), null)
+            background = RippleDrawable(ColorStateList.valueOf(0x33808080), look.part(false, false, true), null)
             addView(ImageView(activity).apply { scaleType = ImageView.ScaleType.CENTER }, LinearLayout.LayoutParams(look.dp(36), look.dp(36)))
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -228,7 +235,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
             setOnClickListener { assistant.pick { shown = null; decor.invalidate() } }
         }
         row = line
-        addView(line)
+        addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = look.dp(2) })
         val show = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = look.dp(60)
@@ -254,8 +261,8 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         addView(show, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = look.dp(2) })
         // The list lies over it and gets the touches, so scrolling can start here as well.
         val taps = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = false.also { for (it in listOf(line, show)) it.isPressed = within(it, e) }
-            override fun onSingleTapUp(e: MotionEvent) = false.also { for (it in listOf(line, show)) if (within(it, e)) it.performClick() }
+            override fun onDown(e: MotionEvent) = false.also { for (it in listOf(you, line, show)) it.isPressed = within(it, e) }
+            override fun onSingleTapUp(e: MotionEvent) = false.also { for (it in listOf(you, line, show)) if (within(it, e)) it.performClick() }
             private fun within(line: View, e: MotionEvent): Boolean {
                 if (visibility != View.VISIBLE) return false
                 val at = IntArray(2).also(line::getLocationOnScreen)
@@ -264,7 +271,7 @@ class SettingsLook private constructor(private val activity: Activity) : Applica
         })
         list.setOnTouchListener { _, e ->
             taps.onTouchEvent(e)
-            if (e.actionMasked != MotionEvent.ACTION_DOWN) for (it in listOf(line, show)) it.isPressed = false
+            if (e.actionMasked != MotionEvent.ACTION_DOWN) for (it in listOf(you, line, show)) it.isPressed = false
             false
         }
     }

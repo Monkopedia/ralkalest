@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: "keyboard, drive, offscreen, or release to install the releases named in cases over one another", default: keyboard }
-      cases: { description: "Which cases; empty runs all", default: "" }
+      cases: { description: "Which cases; empty runs all, for drive in three jobs at once", default: "" }
       apk_run: { description: "Reuse the test APK of this run instead of building one", default: "" }
       android: { description: "redroid image tag", default: "14.0.0_64only-latest" }
 permissions: {}
@@ -21,7 +21,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 21 }
-      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid && ci/stub.sh "$RUNNER_TEMP/out/browser.apk" "$RUNNER_TEMP/key.p12" org.example.browser
+      - run: CODE=$(cat tools/fdroid-version) && python3 tools/fetch_fdroid.py ~/fdroid "${CODE:?}" && tools/build.sh ~/fdroid/base.apk "$RUNNER_TEMP/out/test.apk" "$RUNNER_TEMP/key.p12" --harness && ci/stub.sh "$RUNNER_TEMP/out/stub.apk" "$RUNNER_TEMP/key.p12" && ci/stub.sh "$RUNNER_TEMP/out/rouse.apk" "$RUNNER_TEMP/key.p12" com.rousecontext && ci/stub.sh "$RUNNER_TEMP/out/fdroid.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid && ci/stub.sh "$RUNNER_TEMP/out/browser.apk" "$RUNNER_TEMP/key.p12" org.example.browser && ci/stub.sh "$RUNNER_TEMP/out/rouse-locked.apk" "$RUNNER_TEMP/key.p12" com.rousecontext locked && ci/stub.sh "$RUNNER_TEMP/out/fdroid-locked.apk" "$RUNNER_TEMP/key.p12" org.fdroid.fdroid locked
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: arm-test, path: "${{ runner.temp }}/out/*.apk", retention-days: 1, compression-level: 0, if-no-files-found: error }
   test:
@@ -29,6 +29,11 @@ jobs:
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      # The whole of drive.py takes over an hour, so its parts run at the same time. It stops if this isn't all of them.
+      matrix:
+        part: ${{ fromJSON(inputs.script == 'drive' && inputs.cases == '' && '["1/3", "2/3", "3/3"]' || '[""]') }}
     permissions: { contents: read, actions: read }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -49,7 +54,7 @@ jobs:
           adb shell 'getprop ro.product.cpu.abilist; getprop ro.build.version.release; ime list -s -a; settings get secure default_input_method'
           for s in window_animation_scale transition_animation_scale; do adb shell settings put global $s 0; done
       - name: Test
-        env: { SCRIPT: "${{ inputs.script }}", CASES: "${{ inputs.cases }}", P: com.monkopedia.ralkalest }
+        env: { SCRIPT: "${{ inputs.script }}", CASES: "${{ inputs.cases || matrix.part }}", P: com.monkopedia.ralkalest }
         run: |
           set +e; mkdir -p /tmp/r
           if [ "$SCRIPT" = release ]; then
@@ -82,4 +87,4 @@ jobs:
           exit $RC
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with: { name: arm-results, path: /tmp/r, retention-days: 3 }
+        with: { name: "arm-results${{ matrix.part && format('-{0}', strategy.job-index) }}", path: /tmp/r, retention-days: 3 }

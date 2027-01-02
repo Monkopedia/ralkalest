@@ -36,7 +36,7 @@ hand, except that pushing to `test` also runs the emulator tests. For a change t
 | Workflow | What |
 |---|---|
 | `test.yml` | Same code inside x86_64 Chromium builds on an emulator. Results go to `ci-test-*` branches |
-| `arm.yml` | The phone's own arm64 code, in a container. Results are in the log and the `arm-results` artifact |
+| `arm.yml` | The phone's own arm64 code, in a container. `drive` runs in three jobs at once, and has to pass in all. Results are in the log and the `arm-results` artifacts |
 | `phone.yml` | Signs with the real release key and publishes a `proof-a-N` prerelease |
 | `version-check.yml` | Every day: a branch and an issue for a new F-Droid version, and an issue when F-Droid is over 7 days behind Chromium's Stable. See `docs/updates.md` |
 

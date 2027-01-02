@@ -10,6 +10,44 @@ What Jason approved about how Ralkalest looks and behaves for the person, newest
 - **Cost:** what we gave up
 - **See:** issues and PRs
 
+## January 1, 2027: "You and your AI" in settings
+
+**Decision:** The group "Your AI" in settings gets a first line, "You and your AI". It opens a page with what the onboarding
+asked: what Ralkalest is used for, and how to hear of a waiting tab. Both can be changed there, and count right away. Below
+them, "Connect your AI" is the onboarding's step for Rouse Context. Everything else in settings stays.
+
+**The rule behind it:** What's in the onboarding is in settings as well. Jason: "I had assumed anything in onboarding would be in
+settings as well". So a new question in the onboarding gets its line here in the same PR.
+
+**Approved by:** Jason, in session. "Yes", after seeing the pictures and the explanation: one line at the top of the "Your AI" group,
+which shows both onboarding answers, to change them there, while everything else in settings stays. The pictures had the two
+answers and not "Connect your AI", which follows from the rule. Then "Approve" on January 1, 2027, after seeing pictures of the
+page as built, with "Connect your AI".
+
+**Left out:** "A change takes effect right away." below the lines. It was in the pictures. Jason: "Do we even need this text? It
+should be fairly obvious and the expectation of most users".
+
+**How it behaves:**
+
+- The questions and answers are in the onboarding's words. Someone who never answered sees "Not chosen yet".
+- "Send a notification" asks Android if it has to. If that's refused, the answer is "Just show it in Ralkalest", as in the onboarding,
+  with "Notifications are off" and "Open Android settings" below it. If they then turn them on there, it's a notification after all.
+- For a tab that waits already, the notification goes or comes with the answer.
+- If notifications were turned off in Android later, the page says "Notifications are off" where the answer would be.
+- "Connect your AI" opens Rouse Context. Without it on the phone, or if it won't open, its page opens in an F-Droid app, or else on
+  GitHub.
+- The default browser, which the onboarding's last screen offers, has Chromium's own line in settings.
+
+**Good to know:**
+
+- "Rouse Context isn't on this phone yet" and "Opens Rouse Context" below "Connect your AI". Ralkalest can't tell whether an AI is
+  connected there, so it doesn't say.
+- GitHub's page opens wherever the phone opens links, which can be Ralkalest. The onboarding prefers another browser, since
+  Ralkalest can't show a page before that's over.
+- "Used for" has no effect yet once the onboarding is over. There, it only decides what the last screen offers. It never changes what
+  the AI can reach.
+
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9)
 ## January 1, 2027: No pop-up about the bottom toolbar
 
 **Approved** by Jason in session on January 1, 2027: "Sure", to "can we never show Chromium's 'A new look' pop-up?"
@@ -86,12 +124,15 @@ Chromium's settings still do.
 
 **Approved by:** "Yes".
 
-**Not asked:** The last screen offers it only after "All my browsing". After "Just AI control" nobody asks. If the onboarding itself is
+**Not decided:** The last screen offers it only after "All my browsing". After "Just AI control" nobody asks. Jason was asked and
+hasn't answered that part.
+
+**Not asked:** If the onboarding itself is
 broken and we give up on it, Chromium's question comes as before.
 
 **Cost:** Someone who skips it on the last screen isn't reminded.
 
-**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on how Chromium's questions
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9), and [the plan](plan.md#chromiums-first-run) on how Chromium's questions
 are stopped
 
 ## January 1, 2027: Onboarding, its first two questions
@@ -126,7 +167,8 @@ phone build. So that part is Jason's question and the agent's announcement, not 
 - The AI's tools work meanwhile. It hears that the person doesn't get a notification, so that it can tell them itself.
 
 **Left out, because it would do nothing yet:** the questions about tabs and logins, opening on the AI's tabs, "You can change
-the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. The light that moves as
+the answers later" and "You can do that in Settings", which both need "You and your AI" in settings. That page is
+there now, but Jason hasn't been asked about the two sentences. The light that moves as
 the phone tilts is a separate step.
 
 **Approved on January 1, 2027, after it was built:**
@@ -138,20 +180,22 @@ the phone tilts is a separate step.
 - "Get Rouse Context" opens its page in an F-Droid app if the phone has one, and otherwise its latest release on GitHub. Asked
   about the GitHub page alone, Jason said "Can we target f-droid first, then fall back to GitHub?". A browser or Google Play
   doesn't count as an F-Droid app.
+- The welcome no longer says "Two questions first, so it knows how to behave." Jason: "This feels like too much explaining, 2
+  screens is not a lot of onboarding, can we just skip this?" The agent took that as the line, not the whole welcome, and told
+  them so.
+- If the onboarding itself is broken, the person still gets the browser. Jason: "Approve", to how it was built. If the app crashed or
+  was stopped twice while the onboarding was in front, the next start opens the browser without it, and without a message. So a
+  fault costs the person two crashes at most before they're in. After that it's tried again once a day, twice at most, and after
+  an update, and each of those can crash once. Going home from the onboarding doesn't count, and doesn't clear the count either. If
+  Android doesn't show it at all, the browser opens after three seconds.
 
-**Not asked:** With two questions, the welcome says "Two questions first". Turning notifications on in Android's settings after
+**Not asked:** Turning notifications on in Android's settings after
 refusing them goes on with "Send a notification" as the answer. On wide screens it's a column in the middle.
-
-**Told, not answered:** What happens when the onboarding itself is broken. Jason was told on January 1, 2027, and didn't
-comment. If the app crashed or was stopped twice while the onboarding was in front, the next start opens the browser without
-it, and without a message. So a fault costs the person two crashes at most before they're in. After that it's tried again once
-a day, twice at most, and after an update, and each of those can crash once. Going home from the onboarding doesn't count, and
-doesn't clear the count either. If Android doesn't show it at all, the browser opens after three seconds.
 
 **Cost:** With "Just show it in Ralkalest" the AI's message only shows in the browser, so the person doesn't hear of it while
 they're elsewhere.
 
-**See:** [#8](https://github.com/Monkopedia/ralkalest/issues/8), and [the plan](plan.md#chromiums-first-run) on Chromium's own first run
+**See:** [#9](https://github.com/Monkopedia/ralkalest/issues/9), and [the plan](plan.md#chromiums-first-run) on Chromium's own first run
 
 ## December 31, 2026: The light on the metal follows the phone's tilt
 
@@ -192,8 +236,7 @@ of AI for the assistant button. Chromium's own settings follow below, in our loo
 
 **Context:** Settings looked like Chromium's, and had nothing about the AI.
 
-**Not built yet:** "You and your AI", the other line of that group in the drawing. It holds the answers from onboarding,
-which doesn't exist yet.
+**Built later:** "You and your AI", the other line of that group in the drawing, [on January 1](#january-1-2027-you-and-your-ai-in-settings).
 
 **Cost:** Switches keep Android's own colours, which follow the wallpaper. The group on top isn't found by the search in
 settings. A few pages, such as the one for the search engine, have lines that stay flat, on the metal behind them.

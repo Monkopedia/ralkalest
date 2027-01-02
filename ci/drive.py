@@ -90,11 +90,17 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-ALL = ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "toolbar"]
-only = phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return"]) or ALL
+# All of them take over an hour on arm64, so arm.yml runs these parts at the same time, as 1/3 and so on.
+PARTS = [["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long"], ["onboarding", "answers"], ["toolbar", "you"]]
+ALL = sum(PARTS, [])
+part = re.fullmatch(r"(\d+)/(\d+)", " ".join(sys.argv[3:]))
+if part and not (int(part[2]) == len(PARTS) and 1 <= int(part[1]) <= len(PARTS)): sys.exit(f"::error::There are {len(PARTS)} parts, so {part[0]} would leave some out")
+only = PARTS[int(part[1]) - 1] if part else phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return"]) or ALL
+print("states:", *only, flush=True)
 # The stand-ins for other apps, from stub.sh.
 IN = os.environ.get("RUNNER_TEMP", "") + "/in/"
-missing = [IN + name for state, names in (("app", ["stub.apk"]), ("onboarding", ["rouse.apk", "fdroid.apk"]), ("answers", ["browser.apk"])) if state in only for name in names if not os.path.exists(IN + name)]
+missing = [IN + name for state, names in (("app", ["stub.apk"]), ("onboarding", ["rouse.apk", "fdroid.apk", "rouse-locked.apk"]), ("answers", ["browser.apk"]),
+    ("you", ["rouse.apk", "fdroid.apk", "rouse-locked.apk", "fdroid-locked.apk"])) if state in only for name in names if not os.path.exists(IN + name)]
 if missing: sys.exit("::error::Without these the checks that need them can't run: " + " ".join(missing))
 tools = call("tools")["text"]; print("tools:", re.findall(r'"name":"(\w+)"', tools), flush=True)
 if "screenshot" not in tools: sys.exit("no tools: " + tools[:300])
@@ -600,6 +606,11 @@ if "onboarding" in only:
     for text in ("Get started", "Just AI control", "Continue", "Just show it in Ralkalest", "Continue", "Get Rouse Context"): press(text)
     time.sleep(2); say("gets Rouse Context from F-Droid", "org.fdroid.fdroid" in top(), top()); sh("input keyevent BACK"); time.sleep(2)
     say("and comes back to the same place", ui("You also need Rouse Context"), top()); adb("uninstall", "org.fdroid.fdroid"); time.sleep(3)
+    print(adb("install", "-r", IN + "rouse-locked.apk")[-60:], adb("install", "-r", IN + "fdroid.apk")[-60:]); sh("input keyevent HOME"); time.sleep(1); start(); press("Open Rouse Context"); time.sleep(2)
+    say("the same if it's there and won't open", phone.in_front(sh) == "org.fdroid.fdroid", top())
+    sh("input keyevent BACK"); time.sleep(2); say("and doesn't say that it's done", ui("Connect your AI") and ui("Open Rouse Context"), top())
+    for name in ("org.fdroid.fdroid", "com.rousecontext"): adb("uninstall", name)
+    time.sleep(3); sh("input keyevent HOME"); time.sleep(1); start()
     press("Get Rouse Context"); time.sleep(6); shot("onboarding-get"); t = top()
     say("or from GitHub", "Onboarding" not in t and phone.in_front(sh) and "launcher" not in t.lower() and (P not in t or ui("github.com")), t)
     no_crash("onboarding, after the faults")
@@ -701,6 +712,108 @@ if "toolbar" in only:
         back_out(); time.sleep(4)
     for on in (False, True):
         word = "on" if on else "off"; switch(); quiet(f"turned {word} in settings", on); stop(); start(); quiet(f"still {word} at the next start", on)
+    no_crash(state)
+if "you" in only:
+    # "You and your AI" in settings. It starts as on a new phone, so nothing else can come after this.
+    state = "you and your AI"; print(f"\n== {state}: {state_line()}", flush=True); sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; settings put system screen_off_timeout 1800000; cmd uimode night no; settings put system font_scale 1.0")
+    sdk = int(sh("getprop ro.build.version.sdk")); top = lambda: state_line().split("topResumedActivity")[-1]; w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+    def press(text): p = tap(text); time.sleep(1.5); return p
+    def line(text):
+        """What the screen says of the thing that holds this text and can be pressed."""
+        ui(text); holders = []
+        for n in re.findall(r"<node [^>]*>|</node>", sh("cat /sdcard/u.xml")):
+            if n == "</node>": holders.pop(); continue
+            if re.search(r'(?:text|content-desc)="' + re.escape(text) + '"', n): return next((h for h in reversed(holders + [n]) if 'clickable="true"' in h), n)
+            if not n.endswith("/>"): holders.append(n)
+        return ""
+    def says(text):
+        """What stands below the name of a line."""
+        ui(text); texts = re.findall(r' text="([^"]+)"', sh("cat /sdcard/u.xml")); return texts[texts.index(text) + 1] if text in texts[:-1] else None
+    def settings():
+        # Chromium loses the first tap after a change between light and dark, with or without our code.
+        for _ in range(3):
+            press("Customize and control"); sh(f"input swipe {w*7//10} {h*3//4} {w*7//10} {h*3//10} 300"); time.sleep(2)
+            if press("Settings"): break
+        time.sleep(3)
+    def page():
+        front()
+        if not ui("You and your AI"): settings()
+        return press("You and your AI") and note(state, "settings lead to it", "AnswersActivity" in top(), top())
+    def leave(): sh("input keyevent BACK"); time.sleep(1.5)
+    def out():
+        for _ in range(4):
+            if "ChromeTabbed" in top() or "chrome.Main" in top(): return
+            leave()
+    def both(name):
+        shot(name + "-light"); sh("cmd uimode night yes"); time.sleep(4); shot(name + "-dark"); sh("cmd uimode night no"); time.sleep(4)
+    def start(): sh(f"am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n {P}/com.google.android.apps.chrome.Main"); time.sleep(7)
+    chosen = lambda text: 'checked="true"' in line(text)
+    def refuse():
+        """By the button's name, since its words differ: some builds of Android write them in capitals."""
+        sh("uiautomator dump /sdcard/u.xml"); n = re.search(r'<node [^>]*permission_deny[^>]*button"[^>]*>', sh("cat /sdcard/u.xml"))
+        if n: a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n.group(0)).groups()); sh(f"input tap {(a + c) // 2} {(b + d) // 2}"); time.sleep(2)
+        return n
+    # Someone who opened a link first, so never saw the onboarding. Then Chromium asks to be the default browser, at any moment from the third start on. Not if it is.
+    phone.wipe(sh, P); print("default browser:", sh(f"cmd role add-role-holder android.app.role.BROWSER {P}")); front()
+    if "GrantPermissions" in top(): leave()
+    if ui("No thanks"): press("No thanks")
+    settings(); both("you-1-settings"); out()
+    page(); seen = says("Used for"), says("When a tab is waiting"); note(state, "nothing is chosen for who never answered", seen == ("Not chosen yet",) * 2, seen)
+    # Rouse Context, which the onboarding lets them skip.
+    missing = says("Connect your AI"); note(state, "says that Rouse Context is missing", missing == "Rouse Context isn't on this phone yet", missing); both("you-2-missing")
+    for app, name in (("fdroid", "org.fdroid.fdroid"), ("rouse", "com.rousecontext")):
+        print(adb("install", "-r", IN + app + ".apk")[-60:]); time.sleep(3); press("Connect your AI"); time.sleep(2); note(state, "opens " + name, phone.in_front(sh) == name, top()); leave(); time.sleep(1)
+        there = says("Connect your AI"); note(state, "and knows what's there", "AnswersActivity" in top() and there == ("Opens Rouse Context" if app == "rouse" else missing), there)
+        if app == "rouse": both("you-2-there")
+        adb("uninstall", name); time.sleep(3)
+    # Apps that are there and don't let others open them: on to the next place, and not down with the browser. Cromite's settings can crash by themselves (see #40).
+    def again(): page() if "AnswersActivity" not in top() else None; press("Connect your AI")
+    print(adb("install", "-r", IN + "rouse-locked.apk")[-60:], adb("install", "-r", IN + "fdroid.apk")[-60:]); time.sleep(3); again(); time.sleep(2)
+    note(state, "F-Droid if Rouse Context won't open", phone.in_front(sh) == "org.fdroid.fdroid", top()); leave(); adb("uninstall", "org.fdroid.fdroid")
+    print(adb("install", "-r", IN + "fdroid-locked.apk")[-60:]); time.sleep(3); sh("logcat -b system -c"); again(); time.sleep(6)
+    note(state, "and GitHub if F-Droid won't either", "AnswersActivity" not in top() and "dat=https://github.com" in sh("logcat -d -b system | grep 'START u0.*VIEW' | tail -2"), top())
+    for name in ("org.fdroid.fdroid", "com.rousecontext"): adb("uninstall", name)
+    time.sleep(3); front()
+    page() if "AnswersActivity" not in top() else None; here = "AnswersActivity" in top(); pressed = press("Connect your AI"); time.sleep(6); note(state, "or gets it from GitHub", here and pressed and "AnswersActivity" not in top() and "dat=https://github.com" in sh("logcat -d -b system | grep 'START u0.*VIEW' | tail -2"), top()); shot("you-2-github")
+    # What it's for. The AI goes on in its own tab, and reaches no more and no less.
+    call("open", url=SITE + "done.html?name=mine"); view("done.html?name=person"); page(); press("Used for"); both("you-3-use-none")
+    a, b = line("Just AI control"), line("All my browsing"); note(state, "no answer there either", a and b and 'checked="false"' in a and 'checked="false"' in b, a[:60])
+    for answer in ("Just AI control", "All my browsing"):
+        press(answer); note(state, "can be chosen: " + answer, chosen(answer)); r = check(state, "read", "Name was mine")
+    note(state, "TalkBack hears a choice and the way back", "RadioButton" in line("All my browsing") and "Button" in line("Back"), line("Back")[:200]); both("you-3-use")
+    leave(); note(state, "and the page says so", says("Used for") == "All my browsing" and says("When a tab is waiting") == "Not chosen yet", says("Used for"))
+    # How they hear of a tab, while one waits.
+    press("When a tab is waiting"); press("Just show it in Ralkalest"); note(state, "only in Ralkalest", chosen("Just show it in Ralkalest"))
+    check(state, "your_turn", "Still their turn.*chose not to get a notification", message="Look at the note"); note(state, "no notification", rows[-1][2] == "pass" and notified() is False)
+    press("Send a notification"); time.sleep(1)
+    if sdk >= 33:
+        note(state, "asks Android", "GrantPermissions" in top(), top()); note(state, "and is refused", refuse())
+        note(state, "says that they're off", ui("Notifications are off") and ui("Open Android settings") and chosen("Just show it in Ralkalest") and not chosen("Send a notification")); both("you-4-refused")
+        check(state, "your_turn", "Still their turn.*chose not to get a notification")
+        sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-4-large"); sh(f"input swipe {w//2} {h*3//4} {w//2} {h//4} 300"); time.sleep(1); note(state, "large text can be read to the end", ui("Open Android settings")); shot("you-4-large-end"); sh("settings put system font_scale 1.0"); time.sleep(4)
+        # Android makes the page anew when they turn on bold text. Ralkalest deals with most other changes itself, such as dark and light.
+        sh("logcat -b events -c; settings put secure font_weight_adjustment 300"); time.sleep(4); anew = "AnswersActivity" in sh("logcat -b events -d | grep wm_relaunch"); sh("settings delete secure font_weight_adjustment"); time.sleep(4)
+        note(state, "still says so when the page was made anew", anew and "AnswersActivity" in top() and ui("Notifications are off") and chosen("Just show it in Ralkalest"), f"{anew} {top()}")
+        press("Open Android settings"); time.sleep(2); note(state, "opens Android's settings", "settings" in top().lower() and P + "/" not in top(), top()); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); leave(); time.sleep(1)
+    note(state, "a notification once it may", chosen("Send a notification") and not ui("Notifications are off")); note(state, "also for the tab that waits", notified()); both("you-4-on")
+    check(state, "your_turn", r"keep waiting\.$")
+    was = notified(); press("Just show it in Ralkalest"); time.sleep(1); note(state, "and gone when they'd rather not", was and notified() is False); check(state, "your_turn", "chose not to get a notification"); press("Send a notification"); time.sleep(1); note(state, "and back", notified())
+    give_back(); leave(); note(state, "the page has both", (says("Used for"), says("When a tab is waiting")) == ("All my browsing", "Send a notification")); both("you-5-answered")
+    sh("settings put system font_scale 2.0"); time.sleep(4); shot("you-5-large"); sh("settings put system font_scale 1.0"); time.sleep(4)
+    if sdk >= 33:
+        sh(f"pm revoke {P} android.permission.POST_NOTIFICATIONS"); page(); t = says("When a tab is waiting"); note(state, "says so when they're turned off in Android", t == "Notifications are off", t); both("you-6-off"); press("When a tab is waiting"); note(state, "with the way to Android's settings", ui("Open Android settings")); both("you-6-off-answer")
+        # While a tab waits, they turn them on again there.
+        call("open", url=SITE + "done.html?name=again"); check(state, "your_turn", "off for Ralkalest on their phone", message="Look again"); press("Open Android settings"); time.sleep(2); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); leave(); time.sleep(1)
+        note(state, "on again, for the tab that waits too", notified() and not ui("Notifications are off") and chosen("Send a notification")); give_back()
+        leave(); a = "AnswersActivity" in top() and ui("You and your AI") and ui("Connect your AI"); leave(); b = "SettingsActivity" in top(); note(state, "back goes to the page, and then to settings", a and b, f"{a} {top()}")
+    # Stopped halfway through the onboarding, and back to it after a change here.
+    phone.wipe(sh, P); start()
+    for text in ("Get started", "All my browsing", "Continue"): press(text)
+    sh("input keyevent HOME"); time.sleep(1); page(); seen = says("Used for"), says("When a tab is waiting"); note(state, "has the answers so far", seen == ("All my browsing", "Not chosen yet"), seen)
+    press("Used for"); press("Just AI control"); out(); sh("input keyevent HOME"); time.sleep(1); start(); note(state, "the onboarding goes on where it was", ui("Tell you when a tab is waiting?"), top())
+    for text in ("Just show it in Ralkalest", "Continue", "Do this later"): press(text)
+    note(state, "with the changed answer", ui("You're all set") and ui("Just AI control"), top()); press("Done"); time.sleep(3)
+    page(); seen = says("Used for"), says("When a tab is waiting"); note(state, "the same as at the onboarding's end", seen == ("Just AI control", "Just show it in Ralkalest"), seen)
     no_crash(state)
 print("\n| State | Tool | Result | ms | Said |\n|---|---|---|---|---|")
 for r in rows: print("|", " | ".join(str(c).replace("|", "/") for c in r), "|")
