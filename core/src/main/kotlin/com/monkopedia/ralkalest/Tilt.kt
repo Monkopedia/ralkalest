@@ -48,10 +48,10 @@ class Tilt {
     fun pause() { last = 0 }
 
     private companion object {
-        /** Half of gravity, so 30 degrees from upright. */
-        const val FULL = 4.9f
+        /** All of gravity, so on its side. 30 degrees from upright is half a width. */
+        const val FULL = 9.8f
         /** About a third of a degree. */
-        const val STEP = .012f
+        const val STEP = .006f
         /** A pixel or so on a phone. */
         const val NEAR = .001f
         const val EASE = .084f

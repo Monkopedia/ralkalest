@@ -30,7 +30,7 @@ class TiltTest {
     fun `follows a tilt without a jump, and stops`() {
         val tilt = Tilt()
         tilt.reading(0f, 9f, 0)
-        assertTrue(tilt.reading(-2.45f, 9f, 0))
+        assertTrue(tilt.reading(-4.9f, 9f, 0))
         val path = listOf(0f) + tilt.settle()
         assertEquals(.5f, path.last(), .002f)
         assertTrue(path.zipWithNext().all { (a, b) -> b > a && b - a < .1f })
@@ -59,11 +59,19 @@ class TiltTest {
     }
 
     @Test
+    fun `half a degree already moves it`() {
+        val tilt = Tilt()
+        tilt.reading(0f, 9.8f, 0)
+        assertTrue(tilt.reading(-.0855f, 9.8f, 0))
+        assertEquals(.0087f, tilt.settle().last(), .0015f)
+    }
+
+    @Test
     fun `draws 60 times a second at most, and is as quick on any screen`() {
         for (hertz in listOf(60, 90, 120, 144)) {
             val tilt = Tilt()
             tilt.reading(0f, 0f, 0)
-            tilt.reading(-4.9f, 0f, 0)
+            tilt.reading(-9.8f, 0f, 0)
             var drawn = 0
             repeat(hertz / 5) { now += 1_000_000_000L / hertz; if (tilt.frame(now)) drawn++ }
             assertTrue(drawn <= 13, "$drawn in a fifth of a second at $hertz Hz")
@@ -75,7 +83,7 @@ class TiltTest {
     fun `turning the screen goes back to rest from where the light was`() {
         val tilt = Tilt()
         tilt.reading(0f, 9.8f, 0)
-        tilt.reading(-2.45f, 9.5f, 0)
+        tilt.reading(-4.9f, 9.5f, 0)
         tilt.settle()
         assertTrue(tilt.reading(9.8f, 0f, 1))
         assertEquals(.5f, tilt.at, .002f)
@@ -85,7 +93,7 @@ class TiltTest {
     @Test
     fun `the same way on the screen is the same way for the light`() {
         // Gravity along the phone's x and y once the right side of what's on the screen goes down.
-        for ((quarters, x, y) in listOf(Triple(0, -2.45f, 0f), Triple(1, 0f, 2.45f), Triple(2, 2.45f, 0f), Triple(3, 0f, -2.45f))) {
+        for ((quarters, x, y) in listOf(Triple(0, -4.9f, 0f), Triple(1, 0f, 4.9f), Triple(2, 4.9f, 0f), Triple(3, 0f, -4.9f))) {
             val tilt = Tilt()
             tilt.reading(0f, 0f, quarters)
             tilt.reading(x, y, quarters)
@@ -97,12 +105,12 @@ class TiltTest {
     fun `goes on from where it was after a pause`() {
         val tilt = Tilt()
         tilt.reading(0f, 0f, 0)
-        tilt.reading(-2.45f, 0f, 0)
+        tilt.reading(-4.9f, 0f, 0)
         tilt.settle()
         tilt.pause()
         val before = tilt.at
         now += 600_000_000_000
-        assertFalse(tilt.reading(-2.45f, 0f, 0))
+        assertFalse(tilt.reading(-4.9f, 0f, 0))
         tilt.reading(0f, 0f, 0)
         now += 16_666_667
         assertTrue(tilt.frame(now))

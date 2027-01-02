@@ -213,9 +213,12 @@ all". The 60 frames, battery saver and "remove animations" were part of the ques
 
 **Built so far:** onboarding and settings. The tab switcher of our own gets it once there is one.
 
+**Changed on January 2, 2027:** Leaning 30 degrees to the side moves the light half a width of the screen. Until then it was a whole
+width. Jason, from their phone: "Tilt is too sensitive". They didn't say by how much. Halving it was our choice, and they haven't
+judged it yet.
+
 **Not asked**, and for Jason to judge on the phone:
 
-- Leaning 30 degrees to the side moves the light a whole width of the screen.
 - It starts where the drawings have it, however the phone is held.
 - Only leaning left or right moves it, not forward or back.
 - When it stops, it stays where it is.
