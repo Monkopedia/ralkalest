@@ -72,8 +72,8 @@ fun editManifest(manifest: AndroidManifestBlock, newPackage: String, label: Stri
         string("name", NAME, "$OURS.HandBackReceiver")
         bool("exported", EXPORTED, false)
     }
-    app.newElement("activity").apply {
-        string("name", NAME, "$OURS.OnboardingActivity")
+    for (ours in listOf("OnboardingActivity", "AnswersActivity")) app.newElement("activity").apply {
+        string("name", NAME, "$OURS.$ours")
         bool("exported", EXPORTED, false)
         // What the browser's own window deals with itself: turning, dark and light, sizes and more.
         createAndroidAttribute("configChanges", CONFIG_CHANGES).setTypeAndData(com.reandroid.arsc.value.ValueType.HEX, 0x40001fb3)

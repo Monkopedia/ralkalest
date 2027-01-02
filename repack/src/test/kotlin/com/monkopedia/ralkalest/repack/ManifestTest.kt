@@ -42,6 +42,7 @@ class ManifestTest {
         assertContains(xml, "=com.new.permission.X")
         assertFalse("Harness" in xml)
         assertContains(xml, "com.monkopedia.ralkalest.OnboardingActivity")
+        assertContains(xml, "com.monkopedia.ralkalest.AnswersActivity")
     }
 
     @Test

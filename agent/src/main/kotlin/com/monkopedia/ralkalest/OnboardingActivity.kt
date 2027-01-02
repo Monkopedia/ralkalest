@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
 import android.app.role.RoleManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,7 +17,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -37,8 +35,13 @@ import com.monkopedia.ralkalest.Onboarding.Step
 internal class Answers(private val context: Context) {
     private val kept = context.getSharedPreferences("ralkalest", Context.MODE_PRIVATE)
 
-    val use: Use? get() = kept.getString("use", null)?.let { s -> Use.entries.firstOrNull { it.name == s } }
-    val tell: Tell? get() = kept.getString("tell", null)?.let { s -> Tell.entries.firstOrNull { it.name == s } }
+    // Settings change these one by one, also halfway through the onboarding, which then goes on with them.
+    var use: Use?
+        get() = kept.getString("use", null)?.let { s -> Use.entries.firstOrNull { it.name == s } }
+        set(it) = kept.edit().putString("use", it?.name).apply()
+    var tell: Tell?
+        get() = kept.getString("tell", null)?.let { s -> Tell.entries.firstOrNull { it.name == s } }
+        set(it) = kept.edit().putString("tell", it?.name).apply()
 
     /** Where they left off, if they did. */
     var at: Onboarding
@@ -79,6 +82,7 @@ internal class Answers(private val context: Context) {
 class OnboardingActivity : Activity() {
     private lateinit var look: Look
     private lateinit var answers: Answers
+    private lateinit var rouse: Rouse
     private lateinit var root: FrameLayout
     private var now = Onboarding()
     private var picture: FrameLayout? = null
@@ -90,6 +94,7 @@ class OnboardingActivity : Activity() {
         super.onCreate(state)
         fault("create")
         answers = Answers(this)
+        rouse = Rouse(this)
         now = answers.at
         root = FrameLayout(this)
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
@@ -174,45 +179,27 @@ class OnboardingActivity : Activity() {
         if (said[0] == PackageManager.PERMISSION_GRANTED && allowed()) next() else go(now.denied())
     }
 
-    private fun rouse() = packageManager.getLaunchIntentForPackage(ROUSE)
-
     private fun connect() {
-        val app = rouse() ?: return show()
+        if (!rouse.there) return show()
+        if (!rouse.open()) return get()
         now = now.copy(later = false)
         next()
-        startActivity(app)
     }
 
-    /** In their F-Droid app, or else on its page in another browser. This one can't open a page before we're done here. */
+    /** In their F-Droid app, or else on its page in another browser. This one can't open a page before we're done here, so it comes last. */
     private fun get() {
-        store()?.let {
-            try {
-                return startActivity(it)
-            } catch (e: ActivityNotFoundException) {
-                Log.w(Agent.TAG, "no F-Droid app after all", e)
-            }
-        }
-        val page = Intent(Intent.ACTION_VIEW, Uri.parse(ROUSE_PAGE)).addCategory(Intent.CATEGORY_BROWSABLE)
+        if (rouse.get(::other)) return
+        go(now.copy(later = true).next())
+        leave(rouse.page.data)
+    }
+
+    /** Rouse Context's page in another browser, if they have one. */
+    private fun other(): Intent? {
+        val page = rouse.page
         val theirs = packageManager.resolveActivity(page, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-        val other = if (theirs != null && theirs != packageName) page else
+        return if (theirs != null && theirs != packageName) page else
             packageManager.queryIntentActivities(page, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }
                 .firstOrNull { it != packageName }?.let { Intent(page).setPackage(it) }
-        try {
-            if (other != null) return startActivity(other)
-        } catch (e: ActivityNotFoundException) {
-            Log.w(Agent.TAG, "no other browser after all", e)
-        }
-        go(now.copy(later = true).next())
-        leave(page.data)
-    }
-
-    /** An app that takes F-Droid's pages and not just any page, as a browser does. Chromium may already see every app. */
-    private fun store(): Intent? {
-        fun takes(page: String) = packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_VIEW, Uri.parse(page)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL
-        ).map { it.activityInfo.packageName }
-        val app = (takes(ROUSE_FDROID) - takes("https://example.com/").toSet() - packageName - PLAY).firstOrNull() ?: return null
-        return Intent(Intent.ACTION_VIEW, Uri.parse(ROUSE_FDROID)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app)
     }
 
     private fun default() {
@@ -243,19 +230,13 @@ class OnboardingActivity : Activity() {
         go = null
         val page = when (now.step) {
             Step.WELCOME -> welcome()
-            Step.USE -> question("What will you use Ralkalest for?", null, 1, now.use, listOf(
-                Option(Use.AI, "Just AI control", "Your AI works here. You step in when it needs you."),
-                Option(Use.ALL, "All my browsing", "It's your everyday browser, with your AI in it too.")
-            ), { use -> go { copy(use = use) } }, ::next) { look.uses(this, now.use) }
-            Step.TELL -> question("Tell you when a tab is waiting?", "Sometimes your AI needs you, for a sign-in or a choice.", 2, now.tell, listOf(
-                Option(Tell.NOTIFY, "Send a notification", "It says what's needed. Tap it to go to the tab."),
-                Option(Tell.SHOW, "Just show it in Ralkalest", "You'll see it the next time you open the app.")
-            ), { tell -> go { copy(tell = tell) } }, ::told) { look.tells(this, now.tell) }
+            Step.USE -> question(Question.USE, 1, now.use, Use::valueOf, { use -> go { copy(use = use) } }, ::next) { look.uses(this, now.use) }
+            Step.TELL -> question(Question.TELL, 2, now.tell, Tell::valueOf, { tell -> go { copy(tell = tell) } }, ::told) { look.tells(this, now.tell) }
             Step.DENIED -> plain("Notifications are off", "Android won't let Ralkalest notify you. When a tab is waiting, you'll see a dot on the tabs button instead.",
                 look.waiting(this, 46), "Continue", ::next, "Open Android settings") {
                 startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             }
-            Step.CONNECT -> if (rouse() != null) plain("Connect your AI", "Rouse Context links Ralkalest to Claude or another AI. Add Ralkalest there, then come back.",
+            Step.CONNECT -> if (rouse.there) plain("Connect your AI", "Rouse Context links Ralkalest to Claude or another AI. Add Ralkalest there, then come back.",
                 look.link(this, true), "Open Rouse Context", ::connect, "Do this later", ::skip)
             else plain("You also need Rouse Context", "It's a separate app that lets your AI reach this browser. It isn't on this phone yet.",
                 look.link(this, false), "Get Rouse Context", ::get, "Do this later", ::skip)
@@ -305,7 +286,6 @@ class OnboardingActivity : Activity() {
         add(heading("Ralkalest", 38).apply { gravity = Gravity.CENTER }, 30)
         add(words("A browser you and your AI share.", 18, look.ink).apply { gravity = Gravity.CENTER }, 12)
         space()
-        add(words("Two questions first, so it knows how to behave.", 16).apply { gravity = Gravity.CENTER }, 24)
     }
 
     private fun bar(number: Int?) = LinearLayout(this).apply {
@@ -326,15 +306,15 @@ class OnboardingActivity : Activity() {
         }, LinearLayout.LayoutParams(0, WRAP, 1f))
     }
 
-    private class Option<T>(val answer: T, val name: String, val says: String)
-
-    private fun <T> question(title: String, under: String?, number: Int, chosen: T?, options: List<Option<T>>, choose: (T) -> Unit, then: () -> Unit, draw: () -> View): View {
+    /** In the same words as in settings. */
+    private fun <T> question(name: String, number: Int, chosen: T?, of: (String) -> T, choose: (T) -> Unit, then: () -> Unit, draw: () -> View): View {
+        val question = yourAnswers(null, null, false).first { it.name == name }
         val button = look.button("Continue", 54, 17, then)
         button.usable(chosen != null)
         return column(button) {
             add(bar(number))
-            add(heading(title), 14)
-            if (under != null) add(words(under, 16), 8)
+            add(heading(question.asks), 14)
+            question.under?.let { add(words(it, 16), 8) }
             val art = FrameLayout(context).apply {
                 background = look.well(18)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -343,16 +323,17 @@ class OnboardingActivity : Activity() {
             add(art, 18, 148)
             val lines = mutableListOf<Pair<T, View>>()
             fun mark(answer: T?) { for ((it, line) in lines) select(line, it == answer) }
-            options.forEachIndexed { i, option ->
-                val line = choice(option.name, option.says) {
+            question.answers.forEachIndexed { i, option ->
+                val answer = of(option.name)
+                val line = choice(option.title, option.says) {
                     fault("button")
-                    choose(option.answer)
-                    mark(option.answer)
+                    choose(answer)
+                    mark(answer)
                     art.removeAllViews()
                     art.addView(draw(), FrameLayout.LayoutParams(MATCH, MATCH))
                     button.usable(true)
                 }
-                lines += option.answer to line
+                lines += answer to line
                 add(line, if (i == 0) 18 else 12)
             }
             mark(chosen)
@@ -425,8 +406,9 @@ class OnboardingActivity : Activity() {
                 addView(look.mark(context, 64).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(look.dp(64), look.dp(64)))
                 addView(heading("You're all set"), LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = look.dp(16) })
             }, 36)
-            add(row("Used for", if (all) "All my browsing" else "Just AI control", true) { go(now.edit(Step.USE)) }, 24)
-            add(row("When a tab is waiting", if (now.tell == Tell.NOTIFY) "Send a notification" else "Just show it in Ralkalest", false) { go(now.edit(Step.TELL)) }, 2)
+            val (used, told) = yourAnswers((now.use ?: Use.ALL).name, (now.tell ?: Tell.SHOW).name, false)
+            add(row(used.line, used.now, true) { go(now.edit(Step.USE)) }, 24)
+            add(row(told.line, told.now, false) { go(now.edit(Step.TELL)) }, 2)
             add(words(if (now.later) "Your AI isn't connected yet." else "To try it, ask your AI: “Open Wikipedia in Ralkalest.”", 15, look.ink).apply { setPadding(look.dp(6), 0, look.dp(6), 0) }, 18)
             space()
         }
@@ -459,10 +441,6 @@ class OnboardingActivity : Activity() {
         private const val QUESTIONS = 2
         private const val ASK = 1
         private const val ROLE = 2
-        private const val ROUSE = "com.rousecontext"
-        private const val ROUSE_FDROID = "https://f-droid.org/packages/$ROUSE/"
-        private const val PLAY = "com.android.vending"
-        private const val ROUSE_PAGE = "https://github.com/Monkopedia/rouse-context/releases/latest"
         private val MEDIUM: android.graphics.Typeface = android.graphics.Typeface.create("sans-serif-medium", 0)
     }
 }
