@@ -1019,14 +1019,26 @@ if "windows" in only:
         for _ in range(4): said += sh(f"kill -10 {pid}"); time.sleep(1)
         m = re.search(r"Activities:\s+(\d+)", sh("dumpsys meminfo " + P)); return int(m.group(1)) if m and not said else print("no count:", said) or -1
     def window(): return " ".join(re.findall(r"Local Activity (\w+)", sh("dumpsys activity " + P)))
-    counts = [alive()]; windows = {window()}
-    for n in range(12):
-        sh("cmd uimode night " + ("no" if n % 2 else "yes")); time.sleep(4); windows.add(window())
-        if n % 4 == 3: counts.append(alive())
-    note(state, "setup: 12 switches made the window anew, in the same process", len(windows) == 13 and "" not in windows and pid == sh("pidof " + P), f"{len(windows)} windows: {sorted(windows)}")
-    # One destroyed window may stay for a while, whatever the number of switches.
-    print("dump:", sh(f"am dumpheap -g {P} /data/local/tmp/h.hprof; sleep 25; ls -l /data/local/tmp/h.hprof"), adb("pull", "/data/local/tmp/h.hprof", OUT + "/h.hprof", t=120), flush=True)
-    note(state, "destroyed windows don't stay in memory", counts[0] == 1 and min(counts) > 0 and max(counts) <= 2, f"windows after 0, 4, 8 and 12 switches: {counts}")
+    def switch():
+        for night in ("yes", "no", "yes", "no"): sh("cmd uimode night " + night); time.sleep(4); windows.append(window())
+    def away(there):
+        """Back to the page."""
+        for _ in range(5):
+            if not ui(there): break
+            sh("input keyevent BACK"); time.sleep(2)
+        return not ui(there) and bool(ui("Customize and control"))
+    counts = [("start", alive())]; windows = [window()]
+    for n in (4, 8, 12): switch(); counts.append((f"{n} switches", alive()))
+    # Our parts of the tab screen and of settings belong to a window too.
+    call("open", url=SITE); went = []
+    for n in (16, 20):
+        tap("See "); time.sleep(3); there = [bool(ui(t) and (tap(t), time.sleep(3))) for t in ("Your AI", "Needs you")]; shot(f"windows-shelves-{n}"); went.append(all(there) and away("Needs you")); switch(); counts.append((f"shelves, {n}", alive()))
+    for n in (24, 28):
+        sh(f"am start -n {P}/org.chromium.chrome.browser.settings.SettingsActivity"); time.sleep(5); there = ui("You and your AI"); went.append(bool(there) and away("You and your AI")); switch(); counts.append((f"settings, {n}", alive()))
+    note(state, "setup: the shelves and settings open and close, twice each", went == [True] * 4, went)
+    note(state, "setup: each switch made the window anew, in the same process", len(set(windows)) == 29 and "" not in windows and pid == sh("pidof " + P), f"{len(set(windows))} windows")
+    # One destroyed window may stay, in Chromium's TabContentManager, whatever the number of switches.
+    note(state, "destroyed windows don't stay in memory", counts[0][1] == 1 and all(0 < many <= 2 for _, many in counts), ", ".join(f"{when}: {many}" for when, many in counts))
     no_crash(state)
 if "toolbar" in only:
     # Chromium's pop-up about its toolbar at the bottom never shows, and the toolbar and its switch in settings stay. Each time as on a new phone.
