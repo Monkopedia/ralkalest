@@ -1,0 +1,131 @@
+making a new throwaway signing key
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 11, column 1:
+Proguard configuration rule does not match anything: `-keep @androidx.annotation.Keep class * {
+  *;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 13, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 17, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <fields>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 21, column 1:
+Proguard configuration rule does not match anything: `-keepclasseswithmembers class * {
+  @androidx.annotation.Keep <init>(...);
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 25, column 1:
+Proguard configuration rule does not match anything: `-keepclassmembers,allowrepackaging,allowobfuscation class * {
+  @androidx.annotation.DoNotInline <methods>;
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 56, column 1:
+Proguard configuration rule does not match anything: `-keep class io.ktor.client.engine.** implements io.ktor.client.HttpClientEngineContainer {
+  <init>();
+}`
+Info in /home/runner/work/ralkalest/ralkalest/agent/build/libraries.pro at line 68, column 1:
+Proguard configuration rule does not match anything: `-if @kotlinx.serialization.internal.NamedCompanion class *
+-keepclassmembers class * {
+  static <1> *;
+}`
+package org.chromium.chrome -> com.monkopedia.ralkalest, 36 attributes renamed
+icon: replaced 18 files
+unwind tables: cut 36306944 bytes at 131072, 286724296 -> 250417352 bytes
+resources: dropped 164 foreign blocks, put our name in 562 texts, 34417784 -> 2055928 bytes
+resource package: org.chromium.chrome
+resource packages renamed: 1
+logos: replaced 18 drawings, 31 pictures and 3 animations
+page texts: dropped 321 languages
+boot dex is classes3.dex; agent dex: classes.dex 5315608; harness: true
+V3.0 Signer: certificate DN: CN=Ralkalest throwaway proof key
+V3.0 Signer: certificate SHA-256 digest: 5f3724ffdfac3a5e5af34a2e7bebab2d68009c46bef7e72446a0635dcd0812ee
+V3.0 Signer: certificate SHA-1 digest: 15ed4b2ba9955c4212fda272efbf2bba844fd5c7
+V3.0 Signer: certificate MD5 digest: d43e9a1928c4f2d7726e46eb7f0997db
+aligned
+package: name='com.monkopedia.ralkalest' versionCode='825000079' versionName='162.0.8250.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+targetSdkVersion:'37'
+application-label:'Ralkalest'
+native-code: 'x86_64'
+-rw-r--r-- 1 runner runner 311445102 Jan  2 15:28 /home/runner/x64/test.apk
+9d5b298ae5e3802761844707315a63143db152aeea40ef0cbc223fcfb762287a  /home/runner/x64/test.apk
+image: system-images;android-34;google_apis;x86_64
+abis: x86_64,arm64-v8a  release: 14  type: userdebug
+All files should be loaded. Notifying the device.
+Install command complete in 1360 ms
+Android was done with the install after about 0 s
+installed size, KB:
+216982	/data/app/~~DSMjwy1CIAGfdg9MTt7ECA==/com.monkopedia.ralkalest-ddujSKWmEIURziRQ4s1duw==
+216980	/data/app/~~DSMjwy1CIAGfdg9MTt7ECA==/com.monkopedia.ralkalest-ddujSKWmEIURziRQ4s1duw==/base.apk
+app data, KB:
+8	/data/user/0/com.monkopedia.ralkalest/cache
+8	/data/user/0/com.monkopedia.ralkalest/code_cache
+24	/data/user/0/com.monkopedia.ralkalest
+8000
+Status: ok
+TotalTime: 6211
+socket after about 4 s
+states: toolbar
+tools: ['open', 'read', 'click', 'type', 'screenshot', 'your_turn']
+
+== toolbar: mWakefulness=Awake     topResumedActivity=ActivityRecord{f7bb5bd u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t8} 6187
+default browser: com.monkopedia.ralkalest/com.google.android.apps.chrome.IntentDispatcher
+toolbar ; setup: the first start has the toolbar ; pass ; 0 ; Ask Google or type URL AI Mode Incognito The Chromium Projects ` Chromium Code Reviews Git Repositories on chromium Google Open Source Programs Office freenode 
+toolbar ; no pop-up at the second start ; pass ; 0 ; toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo
+toolbar ; nor over a link ; pass ; 0 ; toolbar: True, localhost:8000/done.html?name=person. Connection is not secure
+toolbar ; the link is open ; pass ; 0 ; 
+toolbar ; nor at the third start ; pass ; 0 ; toolbar: True, localhost:8000/done.html?name=person. Connection is not secure
+default browser: com.monkopedia.ralkalest/com.google.android.apps.chrome.IntentDispatcher
+toolbar ; setup: the first start has the toolbar ; pass ; 0 ; Ask Google or type URL AI Mode Incognito The Chromium Projects ` Chromium Code Reviews Git Repositories on chromium Google Open Source Programs Office freenode 
+toolbar ; setup: still the process the AI's tools started ; pass ; 0 ; 8971
+toolbar ; nor after the AI was there first ; pass ; 0 ; toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo
+tap Customize and control (630, 1509)
+tap Settings (496, 1167)
+tap Appearance (130, 835)
+tap Display navigation and tools (300, 635)
+toolbar ; setup: settings are gone ; pass ; 0 ; after 2 times Back: =ActivityRecord{8f172bc u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t13} 8971 Ask Google or type URL AI Mod
+toolbar ; turned off in settings ; pass ; 0 ; toolbar: False, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and m
+toolbar ; still off at the next start ; pass ; 0 ; toolbar: False, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and m
+tap Customize and control (678, 91)
+tap Settings (506, 1128)
+tap Appearance (130, 1252)
+tap Display navigation and tools (300, 635)
+toolbar ; setup: settings are gone ; pass ; 0 ; after 2 times Back: =ActivityRecord{eff404 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t14} 9972 Ask Google or type URL AI Mode
+toolbar ; turned on in settings ; pass ; 0 ; toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo
+toolbar ; still on at the next start ; pass ; 0 ; toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo
+toolbar ; no crash ; pass ; 0 ; 
+
+| State | Tool | Result | ms | Said |
+|---|---|---|---|---|
+| toolbar | setup: the first start has the toolbar | pass | 0 | Ask Google or type URL AI Mode Incognito The Chromium Projects ` Chromium Code Reviews Git Repositories on chromium Google Open Source Programs Office freenode  |
+| toolbar | no pop-up at the second start | pass | 0 | toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo |
+| toolbar | nor over a link | pass | 0 | toolbar: True, localhost:8000/done.html?name=person. Connection is not secure |
+| toolbar | the link is open | pass | 0 |  |
+| toolbar | nor at the third start | pass | 0 | toolbar: True, localhost:8000/done.html?name=person. Connection is not secure |
+| toolbar | setup: the first start has the toolbar | pass | 0 | Ask Google or type URL AI Mode Incognito The Chromium Projects ` Chromium Code Reviews Git Repositories on chromium Google Open Source Programs Office freenode  |
+| toolbar | setup: still the process the AI's tools started | pass | 0 | 8971 |
+| toolbar | nor after the AI was there first | pass | 0 | toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo |
+| toolbar | setup: settings are gone | pass | 0 | after 2 times Back: =ActivityRecord{8f172bc u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t13} 8971 Ask Google or type URL AI Mod |
+| toolbar | turned off in settings | pass | 0 | toolbar: False, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and m |
+| toolbar | still off at the next start | pass | 0 | toolbar: False, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and m |
+| toolbar | setup: settings are gone | pass | 0 | after 2 times Back: =ActivityRecord{eff404 u0 com.monkopedia.ralkalest/org.chromium.chrome.browser.ChromeTabbedActivity t14} 9972 Ask Google or type URL AI Mode |
+| toolbar | turned on in settings | pass | 0 | toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo |
+| toolbar | still on at the next start | pass | 0 | toolbar: True, Ask Google or type URL AI Mode Incognito Facebook YouTube Amazon.com Wikipedia ESPN.com Sign in to Ralkalest Sign in to get your passwords and mo |
+| toolbar | no crash | pass | 0 |  |
+
+15 of 15 passed
+installed size, KB:
+216982	/data/app/~~DSMjwy1CIAGfdg9MTt7ECA==/com.monkopedia.ralkalest-ddujSKWmEIURziRQ4s1duw==
+216980	/data/app/~~DSMjwy1CIAGfdg9MTt7ECA==/com.monkopedia.ralkalest-ddujSKWmEIURziRQ4s1duw==/base.apk
+app data, KB:
+388	/data/user/0/com.monkopedia.ralkalest/cache/Cache
+400	/data/user/0/com.monkopedia.ralkalest/app_textures
+516	/data/user/0/com.monkopedia.ralkalest/app_chrome/Subresource Filter
+588	/data/user/0/com.monkopedia.ralkalest/app_chrome/OptimizationHints
+628	/data/user/0/com.monkopedia.ralkalest/cache
+2620	/data/user/0/com.monkopedia.ralkalest/app_chrome/ActorSafetyLists
+2660	/data/user/0/com.monkopedia.ralkalest/app_chrome/Default
+6936	/data/user/0/com.monkopedia.ralkalest/app_chrome/CertificateRevocation
+7788	/data/user/0/com.monkopedia.ralkalest/app_chrome/OnDeviceHeadSuggestModel
+18052	/data/user/0/com.monkopedia.ralkalest/app_chrome/component_crx_cache
+43960	/data/user/0/com.monkopedia.ralkalest/app_chrome
+45344	/data/user/0/com.monkopedia.ralkalest
