@@ -90,8 +90,13 @@ def tap(text):
     p = ui(text); print("tap", text, p, flush=True)
     if p: sh(f"input tap {p[0]} {p[1]}")
     return p
-ALL = ["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long", "onboarding", "answers", "toolbar", "you"]
-only = phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return"]) or ALL
+# All of them take over an hour on arm64, so arm.yml runs these parts at the same time, as 1/3 and so on.
+PARTS = [["foreground", "tab", "home", "off", "links", "incognito", "swiped", "turn", "app", "settings", "gone", "long"], ["onboarding", "answers"], ["toolbar", "you"]]
+ALL = sum(PARTS, [])
+part = re.fullmatch(r"(\d+)/(\d+)", " ".join(sys.argv[3:]))
+if part and not (int(part[2]) == len(PARTS) and 1 <= int(part[1]) <= len(PARTS)): sys.exit(f"::error::There are {len(PARTS)} parts, so {part[0]} would leave some out")
+only = PARTS[int(part[1]) - 1] if part else phone.choose(sys.argv[3:], ALL + ["trace", "covered", "return"]) or ALL
+print("states:", *only, flush=True)
 # The stand-ins for other apps, from stub.sh.
 IN = os.environ.get("RUNNER_TEMP", "") + "/in/"
 missing = [IN + name for state, names in (("app", ["stub.apk"]), ("onboarding", ["rouse.apk", "fdroid.apk", "rouse-locked.apk"]), ("answers", ["browser.apk"]),
